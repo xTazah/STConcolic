@@ -1,0 +1,126 @@
+"""Sanity tests: timer semantics, advance() == repeated step() under stutter, parser.
+Run: python tests/test_semantics.py   (or pytest)"""
+import os
+import random
+import sys
+
+import z3
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from stconcolic.fblib import TON, TOF, TP  # noqa: E402
+from stconcolic.parser import parse_program, parse_time_literal  # noqa: E402
+from stconcolic.interp import Interp  # noqa: E402
+
+DT = 10
+
+
+def run_fb(fb, ins, pt):
+    st = fb.init()
+    out = []
+    for x in ins:
+        st["IN"], st["PT"] = (x, None), (pt, None)
+        fb.step(st, DT)
+        out.append((st["Q"][0], st["ET"][0]))
+    return out
+
+
+def test_time_literals():
+    assert parse_time_literal("T#1m30s") == 90_000
+    assert parse_time_literal("TIME#500ms") == 500
+    assert parse_time_literal("t#1.5s") == 1500
+    assert parse_time_literal("T#2h") == 7_200_000
+
+
+def test_ton():
+    out = run_fb(TON, [True] * 12, 100)
+    # rising edge cycle: ET=0; Q after PT/DT further cycles
+    assert out[0] == (False, 0)
+    assert out[9] == (False, 90)
+    assert out[10] == (True, 100)
+    assert out[11] == (True, 100)
+    out = run_fb(TON, [True] * 5 + [False] + [True] * 3, 100)
+    assert out[5] == (False, 0) and out[6] == (False, 0)
+
+
+def test_tof():
+    out = run_fb(TOF, [False, True, True] + [False] * 12, 100)
+    assert out[0] == (False, 0)
+    assert out[1] == (True, 0)
+    assert out[3] == (True, 0)        # falling edge: start off-delay
+    assert out[12] == (True, 90)
+    assert out[13] == (False, 100)
+    assert out[14] == (False, 100)
+
+
+def test_tp():
+    out = run_fb(TP, [True] * 3 + [False] * 10 + [True], 50)
+    assert out[0] == (True, 0)
+    assert out[4] == (True, 40)
+    assert out[5] == (False, 50)
+    assert out[13] == (True, 0)       # new pulse on next rising edge
+
+
+def test_advance_matches_steps():
+    rnd = random.Random(1)
+    for fb in (TON, TOF, TP):
+        for _ in range(300):
+            pt = rnd.choice([0, 10, 50, 120, 1000])
+            pre = [rnd.random() < 0.5 for _ in range(rnd.randint(1, 30))]
+            hold = pre[-1]
+            k = rnd.randint(0, 200)
+            st = fb.init()
+            for x in pre:
+                st["IN"], st["PT"] = (x, None), (pt, None)
+                fb.step(st, DT)
+            # reference: k + 1 more steps with constant input
+            ref = dict(st)
+            for _ in range(k + 1):
+                ref["IN"], ref["PT"] = (hold, None), (pt, None)
+                fb.step(ref, DT)
+            # accelerated: one step, then advance(k) ... compare after one more cycle's state
+            acc = dict(st)
+            acc["IN"], acc["PT"] = (hold, None), (pt, None)
+            fb.advance(acc, (k, None), DT)
+            fb.step(acc, DT)
+            assert (acc["Q"][0], acc["ET"][0]) == (ref["Q"][0], ref["ET"][0]), (fb.__name__, pt, pre, k)
+
+
+def test_symbolic_advance():
+    """advance with a symbolic k: solver finds the exact cycle count where TON fires."""
+    st = TON.init()
+    st["IN"], st["PT"] = (True, None), (30_000, None)
+    TON.step(st, DT)
+    k = z3.Int("k")
+    TON.advance(st, (0, k), DT)
+    s = z3.Optimize()
+    s.add(k >= 0, st["Q"][1])
+    s.minimize(k)
+    assert s.check() == z3.sat
+    assert s.model()[k].as_long() == 3000
+
+
+def test_interp_case_and_if():
+    src = """
+    PROGRAM P
+    VAR_INPUT x : INT; END_VAR
+    VAR s : INT := 0; t : TON; END_VAR
+    t(IN := s = 1, PT := T#50ms);
+    CASE s OF
+    0: IF x > 5 THEN s := 1; END_IF;
+    1: IF t.Q THEN s := 2; END_IF;
+    END_CASE;
+    END_PROGRAM
+    """
+    p = parse_program(src)
+    it = Interp(p, DT)
+    st = it.init_state()
+    for i in range(10):
+        it.cycle(st, {"x": (9, None)}, [])
+    assert st.v["s"][0] == 2
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok", name)

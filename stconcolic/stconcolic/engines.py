@@ -1,0 +1,567 @@
+"""Test-generation engines.
+
+All engines share the same interpreter and the same *ground truth*: every generated test is
+replayed concretely with exact timer semantics and only that replay counts for coverage.
+
+  accel     (ours)  concolic search over input *segments*; cycles inside a segment that
+                    stutter (same path, same discrete state, only timer ET moving) are
+                    compressed into a run whose length L is a symbolic solver variable.
+  unroll            classic multi-cycle concolic testing: one symbolic input vector per cycle,
+                    tests are extended one cycle at a time (no notion of time beyond cycles).
+  statepool         STAutoTester / PLCAutoTester style: BFS over concrete PLC states
+                    (all non-input variables incl. timer internals), single-cycle DSE per state.
+  freeq             SymPLC style: like unroll, but each timer's Q/ET is an unconstrained
+                    symbolic value every cycle. Reports *claimed* coverage (under the
+                    abstraction) and *real* coverage (replay).
+"""
+from __future__ import annotations
+
+import heapq
+import os
+import itertools
+import time
+from collections import deque
+
+import z3
+
+from .fblib import FB_TYPES
+from .interp import Interp, State
+
+
+class Budget:
+    def __init__(self, seconds):
+        self.t0 = time.time()
+        self.seconds = seconds
+
+    def elapsed(self):
+        return time.time() - self.t0
+
+    def out(self):
+        return self.elapsed() > self.seconds
+
+
+class EngineBase:
+    name = "base"
+
+    def __init__(self, prog, dt_ms=10, seconds=30, solver_timeout_ms=2000, seed=0):
+        self.prog = prog
+        self.it = Interp(prog, dt_ms)
+        self.seconds = seconds
+        self.solver_timeout = solver_timeout_ms
+        self.covered = {}            # (bid, outcome) -> time first covered
+        self.log = []                # (elapsed, n_covered)
+        self.tests = []              # executed tests (engine-specific representation)
+        self.n_solver = 0
+        self.n_cycles = 0            # concrete cycles executed
+        self.max_depth_cycles = 0
+        self.unsat = {}              # flip target -> number of UNSAT results
+        self.unsat_limit = 10**9    # disabled; prefix-signature dedup is used instead
+        self.attempted = set()
+        self.witness = {}            # (bid, outcome) -> first test covering it
+
+    # ---- shared helpers
+    def note_cov(self, path, budget):
+        new = False
+        for b in path:
+            if b not in self.covered:
+                self.covered[b] = budget.elapsed()
+                new = True
+        if new:
+            self.log.append((budget.elapsed(), len(self.covered)))
+        return new
+
+    def worth(self, bid, outcome, cov=None):
+        """Is flipping a branch to `outcome` useful? True if that outcome, or any branch
+        outcome syntactically controlled by it, is still uncovered (path-filter heuristic in
+        the spirit of STAutoTester's redundant-path pruning; used by every engine)."""
+        cov = self.covered if cov is None else cov
+        if self.unsat.get((bid, outcome), 0) >= self.unsat_limit:
+            return False  # gave up on this flip after repeated UNSAT (likely infeasible)
+        if (bid, outcome) not in cov:
+            return True
+        for b in self.prog.regions.get((bid, outcome), ()):
+            if (b, True) not in cov or (b, False) not in cov:
+                return True
+        return False
+
+    def solve(self, constraints, target=None, minimize=None):
+        self.n_solver += 1
+        if minimize is not None:
+            s = z3.Optimize()
+            s.set("timeout", self.solver_timeout)
+            s.add(*constraints)
+            s.minimize(minimize)
+        else:
+            s = z3.Solver()
+            s.set("timeout", self.solver_timeout)
+            s.add(*constraints)
+        r = s.check()
+        if r == z3.sat:
+            return s.model()
+        if target is not None:
+            self.unsat[target] = self.unsat.get(target, 0) + 1
+        return None
+
+    def input_constraints(self, syms):
+        out = []
+        for name, sym in syms.items():
+            out += self.it.input_domain(name, sym)
+        return out
+
+    def concrete_run(self, seq):
+        """seq: list of input dicts (one per cycle). Returns (coverage set, final state)."""
+        st = self.it.init_state()
+        cov = set()
+        for inp in seq:
+            rec = []
+            self.it.cycle(st, {k: (v, None) for k, v in inp.items()}, rec)
+            cov.update((b, o) for b, o, *_ in rec)
+        self.n_cycles += len(seq)
+        return cov, st
+
+    def result(self):
+        return {
+            "engine": self.name,
+            "covered": len(self.covered),
+            "total": self.prog.n_branch_outcomes,
+            "log": self.log,
+            "tests": len(self.tests),
+            "solver_calls": self.n_solver,
+            "cycles_executed": self.n_cycles,
+            "max_test_cycles": self.max_depth_cycles,
+            "covered_set": sorted(self.covered),
+        }
+
+
+class RoundRobin:
+    """Two priority queues (branch flips, test extensions) served alternately so that deep
+    exploration (extension) is not starved by a long tail of flip candidates."""
+
+    def __init__(self, ratio=8):
+        self.q = {"neg": [], "ext": []}
+        self.cnt = itertools.count()
+        self.turn = 0
+        self.ratio = ratio  # flips served per extension
+
+    def push(self, kind, prio, payload):
+        heapq.heappush(self.q[kind], (prio, next(self.cnt), payload))
+
+    def __bool__(self):
+        return bool(self.q["neg"] or self.q["ext"])
+
+    def pop(self):
+        self.turn += 1
+        want = "ext" if self.turn % (self.ratio + 1) == 0 else "neg"
+        if not self.q[want]:
+            want = "neg" if want == "ext" else "ext"
+        return want, heapq.heappop(self.q[want])[2]
+
+
+def _mval(model, sym, default):
+    v = model.eval(sym, model_completion=False)
+    if z3.is_true(v):
+        return True
+    if z3.is_false(v):
+        return False
+    if z3.is_int_value(v):
+        return v.as_long()
+    return default
+
+
+# =====================================================================================
+# Segment-based concolic search (ours = with stutter compression, unroll = without)
+# =====================================================================================
+class SegmentConcolic(EngineBase):
+    """A test is a list of segments (inputs, repeat). Inputs are held constant within a
+    segment. With compress=True, stutter runs inside a segment get a symbolic length."""
+    name = "accel"
+    compress = True
+    ext_repeat = 2
+
+    def __init__(self, prog, max_segments=24, max_cycles=None, max_run=10_000_000, **kw):
+        super().__init__(prog, **kw)
+        self.max_run = max_run  # cap on a single run length (100k cycles = 16.7 min @ 10ms)
+        self.max_total_cycles = 10**7
+        self.fast_forward = self.compress
+        self.rr_ratio = int(os.environ.get("RR_RATIO", 8))
+        self.validate_max = 3_000_000
+        self.max_segments = max_segments
+        self.max_cycles = max_cycles
+        self.seen = set()
+
+    # ---- execution
+    def _advance_all(self, st, kpair):
+        for _, (t, f) in st.fb.items():
+            FB_TYPES[t].advance(f, kpair, self.it.dt)
+
+    def _fast_forward(self, st, cin, path, disc, remaining):
+        """Concrete time acceleration. `st` is the state after a confirmed stutter cycle.
+        Find the largest j <= remaining such that the j-th next cycle still has the same path
+        and discrete state; by monotonicity of timer predicates in elapsed time, all cycles in
+        between then stutter too. Gallop + binary search: O(log j) executed cycles."""
+        it = self.it
+
+        def probe(j):
+            s = st.copy()
+            self._advance_all(s, (j - 1, None))
+            start = s.copy()
+            rec = []
+            it.cycle(s, cin, rec)
+            self.n_cycles += 1
+            ok = tuple((b, o) for b, o, *_ in rec) == path and s.key(exclude_time=True) == disc
+            return ok, start, s
+
+        lo, best, hi, j = 0, None, None, 1
+        while True:
+            j = min(j, remaining)
+            ok, a, b = probe(j)
+            if not ok:
+                hi = j
+                break
+            lo, best = j, (j, a, b)
+            if j == remaining:
+                break
+            j *= 2
+        while hi is not None and hi - lo > 1:
+            mid = (lo + hi) // 2
+            ok, a, b = probe(mid)
+            if ok:
+                lo, best = mid, (mid, a, b)
+            else:
+                hi = mid
+        return best
+
+    def execute(self, test, budget):
+        it = self.it
+        st = it.init_state()
+        groups = []  # [seg, first_start_state, last_start_state, pathsig, end_disc_key, length]
+        cov = set()
+        for k, (inp, rep) in enumerate(test):
+            cin = {n: (v, None) for n, v in inp.items()}
+            r = 0
+            while r < rep:
+                start = st.copy()
+                rec = []
+                it.cycle(st, cin, rec)
+                self.n_cycles += 1
+                r += 1
+                path = tuple((b, o) for b, o, *_ in rec)
+                cov.update(path)
+                disc = st.key(exclude_time=True) if self.compress else None
+                g = groups[-1] if groups else None
+                if self.compress and g and g[0] == k and g[3] == path and g[4] == disc:
+                    g[2] = start
+                    g[5] += 1
+                    if self.fast_forward and r < rep:
+                        res = self._fast_forward(st, cin, path, disc, rep - r)
+                        if res is not None:
+                            j, lstart, end = res
+                            g[2] = lstart
+                            g[5] += j
+                            st = end
+                            r += j
+                else:
+                    groups.append([k, start, start, path, disc, 1])
+        total = sum(r for _, r in test)
+        self.max_depth_cycles = max(self.max_depth_cycles, total)
+        self.tests.append(test)
+        new = self.note_cov(cov, budget)
+        for b in cov:
+            self.witness.setdefault(b, test)
+
+        # symbolic pass: first cycle of every group, plus last cycle of runs with symbolic length
+        insyms = {}
+        for k in range(len(test)):
+            insyms[k] = {d.name: it.input_sym(d.name, f"s{k}") for d in it.inputs}
+        trace = []  # ('A', expr) | ('B', bid, outcome, expr, group, soft)
+        for k in insyms:
+            for c in self.input_constraints(insyms[k]):
+                trace.append(("A", c))
+        runvars = {}
+        sym = it.init_state()
+        for gi, (k, first, last, _, _, m) in enumerate(groups):
+            inp = {n: (test[k][0][n], insyms[k][n]) for n in test[k][0]}
+            s_state = sym.merge_concrete(first)
+            rec = []
+            it.cycle(s_state, inp, rec)
+            trace += [("B", b, o, e, gi, soft) for b, o, e, soft in rec if e is not None]
+            if m >= 2:
+                L = z3.Int(f"L{gi}")
+                runvars[gi] = L
+                trace.append(("A", z3.And(L >= 2, L <= self.max_run)))
+                self._advance_all(s_state, (m - 2, L - 2))
+                s_state = s_state.merge_concrete(last)
+                rec = []
+                it.cycle(s_state, inp, rec)
+                trace += [("B", b, o, e, gi, soft) for b, o, e, soft in rec if e is not None]
+            sym = s_state
+        return dict(test=test, trace=trace, groups=[(g[0], g[5]) for g in groups],
+                    insyms=insyms, runvars=runvars, new=new)
+
+    def rebuild(self, ex, model):
+        test, groups = ex["test"], ex["groups"]
+        new = []
+        for k, (inp, _) in enumerate(test):
+            ninp = {n: _mval(model, ex["insyms"][k][n], v) for n, v in inp.items()}
+            rep = 0
+            for gi, (gk, m) in enumerate(groups):
+                if gk != k:
+                    continue
+                if gi in ex["runvars"]:
+                    rep += max(2, _mval(model, ex["runvars"][gi], m))
+                else:
+                    rep += m
+            new.append((ninp, rep))
+        return new
+
+    def key(self, test):
+        return tuple((tuple(sorted(i.items())), r) for i, r in test)
+
+    def extend(self, test):
+        if len(test) >= self.max_segments:
+            return None
+        total = sum(r for _, r in test)
+        if self.max_cycles and total + self.ext_repeat > self.max_cycles:
+            return None
+        return test + [(dict(test[-1][0]), self.ext_repeat)]
+
+    # ---- search
+    def run(self):
+        budget = Budget(self.seconds)
+        pq = RoundRobin(self.rr_ratio)
+        init = [(self.it.default_inputs(), self.ext_repeat)]
+
+        def submit(test, bound):
+            k = self.key(test)
+            if k in self.seen:
+                return
+            self.seen.add(k)
+            ex = self.execute(test, budget)
+            items = ex["trace"]
+            for i in range(bound, len(items)):
+                if items[i][0] == "B":
+                    target = (items[i][1], not items[i][2])
+                    if self.worth(*target):
+                        pq.push("neg", len(test), (ex, i))
+            ext = self.extend(test)
+            if ext is not None:
+                pq.push("ext", len(test), ext)
+
+        submit(init, 0)
+        while pq and not budget.out():
+            kind, payload = pq.pop()
+            if kind == "ext":
+                submit(payload, 0)
+                continue
+            ex, i = payload
+            items = ex["trace"]
+            target = (items[i][1], not items[i][2])
+            if not self.worth(*target):
+                continue
+            sig = (target, len(ex["test"]), hash(tuple((x[1], x[2], x[4]) for x in items[:i] if x[0] == "B")))
+            if sig in self.attempted:
+                continue
+            self.attempted.add(sig)
+            cons = [it[1] if it[0] == "A" else it[3] for it in items[:i] if it[0] == "A" or not it[5]]
+            cons.append(z3.Not(items[i][3]))
+            obj = z3.Sum(list(ex["runvars"].values())) if ex["runvars"] else None
+            model = self.solve(cons, target, minimize=obj)
+            if model is None:
+                continue
+            child = self.rebuild(ex, model)
+            if sum(r for _, r in child) > self.max_total_cycles:
+                continue
+            submit(child, 0)
+        self.log.append((budget.elapsed(), len(self.covered)))
+        r = self.result()
+        r.update(self.validate(self.validate_max))
+        return r
+
+    def validate(self, max_cycles=3_000_000):
+        """Ground-truth check: replay every witness test cycle-by-cycle WITHOUT fast-forward
+        and confirm it covers the branch outcome it was credited for."""
+        bad, skipped, cache = [], 0, {}
+        for b, test in self.witness.items():
+            n = sum(r for _, r in test)
+            if n > max_cycles:
+                skipped += 1
+                continue
+            k = id(test)
+            if k not in cache:
+                seq = [inp for inp, r in test for _ in range(r)]
+                cache[k] = self.concrete_run(seq)[0]
+            if b not in cache[k]:
+                bad.append(b)
+        return {"validated": len(self.witness) - len(bad) - skipped,
+                "validation_failures": bad, "validation_skipped": skipped}
+
+
+class UnrollConcolic(SegmentConcolic):
+    name = "unroll"
+    compress = False
+    ext_repeat = 1
+
+    def __init__(self, prog, max_cycles=400, **kw):
+        super().__init__(prog, max_segments=max_cycles, **kw)
+
+
+# =====================================================================================
+# STAutoTester / PLCAutoTester style concrete-state-pool search
+# =====================================================================================
+class StatePool(EngineBase):
+    name = "statepool"
+    hold_inputs = True  # strengthening over STAutoTester (which seeds each state randomly)
+
+    def run(self):
+        budget = Budget(self.seconds)
+        it = self.it
+        init = it.init_state()
+        pool = deque([(init, [])])
+        seen = {init.key()}
+        while pool and not budget.out():
+            st0, prefix = pool.popleft()
+            work = [it.default_inputs()]
+            if self.hold_inputs and prefix:
+                work.append(dict(prefix[-1]))   # tried first: keep previous cycle's inputs
+            tried = set()
+            while work and not budget.out():
+                inp = work.pop()
+                k = tuple(sorted(inp.items()))
+                if k in tried:
+                    continue
+                tried.add(k)
+                syms = {d.name: it.input_sym(d.name, "c") for d in it.inputs}
+                st = st0.copy()
+                rec = []
+                it.cycle(st, {n: (inp[n], syms[n]) for n in inp}, rec)
+                self.n_cycles += 1
+                test = prefix + [inp]
+                self.tests.append(test)
+                self.max_depth_cycles = max(self.max_depth_cycles, len(test))
+                self.note_cov([(b, o) for b, o, *_ in rec], budget)
+                stc = st.concrete()
+                h = stc.key()
+                if h not in seen:
+                    seen.add(h)
+                    pool.append((stc, test))
+                dom = self.input_constraints(syms)
+                for i, (b, o, e, soft) in enumerate(rec):
+                    if e is None or not self.worth(b, not o):
+                        continue
+                    cons = dom + [x[2] for x in rec[:i] if x[2] is not None and not x[3]] + [z3.Not(e)]
+                    m = self.solve(cons, (b, not o))
+                    if m is not None:
+                        work.append({n: _mval(m, syms[n], v) for n, v in inp.items()})
+        self.log.append((budget.elapsed(), len(self.covered)))
+        r = self.result()
+        r["states_seen"] = len(seen)
+        r["pool_left"] = len(pool)
+        return r
+
+
+# =====================================================================================
+# SymPLC-style free timer outputs
+# =====================================================================================
+class FreeQ(EngineBase):
+    """Unrolled concolic search where each timer call returns an unconstrained Q (and ET in
+    [0, PT]) every cycle. A test = per-cycle inputs + per-cycle timer choices; the choices
+    are dropped at replay, so claimed coverage can be unreachable in reality."""
+    name = "freeq"
+
+    def __init__(self, prog, max_cycles=400, **kw):
+        super().__init__(prog, **kw)
+        self.max_cycles = max_cycles
+        self.claimed = {}
+        self.infeasible = 0
+
+    def execute(self, test, budget):
+        it = self.it
+        st = it.init_state()
+        trace = []
+        abs_cov = set()
+        syms = []
+        for c, (inp, choice) in enumerate(test):
+            insym = {d.name: it.input_sym(d.name, f"c{c}") for d in it.inputs}
+            qs = {t: (z3.Bool(f"q@{c}@{t}"), z3.Int(f"et@{c}@{t}")) for t in it.timer_insts}
+            syms.append((insym, qs))
+            for con in self.input_constraints(insym):
+                trace.append(("A", con))
+
+            def hook(inst, typ, fields, c=c, choice=choice, qs=qs):
+                if inst in qs:
+                    q, et = choice.get(inst, (False, 0))
+                    fields["Q"] = (q, qs[inst][0])
+                    fields["ET"] = (et, qs[inst][1])
+                    trace.append(("A", qs[inst][1] >= 0))
+
+            rec = []
+            it.cycle(st, {n: (inp[n], insym[n]) for n in inp}, rec, hook=hook)
+            abs_cov.update((b, o) for b, o, *_ in rec)
+            trace += [("B", b, o, e, c, soft) for b, o, e, soft in rec if e is not None]
+        self.n_cycles += len(test)
+        self.tests.append(test)
+        self.max_depth_cycles = max(self.max_depth_cycles, len(test))
+        for b in abs_cov:
+            self.claimed.setdefault(b, budget.elapsed())
+        real_cov, _ = self.concrete_run([inp for inp, _ in test])
+        if not abs_cov <= real_cov:
+            self.infeasible += 1
+        self.note_cov(real_cov, budget)
+        return dict(test=test, trace=trace, syms=syms)
+
+    def run(self):
+        budget = Budget(self.seconds)
+        pq = RoundRobin()
+        seen = set()
+        it = self.it
+
+        def submit(test):
+            k = tuple((tuple(sorted(i.items())), tuple(sorted(c.items()))) for i, c in test)
+            if k in seen:
+                return
+            seen.add(k)
+            ex = self.execute(test, budget)
+            for i, item in enumerate(ex["trace"]):
+                if item[0] == "B" and self.worth(item[1], not item[2], self.claimed):
+                    pq.push("neg", len(test), (ex, i))
+            if len(test) < self.max_cycles:
+                pq.push("ext", len(test), test + [(dict(test[-1][0]), {})])
+
+        submit([(it.default_inputs(), {})])
+        while pq and not budget.out():
+            kind, payload = pq.pop()
+            if kind == "ext":
+                submit(payload)
+                continue
+            ex, i = payload
+            items = ex["trace"]
+            if not self.worth(items[i][1], not items[i][2], self.claimed):
+                continue
+            sig = ((items[i][1], not items[i][2]), len(ex["test"]),
+                   hash(tuple((x[1], x[2], x[4]) for x in items[:i] if x[0] == "B")))
+            if sig in self.attempted:
+                continue
+            self.attempted.add(sig)
+            cons = [x[1] if x[0] == "A" else x[3] for x in items[:i] if x[0] == "A" or not x[5]]
+            cons.append(z3.Not(items[i][3]))
+            m = self.solve(cons, (items[i][1], not items[i][2]))
+            if m is None:
+                continue
+            child = []
+            for c, (inp, choice) in enumerate(ex["test"]):
+                insym, qs = ex["syms"][c]
+                ninp = {n: _mval(m, insym[n], v) for n, v in inp.items()}
+                nch = {t: (_mval(m, qs[t][0], choice.get(t, (False, 0))[0]),
+                           _mval(m, qs[t][1], choice.get(t, (False, 0))[1])) for t in qs}
+                child.append((ninp, nch))
+            submit(child)
+        self.log.append((budget.elapsed(), len(self.covered)))
+        r = self.result()
+        r["claimed"] = len(self.claimed)
+        r["infeasible_tests"] = self.infeasible
+        r["claimed_but_unreal"] = sorted(set(self.claimed) - set(self.covered))
+        return r
+
+
+ENGINES = {"accel": SegmentConcolic, "unroll": UnrollConcolic,
+           "statepool": StatePool, "freeq": FreeQ}

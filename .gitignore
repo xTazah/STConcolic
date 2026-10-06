@@ -1,0 +1,39 @@
+# --- Papers / course material (copyrighted, keep local only)
+*.pdf
+
+# --- Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Virtual environments
+.venv/
+venv/
+env/
+
+# --- Experiment output (regenerate with run_eval.py / scale_eval.py / plots.py)
+# Raw per-run JSON is noisy and machine-dependent; figures are kept.
+stconcolic/results/raw/
+stconcolic/results/scaling/
+stconcolic/results/**/*.log
+stconcolic/results/**/*.json
+!stconcolic/results/summary/*.json
+
+# --- External benchmark checkouts (downloaded, not ours)
+stconcolic/external/
+
+# --- Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

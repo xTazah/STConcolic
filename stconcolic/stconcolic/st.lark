@@ -1,0 +1,76 @@
+// Subset of IEC 61131-3 Structured Text sufficient for typical PLC control programs.
+start: pou+
+
+pou: POU_KIND NAME var_block* stmt_list END_POU
+POU_KIND.3: /\b(PROGRAM|FUNCTION_BLOCK)\b/i
+END_POU.3: /\b(END_PROGRAM|END_FUNCTION_BLOCK)\b/i
+
+var_block: VAR_KIND var_decl* END_VAR
+VAR_KIND.3: /\b(VAR_INPUT|VAR_OUTPUT|VAR_IN_OUT|VAR_TEMP|VAR_GLOBAL|VAR)\b/i
+END_VAR.3: /\bEND_VAR\b/i
+var_decl: NAME ("," NAME)* ":" NAME (":=" expr)? ";"
+
+stmt_list: stmt*
+?stmt: assign | fbcall | if_stmt | case_stmt | for_stmt | empty
+empty: ";"
+assign: lvalue ":=" expr ";"
+lvalue: NAME ("." NAME)*
+fbcall: NAME "(" [arg ("," arg)*] ")" ";"
+arg: NAME ":=" expr
+
+if_stmt: IF expr THEN stmt_list elsif* else_part? END_IF ";"
+elsif: ELSIF expr THEN stmt_list
+else_part: ELSE stmt_list
+case_stmt: CASE expr OF case_arm+ else_part? END_CASE ";"
+case_arm: case_label ("," case_label)* ":" stmt_list
+case_label: SIGNED_INT                     -> label_single
+          | SIGNED_INT ".." SIGNED_INT     -> label_range
+for_stmt: FOR NAME ":=" expr TO expr (BY expr)? DO stmt_list END_FOR ";"
+
+?expr: or_e
+?or_e: xor_e | or_e OR xor_e            -> or_
+?xor_e: and_e | xor_e XOR and_e         -> xor_
+?and_e: cmp | and_e (AND | "&") cmp     -> and_
+?cmp: add | add CMPOP add               -> cmp_
+?add: mul | add ADDOP mul               -> arith
+?mul: unary | mul MULOP unary           -> arith
+?unary: atom | NOT unary                -> not_
+      | "-" unary                       -> neg
+?atom: SIGNED_INT                       -> num
+     | TIME_LIT                         -> time
+     | TRUE                             -> true
+     | FALSE                            -> false
+     | NAME "(" [expr ("," expr)*] ")"  -> call
+     | lvalue                           -> ref
+     | "(" expr ")"
+
+IF.3: /\bIF\b/i
+THEN.3: /\bTHEN\b/i
+ELSIF.3: /\bELSIF\b/i
+ELSE.3: /\bELSE\b/i
+END_IF.3: /\bEND_IF\b/i
+CASE.3: /\bCASE\b/i
+OF.3: /\bOF\b/i
+END_CASE.3: /\bEND_CASE\b/i
+FOR.3: /\bFOR\b/i
+TO.3: /\bTO\b/i
+BY.3: /\bBY\b/i
+DO.3: /\bDO\b/i
+END_FOR.3: /\bEND_FOR\b/i
+OR.3: /\bOR\b/i
+XOR.3: /\bXOR\b/i
+AND.3: /\bAND\b/i
+NOT.3: /\bNOT\b/i
+TRUE.3: /\bTRUE\b/i
+FALSE.3: /\bFALSE\b/i
+MULOP.2: /\bMOD\b/i | "*" | "/"
+ADDOP: "+" | "-"
+CMPOP: "<=" | ">=" | "<>" | "=" | "<" | ">"
+TIME_LIT.4: /\b(T|TIME)#[0-9a-zA-Z_.]+/i
+SIGNED_INT: /\d+/
+NAME: /[A-Za-z_][A-Za-z0-9_]*/
+
+COMMENT: /\(\*(.|\n)*?\*\)/ | /\/\/[^\n]*/
+%import common.WS
+%ignore WS
+%ignore COMMENT
