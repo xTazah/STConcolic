@@ -17,6 +17,7 @@ replayed concretely with exact timer semantics and only that replay counts for c
 from __future__ import annotations
 
 import heapq
+import random
 import os
 import itertools
 import time
@@ -26,16 +27,20 @@ import z3
 
 from .cval import ADD, MUL
 from .fblib import FB_TYPES
-from .interp import Interp, State, NOW
+from .interp import Interp, State, NOW, INT_RANGES
 
 
 class Budget:
+    """CPU-time budget of the current process (z3 runs in-process), so that parallel jobs on
+    a shared machine do not distort the comparison. Set STC_WALLCLOCK=1 for wall-clock."""
+    clock = staticmethod(time.time if os.environ.get("STC_WALLCLOCK") else time.process_time)
+
     def __init__(self, seconds):
-        self.t0 = time.time()
+        self.t0 = self.clock()
         self.seconds = seconds
 
     def elapsed(self):
-        return time.time() - self.t0
+        return self.clock() - self.t0
 
     def out(self):
         return self.elapsed() > self.seconds
@@ -48,6 +53,8 @@ class EngineBase:
         self.prog = prog
         self.it = Interp(prog, dt_ms)
         self.seconds = seconds
+        self.seed = seed
+        self.rng = random.Random(seed)
         self.solver_timeout = solver_timeout_ms
         self.covered = {}            # (bid, outcome) -> time first covered
         self.log = []                # (elapsed, n_covered)
@@ -59,6 +66,7 @@ class EngineBase:
         self.unsat_limit = 10**9    # disabled; prefix-signature dedup is used instead
         self.attempted = set()
         self.witness = {}            # (bid, outcome) -> first test covering it
+        self.overflows = {}          # source line of an integer overflow -> time first found
 
     # ---- shared helpers
     def note_cov(self, path, budget, test=None):
@@ -72,18 +80,29 @@ class EngineBase:
                 self.witness[b] = test
             if b not in self.covered:
                 self.covered[b] = budget.elapsed()
-                new = True
+                if isinstance(b[0], tuple):          # overflow check ('OV', site)
+                    if b[1]:
+                        self.overflows[b[0][1]] = budget.elapsed()
+                else:
+                    new = True
         if new:
-            self.log.append((budget.elapsed(), len(self.covered)))
+            self.log.append((budget.elapsed(), self.n_branch_cov()))
         return new
+
+    def n_branch_cov(self):
+        return sum(1 for b in self.covered if not isinstance(b[0], tuple))
 
     def worth(self, bid, outcome, cov=None):
         """Is flipping a branch to `outcome` useful? True if that outcome, or any branch
         outcome syntactically controlled by it, is still uncovered (path-filter heuristic in
         the spirit of STAutoTester's redundant-path pruning; used by every engine)."""
         cov = self.covered if cov is None else cov
-        if self.unsat.get((bid, outcome), 0) >= self.unsat_limit:
+        limit = 8 if isinstance(bid, tuple) else self.unsat_limit
+        if self.unsat.get((bid, outcome), 0) >= limit:
             return False  # gave up on this flip after repeated UNSAT (likely infeasible)
+        if isinstance(bid, tuple) and (not outcome or bid[1].endswith("unsigned-")
+                                       or not self.it.hunt_overflows):
+            return False  # never aim at avoiding an overflow, nor at intended unsigned wraps
         if (bid, outcome) not in cov:
             return True
         for b in self.prog.regions.get((bid, outcome), ()):
@@ -96,11 +115,13 @@ class EngineBase:
         if minimize is not None:
             s = z3.Optimize()
             s.set("timeout", self.solver_timeout)
+            s.set("random_seed", self.seed)
             s.add(*constraints)
             s.minimize(minimize)
         else:
             s = z3.Solver()
             s.set("timeout", self.solver_timeout)
+            s.set("random_seed", self.seed)
             s.add(*constraints)
         r = s.check()
         if r == z3.sat:
@@ -108,6 +129,24 @@ class EngineBase:
         if target is not None:
             self.unsat[target] = self.unsat.get(target, 0) + 1
         return None
+
+    def initial_inputs(self):
+        """Seed 0: declared defaults. Other seeds: random values (small ranges, as typical
+        random initial inputs of concolic testers)."""
+        inp = self.it.default_inputs()
+        if self.seed == 0:
+            return inp
+        out = {}
+        for d in self.it.inputs:
+            v = inp[d.name]
+            if isinstance(v, bool):
+                out[d.name] = self.rng.random() < 0.5
+            elif isinstance(v, float):
+                out[d.name] = round(self.rng.uniform(-100, 100), 3)
+            else:
+                enum = self.it.tt.enums.get(self.it.base_type(d.type))
+                out[d.name] = self.rng.choice(list(enum.values())) if enum else self.rng.randint(0, 100)
+        return out
 
     def input_constraints(self, syms):
         out = []
@@ -129,14 +168,15 @@ class EngineBase:
     def result(self):
         return {
             "engine": self.name,
-            "covered": len(self.covered),
+            "covered": self.n_branch_cov(),
+            "overflows": {str(k): v for k, v in sorted(self.overflows.items())},
             "total": self.prog.n_branch_outcomes,
             "log": self.log,
             "tests": len(self.tests),
             "solver_calls": self.n_solver,
             "cycles_executed": self.n_cycles,
             "max_test_cycles": self.max_depth_cycles,
-            "covered_set": sorted(self.covered),
+            "covered_set": sorted(b for b in self.covered if not isinstance(b[0], tuple)),
             "suite": self.suite(),
         }
 
@@ -154,14 +194,16 @@ class RoundRobin:
     """Two priority queues (branch flips, test extensions) served alternately so that deep
     exploration (extension) is not starved by a long tail of flip candidates."""
 
-    def __init__(self, ratio=8):
+    def __init__(self, ratio=8, rng=None):
+        self.rng = rng
         self.q = {"neg": [], "ext": []}
         self.cnt = itertools.count()
         self.turn = 0
         self.ratio = ratio  # flips served per extension
 
     def push(self, kind, prio, payload):
-        heapq.heappush(self.q[kind], (prio, next(self.cnt), payload))
+        tie = self.rng.random() if self.rng is not None else 0
+        heapq.heappush(self.q[kind], (prio, tie, next(self.cnt), payload))
 
     def __bool__(self):
         return bool(self.q["neg"] or self.q["ext"])
@@ -171,7 +213,7 @@ class RoundRobin:
         want = "ext" if self.turn % (self.ratio + 1) == 0 else "neg"
         if not self.q[want]:
             want = "neg" if want == "ext" else "ext"
-        return want, heapq.heappop(self.q[want])[2]
+        return want, heapq.heappop(self.q[want])[3]
 
 
 def _mval(model, sym, default):
@@ -199,10 +241,10 @@ class SegmentConcolic(EngineBase):
     compress = True
     ext_repeat = 2
 
-    def __init__(self, prog, max_segments=24, max_cycles=None, max_run=10_000_000, **kw):
+    def __init__(self, prog, max_segments=24, max_cycles=None, max_run=2 ** 36, **kw):
         super().__init__(prog, **kw)
         self.max_run = max_run  # cap on a single run length (100k cycles = 16.7 min @ 10ms)
-        self.max_total_cycles = 10**7
+        self.max_total_cycles = 2 ** 37
         self.fast_forward = self.compress
         self.rr_ratio = int(os.environ.get("RR_RATIO", 8))
         self.validate_max = 400_000      # per witness test (cycle-by-cycle replay)
@@ -247,9 +289,41 @@ class SegmentConcolic(EngineBase):
             FB_TYPES[t].advance(f, kpair, self.it.dt)
         if kpair[1] is None and kpair[0] == 0:
             return
+        types = self.it.types
         for k, d in delta:
             if d != 0 and k in st.v:
-                st.v[k] = ADD(st.v[k], MUL(kpair, (d, None)))
+                v = ADD(st.v[k], MUL(kpair, (d, None)))
+                if self.it.wrap and k in types:
+                    v = self.it.wrap_to(v, self.it.base_type(types[k]))
+                st.v[k] = v
+
+    def _wrap_cap(self, st, delta):
+        """Largest number of cycles that can be skipped without any integer variable (or the
+        32-bit ms / us clock) crossing its wrap-around boundary; the wrapping cycle itself is
+        then executed concretely."""
+        cap = None
+        types = self.it.types
+        for k, d in delta:
+            if d == 0 or k not in st.v:
+                continue
+            v = st.v[k][0]
+            if k == NOW:
+                used = self.it.clock_used
+                bounds = []
+                if used & {"T_PLC_MS", "TIME"}:
+                    bounds.append((2 ** 32 - 1 - (v % 2 ** 32)) // d)
+                if "T_PLC_US" in used:
+                    bounds.append((2 ** 32 - 1 - ((v * 1000) % 2 ** 32)) // (d * 1000))
+                if not bounds:
+                    continue
+                c = min(bounds)
+            else:
+                rng = INT_RANGES.get(self.it.base_type(types.get(k)))
+                if rng is None:
+                    continue
+                c = (rng[1] - v) // d if d > 0 else (v - rng[0]) // (-d)
+            cap = c if cap is None else min(cap, c)
+        return cap
 
     def _fast_forward(self, st, cin, sig, remaining):
         """Concrete time acceleration. `st` is the state after a confirmed stutter cycle.
@@ -258,6 +332,12 @@ class SegmentConcolic(EngineBase):
         in between then stutter too. Gallop + binary search: O(log j) executed cycles."""
         it = self.it
         delta = sig[2]
+        if it.wrap:
+            cap = self._wrap_cap(st, delta)
+            if cap is not None:
+                remaining = min(remaining, cap)
+                if remaining < 1:
+                    return None
 
         def probe(j):
             s = st.copy()
@@ -444,8 +524,8 @@ class SegmentConcolic(EngineBase):
     # ---- search
     def run(self):
         budget = Budget(self.seconds)
-        pq = RoundRobin(self.rr_ratio)
-        init = [(self.it.default_inputs(), self.ext_repeat)]
+        pq = RoundRobin(self.rr_ratio, self.rng if self.seed else None)
+        init = [(self.initial_inputs(), self.ext_repeat)]
 
         def submit(test, bound):
             k = self.key(test)
@@ -491,7 +571,7 @@ class SegmentConcolic(EngineBase):
             if sum(r for _, r in child) > self.max_total_cycles:
                 continue
             submit(child, 0)
-        self.log.append((budget.elapsed(), len(self.covered)))
+        self.log.append((budget.elapsed(), self.n_branch_cov()))
         r = self.result()
         r.update(self.validate(self.validate_max))
         r["monotone"] = self.monotone
@@ -542,7 +622,7 @@ class StatePool(EngineBase):
         seen = {init.key(exclude=(NOW,))}
         while pool and not budget.out():
             st0, prefix = pool.popleft()
-            work = [it.default_inputs()]
+            work = [self.initial_inputs() if self.seed else it.default_inputs()]
             if self.hold_inputs and prefix:
                 work.append(dict(prefix[-1]))   # tried first: keep previous cycle's inputs
             tried = set()
@@ -574,7 +654,7 @@ class StatePool(EngineBase):
                     m = self.solve(cons, (b, not o))
                     if m is not None:
                         work.append({n: _mval(m, syms[n], v) for n, v in inp.items()})
-        self.log.append((budget.elapsed(), len(self.covered)))
+        self.log.append((budget.elapsed(), self.n_branch_cov()))
         r = self.result()
         r["states_seen"] = len(seen)
         r["pool_left"] = len(pool)
@@ -643,7 +723,7 @@ class FreeQ(EngineBase):
 
     def run(self):
         budget = Budget(self.seconds)
-        pq = RoundRobin()
+        pq = RoundRobin(8, self.rng if self.seed else None)
         seen = set()
         it = self.it
 
@@ -659,7 +739,7 @@ class FreeQ(EngineBase):
             if len(test) < self.max_cycles:
                 pq.push("ext", len(test), test + [(dict(test[-1][0]), {})])
 
-        submit([(it.default_inputs(), {})])
+        submit([(self.initial_inputs(), {})])
         while pq and not budget.out():
             kind, payload = pq.pop()
             if kind == "ext":
@@ -690,11 +770,13 @@ class FreeQ(EngineBase):
                     nch["__CLOCK__"] = nv
                 child.append((ninp, nch))
             submit(child)
-        self.log.append((budget.elapsed(), len(self.covered)))
+        self.log.append((budget.elapsed(), self.n_branch_cov()))
         r = self.result()
-        r["claimed"] = len(self.claimed)
+
         r["infeasible_tests"] = self.infeasible
-        r["claimed_but_unreal"] = sorted(set(self.claimed) - set(self.covered))
+        r["claimed_but_unreal"] = sorted(b for b in set(self.claimed) - set(self.covered)
+                                         if not isinstance(b[0], tuple))
+        r["claimed"] = sum(1 for b in self.claimed if not isinstance(b[0], tuple))
         return r
 
 

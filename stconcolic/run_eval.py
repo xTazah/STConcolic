@@ -26,7 +26,9 @@ from stconcolic.engines import ENGINES  # noqa: E402
 RAW = os.path.join(HERE, "results", "raw")
 SETS = {"own": os.path.join(HERE, "bench"),
         "app": os.path.join(HERE, "external", "oscat_app"),
-        "lib": os.path.join(HERE, "external", "oscat")}
+        "lib": os.path.join(HERE, "external", "oscat"),
+        "tc": os.path.join(HERE, "external", "twincat"),
+        "uptime": os.path.join(HERE, "bench_uptime")}
 
 
 def bench_files(setname):
@@ -37,14 +39,19 @@ def bench_path(setname, name):
     return os.path.join(SETS[setname], name + ".st")
 
 
+def raw_name(setname, bench, engine, seed):
+    return os.path.join(RAW, f"{setname}__{bench}__{engine}__s{seed}.json")
+
+
 def run_pair(args):
-    setname, bench, engine, seconds = args
+    setname, bench, engine, seconds, seed = args
     prog = parse_file(bench_path(setname, bench))
     t = time.time()
     try:
-        e = ENGINES[engine](prog, seconds=seconds)
+        e = ENGINES[engine](prog, seconds=seconds, seed=seed)
+        e.it.hunt_overflows = (setname == "uptime")   # overflow targets only in that study
         if hasattr(e, "validate_seconds"):
-            e.validate_seconds = 20
+            e.validate_seconds = 20 if seed == 0 else 0   # ground-truth replay on seed 0
         r = e.run()
     except Exception as ex:   # unsupported construct reached during search
         r = {"engine": engine, "error": f"{type(ex).__name__}: {ex}", "covered": 0,
@@ -54,22 +61,35 @@ def run_pair(args):
     r["seconds"] = seconds
     r["bench"] = bench
     r["set"] = setname
-    with open(os.path.join(RAW, f"{setname}__{bench}__{engine}.json"), "w") as f:
+    r["seed"] = seed
+    with open(raw_name(setname, bench, engine, seed), "w") as f:
         json.dump(r, f, default=str)
     extra = f" claimed={r['claimed']}" if engine == "freeq" else ""
-    return f"{setname}:{bench:14s} {engine:10s} cov={r['covered']:3d}/{r['total']:3d} tests={r['tests']:5d} " \
+    return f"{setname}:{bench:14s} s{seed} {engine:10s} cov={r['covered']:3d}/{r['total']:3d} tests={r['tests']:5d} " \
            f"maxcyc={r['max_test_cycles']:8d} wall={r['wall']:.0f}s{extra}"
 
 
-def load(setname=None):
+def load(setname=None, seed=0):
+    """rows[(set, bench)][engine] = result of one seed (default 0)."""
     rows = {}
-    for f in sorted(glob.glob(os.path.join(RAW, "*.json"))):
+    for (s, b), d in load_all(setname).items():
+        for e, runs in d.items():
+            for r in runs:
+                if r.get("seed", 0) == seed:
+                    rows.setdefault((s, b), {})[e] = r
+    return rows
+
+
+def load_all(setname=None):
+    """rows[(set, bench)][engine] = [results over seeds]."""
+    rows = {}
+    for f in sorted(glob.glob(os.path.join(RAW, f"{setname + '__' if setname else ''}*.json"))):
         r = json.load(open(f))
         if setname and r.get("set") != setname:
             continue
         if "error" in r:
             continue
-        rows.setdefault((r.get("set"), r["bench"]), {})[r["engine"]] = r
+        rows.setdefault((r.get("set"), r["bench"]), {}).setdefault(r["engine"], []).append(r)
     return rows
 
 
@@ -100,6 +120,7 @@ def main():
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="max number of pairs to run now")
+    ap.add_argument("--seeds", type=int, nargs="*", default=[0])
     args = ap.parse_args()
     os.makedirs(RAW, exist_ok=True)
     if args.summary:
@@ -108,8 +129,9 @@ def main():
     benches = [os.path.basename(f)[:-3] for f in bench_files(args.set)]
     if args.bench:
         benches = [b for b in benches if b in args.bench]
-    todo = [(args.set, b, e, args.seconds) for b in benches for e in args.engines
-            if args.force or not os.path.exists(os.path.join(RAW, f"{args.set}__{b}__{e}.json"))]
+    todo = [(args.set, b, e, args.seconds, s) for s in args.seeds for b in benches
+            for e in args.engines
+            if args.force or not os.path.exists(raw_name(args.set, b, e, s))]
     if args.limit:
         todo = todo[:args.limit]
     print(f"{len(todo)} runs", flush=True)

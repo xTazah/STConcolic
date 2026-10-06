@@ -1,7 +1,27 @@
 // Subset of IEC 61131-3 Structured Text (PROGRAM / FUNCTION_BLOCK / FUNCTION).
-start: pou+
+start: (pou | type_block | gvl)+
 
-pou: POU_KIND NAME (":" type_spec)? var_block* stmt_list END_POU
+pou: POU_KIND NAME pou_ext? pou_impl? (":" type_spec)? var_block* stmt_list END_POU
+pou_ext: EXTENDS NAME
+pou_impl: IMPLEMENTS NAME ("," NAME)*
+EXTENDS.3: /\bEXTENDS\b/i
+IMPLEMENTS.3: /\bIMPLEMENTS\b/i
+
+// user-defined types (TwinCAT .TcDUT) and global variable lists (.TcGVL)
+type_block: TYPE type_def+ END_TYPE ";"?
+type_def: NAME ":" enum_spec ";"?          -> enum_def
+        | NAME ":" struct_spec ";"?        -> struct_def
+        | NAME ":" type_spec ";"           -> alias_def
+enum_spec: "(" enum_item ("," enum_item)* ")" NAME?
+enum_item: NAME (":=" sint)?
+struct_spec: STRUCT var_decl* END_STRUCT
+gvl: GVL NAME var_block* END_GVL
+TYPE.3: /\bTYPE\b/i
+END_TYPE.3: /\bEND_TYPE\b/i
+STRUCT.3: /\bSTRUCT\b/i
+END_STRUCT.3: /\bEND_STRUCT\b/i
+GVL.3: /\bGLOBAL_LIST\b/i
+END_GVL.3: /\bEND_GLOBAL_LIST\b/i
 POU_KIND.3: /\b(PROGRAM|FUNCTION_BLOCK|FUNCTION)\b/i
 END_POU.3: /\b(END_PROGRAM|END_FUNCTION_BLOCK|END_FUNCTION)\b/i
 
@@ -9,7 +29,10 @@ var_block: VAR_KIND VAR_QUAL? var_decl* END_VAR
 VAR_KIND.3: /\b(VAR_INPUT|VAR_OUTPUT|VAR_IN_OUT|VAR_TEMP|VAR_GLOBAL|VAR_EXTERNAL|VAR)\b/i
 VAR_QUAL.3: /\b(CONSTANT|RETAIN|PERSISTENT|NON_RETAIN)\b/i
 END_VAR.3: /\bEND_VAR\b/i
-var_decl: NAME ("," NAME)* ":" type_spec (":=" init)? ";"
+var_decl: NAME ("," NAME)* location? ":" type_spec (":=" init)? ";"
+location: AT LOCATION
+AT.3: /\bAT\b/i
+LOCATION: /%[IQM][XBWDL]?\*?[0-9.]*/
 ?init: expr | "[" expr ("," expr)* "]" -> array_init
 type_spec: NAME                                            -> t_simple
          | ARRAY "[" sint ".." sint "]" OF NAME             -> t_array
@@ -22,6 +45,8 @@ stmt_list: stmt*
      | return_stmt | exit_stmt | empty
 empty: ";"
 assign: lvalue ":=" expr ";"
+      | lvalue SR_OP expr ";"     -> assign_sr
+SR_OP.2: "S=" | "R="
 lvalue: NAME selector*
 ?selector: "." NAME            -> sel_field
          | "." SIGNED_INT      -> sel_bit
@@ -38,6 +63,7 @@ case_stmt: CASE expr OF case_arm+ else_part? END_CASE ";"?
 case_arm: case_label ("," case_label)* ":" stmt_list
 case_label: sint                   -> label_single
           | sint ".." sint         -> label_range
+          | "@" NAME ("." NAME)?   -> label_enum
 for_stmt: FOR NAME ":=" expr TO expr (BY expr)? DO stmt_list END_FOR ";"?
 while_stmt: WHILE expr DO stmt_list END_WHILE ";"?
 repeat_stmt: REPEAT stmt_list UNTIL expr END_REPEAT ";"?

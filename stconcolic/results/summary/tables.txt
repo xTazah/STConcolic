@@ -1,144 +1,119 @@
 
-== set own: 7 benchmarks ==
-engine     branch cov  #best  #fastest-to-best
-accel           95.5%      7                 5
-unroll          62.8%      1                 1
-statepool       91.0%      3                 1
-freeq           62.8%      1                 0
-accel vs statepool: {'win': 4, 'tie': 3, 'loss': 0}
-time-to-best speedup accel over statepool when both reach it: median 25.1x (n=3)
-accel validation failures: 0
-   batch_counter  best=  5/6   accel=5 unroll=5 statepool=4 freeq=5 claimed=6
-   conveyor       best= 14/14  accel=14 unroll=11 statepool=12 freeq=11 claimed=14
-   garage_door    best= 34/36  accel=34 unroll=28 statepool=33 freeq=28 claimed=35
-   ped_crossing   best= 29/30  accel=29 unroll=16 statepool=29 freeq=16 claimed=29
-   pump_alt       best= 14/14  accel=14 unroll=10 statepool=11 freeq=10 claimed=14
-   star_delta     best= 26/28  accel=26 unroll=15 statepool=26 freeq=15 claimed=26
-   tank_fill      best= 27/28  accel=27 unroll=13 statepool=27 freeq=13 claimed=27
-mutation (7 programs, 277 mutants, 186 killed by some suite):
-  accel      killed  180  score  65.0%  relative  96.8%
-  unroll     killed   86  score  31.0%  relative  46.2%
-  statepool  killed  141  score  50.9%  relative  75.8%
-  freeq      killed   84  score  30.3%  relative  45.2%
+== set own: 7 programs x 5 seeds ==
+engine     mean branch cov  #best (mean)
+accel                94.7%             7
+unroll               62.8%             1
+statepool            72.7%             0
+freeq                63.1%             1
+accel vs unroll   : {'win': 6, 'tie': 1, 'loss': 0}  (significant at p<0.05; median A12 = 1.00)
+accel vs statepool: {'win': 7, 'tie': 0, 'loss': 0}  (significant at p<0.05; median A12 = 1.00)
+accel vs freeq    : {'win': 6, 'tie': 1, 'loss': 0}  (significant at p<0.05; median A12 = 1.00)
+accel ground-truth replay: 148 witnesses validated, 0 failures
+   batch_counter                      max=  6 accel=  5.0 unroll=  5.0 statepool=  4.0 freeq=  5.0  unroll:T(A=0.50) statepool:W(A=1.00) freeq:T(A=0.50)
+   conveyor                           max= 14 accel= 14.0 unroll= 11.0 statepool= 11.8 freeq= 11.4  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   garage_door                        max= 36 accel= 33.6 unroll= 28.0 statepool= 29.0 freeq= 28.0  unroll:W(A=1.00) statepool:W(A=0.96) freeq:W(A=1.00)
+   ped_crossing                       max= 30 accel= 28.2 unroll= 16.0 statepool= 25.8 freeq= 16.0  unroll:W(A=1.00) statepool:W(A=0.82) freeq:W(A=1.00)
+   pump_alt                           max= 14 accel= 14.0 unroll= 10.0 statepool= 10.2 freeq= 10.0  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   star_delta                         max= 28 accel= 26.0 unroll= 15.0 statepool= 17.0 freeq= 15.0  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   tank_fill                          max= 28 accel= 27.0 unroll= 13.0 statepool= 15.6 freeq= 13.0  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+mutation (7 programs, 277 mutants, 189 killed by some suite; seed-0 suites):
+  accel      killed  183  score  66.1%  relative  96.8%
+  unroll     killed   86  score  31.0%  relative  45.5%
+  statepool  killed  133  score  48.0%  relative  70.4%
+  freeq      killed   90  score  32.5%  relative  47.6%
 
-== set app: 41 benchmarks ==
-engine     branch cov  #best  #fastest-to-best
-accel           88.2%     38                29
-unroll          73.5%     16                 4
-statepool       74.0%     25                 7
-freeq           73.6%     17                 1
-accel vs statepool: {'win': 16, 'tie': 22, 'loss': 3}
-time-to-best speedup accel over statepool when both reach it: median 2.8x (n=22)
-accel validation failures: 0
-   CLICK_CNT      best=  6/6   accel=6 unroll=6 statepool=6 freeq=6 claimed=6
-   CLICK_DEC      best= 14/16  accel=14 unroll=12 statepool=14 freeq=12 claimed=14
-   CLK_PULSE      best=  4/4   accel=4 unroll=4 statepool=4 freeq=4 claimed=4
-   CYCLE_4        best= 23/24  accel=23 unroll=17 statepool=8 freeq=17 claimed=23
-   DRIVER_1       best= 11/12  accel=11 unroll=10 statepool=11 freeq=10 claimed=11
-   FILTER_DW      best=  2/2   accel=2 unroll=2 statepool=2 freeq=2 claimed=2
-   FILTER_I       best=  2/2   accel=2 unroll=2 statepool=2 freeq=2 claimed=2
-   FILTER_W       best=  6/6   accel=6 unroll=6 statepool=6 freeq=6 claimed=6
-   FLOW_METER     best= 18/18  accel=18 unroll=16 statepool=17 freeq=16 claimed=18
-   FT_PROFILE     best= 37/38  accel=37 unroll=37 statepool=31 freeq=37 claimed=37
-   FT_PT1         best=  4/4   accel=4 unroll=4 statepool=4 freeq=4 claimed=4
-   FT_TN16        best=  5/6   accel=5 unroll=3 statepool=5 freeq=3 claimed=5
-   FT_TN64        best=  5/6   accel=5 unroll=3 statepool=5 freeq=3 claimed=5
-   FT_TN8         best=  6/6   accel=5 unroll=3 statepool=6 freeq=3 claimed=6
-   GEN_PULSE      best=  6/6   accel=6 unroll=5 statepool=5 freeq=5 claimed=6
-   GEN_PW2        best= 12/12  accel=12 unroll=8 statepool=8 freeq=8 claimed=12
-   GEN_RMP        best= 14/20  accel=14 unroll=14 statepool=14 freeq=14 claimed=17
-   GEN_SQ         best=  4/4   accel=4 unroll=3 statepool=4 freeq=3 claimed=4
-   GEN_SQR        best= 23/26  accel=23 unroll=22 statepool=22 freeq=22 claimed=23
-   M_D            best= 10/10  accel=10 unroll=10 statepool=10 freeq=10 claimed=10
-   M_T            best=  6/6   accel=6 unroll=6 statepool=6 freeq=6 claimed=6
-   M_TX           best= 18/18  accel=18 unroll=18 statepool=17 freeq=18 claimed=18
-   RMP_B          best= 10/10  accel=10 unroll=8 statepool=9 freeq=8 claimed=10
-   RMP_SOFT       best=  8/10  accel=7 unroll=7 statepool=8 freeq=7 claimed=9
-   RMP_W          best= 13/14  accel=13 unroll=13 statepool=13 freeq=13 claimed=13
-   SCHEDULER      best= 17/18  accel=17 unroll=17 statepool=17 freeq=17 claimed=17
-   SEQUENCE_4     best= 40/40  accel=40 unroll=16 statepool=16 freeq=16 claimed=40
-   SEQUENCE_8     best= 35/72  accel=35 unroll=20 statepool=20 freeq=20 claimed=49
-   SH_1           best=  2/2   accel=2 unroll=1 statepool=2 freeq=1 claimed=2
-   SIGNAL         best=  3/4   accel=3 unroll=3 statepool=3 freeq=3 claimed=3
-   TMAX           best=  6/6   accel=6 unroll=5 statepool=5 freeq=5 claimed=6
-   TOF_1          best=  6/6   accel=6 unroll=5 statepool=5 freeq=5 claimed=6
-   TONOF          best=  4/4   accel=4 unroll=4 statepool=4 freeq=4 claimed=4
-   TP_1           best=  6/6   accel=6 unroll=5 statepool=6 freeq=5 claimed=6
-   TP_1D          best= 10/10  accel=10 unroll=6 statepool=6 freeq=6 claimed=10
-   TP_X           best=  6/6   accel=6 unroll=5 statepool=6 freeq=5 claimed=6
-   TUNE           best= 20/20  accel=20 unroll=17 statepool=17 freeq=17 claimed=19
-   TUNE2          best= 27/28  accel=27 unroll=25 statepool=25 freeq=25 claimed=27
-   _RMP_B         best=  6/6   accel=6 unroll=4 statepool=5 freeq=4 claimed=6
-   _RMP_NEXT      best= 24/26  accel=23 unroll=23 statepool=24 freeq=24 claimed=25
-   _RMP_W         best=  9/10  accel=9 unroll=9 statepool=9 freeq=9 claimed=9
-mutation (41 programs, 1170 mutants, 647 killed by some suite):
-  accel      killed  596  score  50.9%  relative  92.1%
-  unroll     killed  405  score  34.6%  relative  62.6%
-  statepool  killed  464  score  39.7%  relative  71.7%
-  freeq      killed  395  score  33.8%  relative  61.1%
+== set app: 41 programs x 5 seeds ==
+engine     mean branch cov  #best (mean)
+accel                89.2%            38
+unroll               73.9%            16
+statepool            74.5%            18
+freeq                73.3%            15
+accel vs unroll   : {'win': 23, 'tie': 18, 'loss': 0}  (significant at p<0.05; median A12 = 1.00)
+accel vs statepool: {'win': 21, 'tie': 18, 'loss': 2}  (significant at p<0.05; median A12 = 0.80)
+accel vs freeq    : {'win': 23, 'tie': 17, 'loss': 1}  (significant at p<0.05; median A12 = 1.00)
+median time-to-coverage speedup accel/statepool (both reach the max): 1.7x over 16 programs
+accel ground-truth replay: 479 witnesses validated, 0 failures
+   CLICK_CNT                          max=  6 accel=  6.0 unroll=  6.0 statepool=  6.0 freeq=  6.0  unroll:T(A=0.50) statepool:T(A=0.50) freeq:T(A=0.50)
+   CLICK_DEC                          max= 16 accel= 14.0 unroll= 12.0 statepool= 12.4 freeq= 12.0  unroll:W(A=1.00) statepool:W(A=0.90) freeq:W(A=1.00)
+   CLK_PULSE                          max=  4 accel=  4.0 unroll=  4.0 statepool=  4.0 freeq=  4.0  unroll:T(A=0.50) statepool:T(A=0.50) freeq:T(A=0.50)
+   CYCLE_4                            max= 24 accel= 23.0 unroll= 17.0 statepool= 14.8 freeq= 17.0  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   DRIVER_1                           max= 12 accel= 11.0 unroll= 10.0 statepool= 11.0 freeq= 10.0  unroll:W(A=1.00) statepool:T(A=0.50) freeq:W(A=1.00)
+   FILTER_DW                          max=  2 accel=  2.0 unroll=  2.0 statepool=  2.0 freeq=  2.0  unroll:T(A=0.50) statepool:T(A=0.50) freeq:T(A=0.50)
+   FILTER_I                           max=  2 accel=  2.0 unroll=  2.0 statepool=  2.0 freeq=  2.0  unroll:T(A=0.50) statepool:T(A=0.50) freeq:T(A=0.50)
+   FILTER_W                           max=  6 accel=  6.0 unroll=  6.0 statepool=  6.0 freeq=  5.4  unroll:T(A=0.50) statepool:T(A=0.50) freeq:T(A=0.80)
+   FLOW_METER                         max= 18 accel= 18.0 unroll= 16.2 statepool= 17.0 freeq= 16.0  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   FT_PROFILE                         max= 38 accel= 36.0 unroll= 37.0 statepool= 35.6 freeq= 35.8  unroll:T(A=0.40) statepool:T(A=0.66) freeq:T(A=0.64)
+   FT_PT1                             max=  4 accel=  4.0 unroll=  4.0 statepool=  4.0 freeq=  4.0  unroll:T(A=0.50) statepool:T(A=0.50) freeq:T(A=0.50)
+   FT_TN16                            max=  6 accel=  5.0 unroll=  3.0 statepool=  3.4 freeq=  3.0  unroll:W(A=1.00) statepool:W(A=0.90) freeq:W(A=1.00)
+   FT_TN64                            max=  6 accel=  5.0 unroll=  3.0 statepool=  3.4 freeq=  3.0  unroll:W(A=1.00) statepool:W(A=0.90) freeq:W(A=1.00)
+   FT_TN8                             max=  6 accel=  5.0 unroll=  3.0 statepool=  3.6 freeq=  3.0  unroll:W(A=1.00) statepool:W(A=0.80) freeq:W(A=1.00)
+   GEN_PULSE                          max=  6 accel=  6.0 unroll=  5.0 statepool=  5.0 freeq=  5.0  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   GEN_PW2                            max= 12 accel= 12.0 unroll=  8.0 statepool=  8.0 freeq=  8.0  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   GEN_RMP                            max= 20 accel= 14.0 unroll= 14.0 statepool= 14.0 freeq= 14.0  unroll:T(A=0.50) statepool:T(A=0.50) freeq:T(A=0.50)
+   GEN_SQ                             max=  4 accel=  4.0 unroll=  3.0 statepool=  4.0 freeq=  3.0  unroll:W(A=1.00) statepool:T(A=0.50) freeq:W(A=1.00)
+   GEN_SQR                            max= 26 accel= 23.0 unroll= 22.0 statepool= 22.0 freeq= 21.8  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   M_D                                max= 10 accel= 10.0 unroll= 10.0 statepool= 10.0 freeq= 10.0  unroll:T(A=0.50) statepool:T(A=0.50) freeq:T(A=0.50)
+   M_T                                max=  6 accel=  6.0 unroll=  6.0 statepool=  6.0 freeq=  6.0  unroll:T(A=0.50) statepool:T(A=0.50) freeq:T(A=0.50)
+   M_TX                               max= 18 accel= 18.0 unroll= 18.0 statepool= 17.8 freeq= 18.0  unroll:T(A=0.50) statepool:T(A=0.60) freeq:T(A=0.50)
+   RMP_B                              max= 10 accel= 10.0 unroll=  8.6 statepool=  9.0 freeq=  8.2  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   RMP_SOFT                           max= 10 accel=  7.0 unroll=  7.0 statepool=  8.0 freeq=  7.0  unroll:T(A=0.50) statepool:L(A=0.00) freeq:T(A=0.50)
+   RMP_W                              max= 14 accel= 13.0 unroll= 13.0 statepool= 13.0 freeq= 13.0  unroll:T(A=0.50) statepool:T(A=0.50) freeq:T(A=0.50)
+   SCHEDULER                          max= 18 accel= 17.0 unroll= 17.0 statepool= 17.0 freeq= 17.0  unroll:T(A=0.50) statepool:T(A=0.50) freeq:T(A=0.50)
+   SEQUENCE_4                         max= 40 accel= 37.8 unroll= 16.0 statepool= 16.0 freeq= 16.0  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   SEQUENCE_8                         max= 72 accel= 44.6 unroll= 20.0 statepool= 20.0 freeq= 20.0  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   SH_1                               max=  2 accel=  2.0 unroll=  1.0 statepool=  1.2 freeq=  1.0  unroll:W(A=1.00) statepool:W(A=0.90) freeq:W(A=1.00)
+   SIGNAL                             max=  4 accel=  3.0 unroll=  3.0 statepool=  3.0 freeq=  3.0  unroll:T(A=0.50) statepool:T(A=0.50) freeq:T(A=0.50)
+   TMAX                               max=  6 accel=  6.0 unroll=  5.0 statepool=  5.0 freeq=  5.0  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   TOF_1                              max=  6 accel=  6.0 unroll=  5.0 statepool=  5.0 freeq=  5.0  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   TONOF                              max=  4 accel=  4.0 unroll=  4.0 statepool=  4.0 freeq=  4.0  unroll:T(A=0.50) statepool:T(A=0.50) freeq:T(A=0.50)
+   TP_1                               max=  6 accel=  6.0 unroll=  5.0 statepool=  5.2 freeq=  5.0  unroll:W(A=1.00) statepool:W(A=0.90) freeq:W(A=1.00)
+   TP_1D                              max= 10 accel= 10.0 unroll=  6.0 statepool=  6.0 freeq=  6.0  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   TP_X                               max=  6 accel=  6.0 unroll=  5.0 statepool=  5.2 freeq=  5.0  unroll:W(A=1.00) statepool:W(A=0.90) freeq:W(A=1.00)
+   TUNE                               max= 20 accel= 20.0 unroll= 17.0 statepool= 17.0 freeq= 17.0  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   TUNE2                              max= 28 accel= 27.0 unroll= 25.0 statepool= 25.0 freeq= 25.0  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   _RMP_B                             max=  6 accel=  5.8 unroll=  4.8 statepool=  5.0 freeq=  4.0  unroll:W(A=0.92) statepool:W(A=0.90) freeq:W(A=1.00)
+   _RMP_NEXT                          max= 26 accel= 22.4 unroll= 23.6 statepool= 24.0 freeq= 24.0  unroll:T(A=0.22) statepool:L(A=0.10) freeq:L(A=0.10)
+   _RMP_W                             max= 10 accel=  9.0 unroll=  9.0 statepool=  9.0 freeq=  9.0  unroll:T(A=0.50) statepool:T(A=0.50) freeq:T(A=0.50)
+mutation (41 programs, 1170 mutants, 635 killed by some suite; seed-0 suites):
+  accel      killed  572  score  48.9%  relative  90.1%
+  unroll     killed  398  score  34.0%  relative  62.7%
+  statepool  killed  463  score  39.6%  relative  72.9%
+  freeq      killed  392  score  33.5%  relative  61.7%
 
-== set lib: 56 benchmarks ==
-engine     branch cov  #best  #fastest-to-best
-accel           90.8%     55                28
-unroll          90.1%     50                13
-statepool       88.3%     49                14
-freeq           83.6%     26                 1
-accel vs statepool: {'win': 7, 'tie': 48, 'loss': 1}
-time-to-best speedup accel over statepool when both reach it: median 1.0x (n=48)
-accel validation failures: 0
-   CLICK_CNT      best=  6/6   accel=6 unroll=6 statepool=4 freeq=4 claimed=6
-   CLICK_DEC      best= 14/16  accel=14 unroll=14 statepool=11 freeq=11 claimed=14
-   CLK_PULSE      best=  4/4   accel=4 unroll=4 statepool=4 freeq=4 claimed=4
-   CYCLE_4        best= 23/24  accel=23 unroll=23 statepool=23 freeq=20 claimed=23
-   CYCLE_TIME     best= 13/14  accel=13 unroll=12 statepool=12 freeq=11 claimed=14
-   DRIVER_1       best= 11/12  accel=11 unroll=11 statepool=11 freeq=11 claimed=12
-   DT_SIMU        best=  6/6   accel=6 unroll=6 statepool=6 freeq=5 claimed=6
-   FILTER_DW      best=  2/2   accel=2 unroll=2 statepool=2 freeq=2 claimed=2
-   FILTER_I       best=  2/2   accel=2 unroll=2 statepool=2 freeq=2 claimed=2
-   FILTER_W       best=  6/6   accel=6 unroll=6 statepool=6 freeq=5 claimed=6
-   FLOW_METER     best= 18/18  accel=18 unroll=17 statepool=18 freeq=17 claimed=18
-   FT_DERIV       best=  4/4   accel=4 unroll=4 statepool=4 freeq=4 claimed=4
-   FT_INT         best= 10/10  accel=10 unroll=10 statepool=10 freeq=10 claimed=10
-   FT_PDT1        best=  7/8   accel=7 unroll=7 statepool=7 freeq=7 claimed=8
-   FT_PIWL        best= 10/10  accel=10 unroll=10 statepool=10 freeq=9 claimed=10
-   FT_PROFILE     best= 37/38  accel=37 unroll=37 statepool=31 freeq=36 claimed=37
-   FT_PT1         best=  4/4   accel=4 unroll=4 statepool=4 freeq=4 claimed=4
-   FT_RMP         best= 12/12  accel=12 unroll=12 statepool=12 freeq=12 claimed=12
-   FT_TN16        best=  6/6   accel=6 unroll=6 statepool=6 freeq=5 claimed=6
-   FT_TN64        best=  6/6   accel=6 unroll=5 statepool=6 freeq=5 claimed=6
-   FT_TN8         best=  6/6   accel=6 unroll=6 statepool=6 freeq=5 claimed=6
-   GEN_PULSE      best=  6/6   accel=6 unroll=6 statepool=6 freeq=6 claimed=6
-   GEN_PW2        best= 12/12  accel=12 unroll=12 statepool=12 freeq=11 claimed=12
-   GEN_RMP        best= 16/20  accel=16 unroll=16 statepool=16 freeq=16 claimed=18
-   GEN_SQ         best=  3/4   accel=3 unroll=3 statepool=3 freeq=3 claimed=4
-   GEN_SQR        best= 23/26  accel=21 unroll=21 statepool=23 freeq=21 claimed=23
-   INTEGRATE      best=  4/4   accel=4 unroll=4 statepool=4 freeq=4 claimed=4
-   INTERLOCK_4    best=  5/34  accel=5 unroll=5 statepool=5 freeq=5 claimed=5
-   MATRIX         best=  1/14  accel=1 unroll=1 statepool=1 freeq=1 claimed=1
-   M_D            best= 10/10  accel=10 unroll=10 statepool=10 freeq=10 claimed=10
-   M_T            best=  6/6   accel=6 unroll=6 statepool=6 freeq=6 claimed=6
-   M_TX           best= 18/18  accel=18 unroll=18 statepool=18 freeq=17 claimed=18
-   ONTIME         best=  8/8   accel=8 unroll=7 statepool=7 freeq=7 claimed=8
-   RMP_B          best= 10/10  accel=10 unroll=10 statepool=10 freeq=7 claimed=10
-   RMP_SOFT       best=  8/10  accel=8 unroll=8 statepool=8 freeq=6 claimed=9
-   RMP_W          best= 14/14  accel=14 unroll=14 statepool=14 freeq=14 claimed=14
-   RTC_MS         best=  4/4   accel=4 unroll=4 statepool=4 freeq=4 claimed=4
-   SCHEDULER      best= 17/18  accel=17 unroll=17 statepool=17 freeq=13 claimed=17
-   SEQUENCE_4     best= 40/40  accel=40 unroll=40 statepool=40 freeq=40 claimed=40
-   SEQUENCE_8     best= 72/72  accel=72 unroll=72 statepool=72 freeq=72 claimed=72
-   SH_1           best=  2/2   accel=2 unroll=2 statepool=2 freeq=1 claimed=2
-   SIGNAL         best=  4/4   accel=4 unroll=4 statepool=4 freeq=4 claimed=4
-   TC_MS          best=  2/2   accel=2 unroll=2 statepool=2 freeq=2 claimed=2
-   TC_S           best=  2/2   accel=2 unroll=2 statepool=2 freeq=2 claimed=2
-   TC_US          best=  2/2   accel=2 unroll=2 statepool=2 freeq=2 claimed=2
-   TMAX           best=  6/6   accel=6 unroll=6 statepool=6 freeq=6 claimed=6
-   TOF_1          best=  6/6   accel=6 unroll=6 statepool=6 freeq=5 claimed=6
-   TONOF          best=  4/4   accel=4 unroll=4 statepool=4 freeq=3 claimed=4
-   TP_1           best=  6/6   accel=6 unroll=6 statepool=6 freeq=5 claimed=6
-   TP_1D          best= 10/10  accel=10 unroll=10 statepool=10 freeq=8 claimed=10
-   TP_X           best=  6/6   accel=6 unroll=6 statepool=3 freeq=5 claimed=6
-   TUNE           best= 20/20  accel=20 unroll=19 statepool=17 freeq=17 claimed=19
-   TUNE2          best= 27/28  accel=27 unroll=27 statepool=27 freeq=25 claimed=27
-   _RMP_B         best=  6/6   accel=6 unroll=6 statepool=6 freeq=3 claimed=6
-   _RMP_NEXT      best= 26/26  accel=26 unroll=26 statepool=26 freeq=23 claimed=26
-   _RMP_W         best= 10/10  accel=10 unroll=10 statepool=10 freeq=9 claimed=10
+== set tc: 4 programs x 5 seeds ==
+engine     mean branch cov  #best (mean)
+accel                97.4%             4
+unroll               79.5%             0
+statepool            82.6%             0
+freeq                79.5%             0
+accel vs unroll   : {'win': 4, 'tie': 0, 'loss': 0}  (significant at p<0.05; median A12 = 1.00)
+accel vs statepool: {'win': 4, 'tie': 0, 'loss': 0}  (significant at p<0.05; median A12 = 0.94)
+accel vs freeq    : {'win': 4, 'tie': 0, 'loss': 0}  (significant at p<0.05; median A12 = 1.00)
+accel ground-truth replay: 82 witnesses validated, 0 failures
+   conveyor_cell__MAIN                max= 40 accel= 37.8 unroll= 30.8 statepool= 32.2 freeq= 30.8  unroll:W(A=1.00) statepool:W(A=0.98) freeq:W(A=1.00)
+   lcls_general__FB_BRIDGEDIAGNOSTICS max= 20 accel= 20.0 unroll= 18.0 statepool= 18.0 freeq= 18.0  unroll:W(A=1.00) statepool:W(A=1.00) freeq:W(A=1.00)
+   lcls_general__FB_DEVICEDIAGNOSTICS max= 10 accel= 10.0 unroll=  8.0 statepool=  8.4 freeq=  8.0  unroll:W(A=1.00) statepool:W(A=0.90) freeq:W(A=1.00)
+   lcls_general__FB_FLUTTERDETECTION  max= 14 accel= 14.0 unroll= 10.0 statepool= 10.8 freeq= 10.0  unroll:W(A=1.00) statepool:W(A=0.90) freeq:W(A=1.00)
+mutation (4 programs, 119 mutants, 82 killed by some suite; seed-0 suites):
+  accel      killed   82  score  68.9%  relative 100.0%
+  unroll     killed   48  score  40.3%  relative  58.5%
+  statepool  killed   75  score  63.0%  relative  91.5%
+  freeq      killed   48  score  40.3%  relative  58.5%
+
+== long-uptime overflow bugs (5 seeds, 30 s CPU each) ==
+per engine: seeds that reached the BUG branch (real replay) / seeds; median time to the first (non-subtraction) overflow
+deadline_timeout:
+    accel: bug 5/5, overflow 5/5 (median 1.6s), deepest test 2.58e+09 cycles
+    unroll: bug 0/5, deepest test 1.80e+01 cycles
+    statepool: bug 0/5, deepest test 3.76e+02 cycles
+    freeq: bug 0/5, deepest test 2.00e+01 cycles
+idle_counter:
+    accel: bug 5/5, overflow 5/5 (median 0.0s), deepest test 9.29e+05 cycles
+    unroll: bug 0/5, deepest test 3.20e+01 cycles
+    statepool: bug 0/5, deepest test 1.48e+04 cycles
+    freeq: bug 0/5, deepest test 3.20e+01 cycles
+run_hours:
+    accel: bug 5/5, overflow 5/5 (median 1.4s), deepest test 2.15e+08 cycles
+    unroll: bug 0/5, deepest test 1.40e+01 cycles
+    statepool: bug 0/5, deepest test 1.08e+04 cycles
+    freeq: bug 0/5, deepest test 8.70e+01 cycles

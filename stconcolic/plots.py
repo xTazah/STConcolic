@@ -13,8 +13,9 @@ COL = {"accel": "tab:green", "unroll": "tab:gray", "statepool": "tab:blue", "fre
 LBL = {"accel": "accel (ours)", "unroll": "unroll", "statepool": "statepool (STAutoTester-like)",
        "freeq": "freeq (SymPLC-like)"}
 
-raw = [json.load(open(f)) for f in glob.glob(os.path.join(R, "raw", "*.json"))]
-raw = [r for r in raw if "error" not in r]
+raw_all = [json.load(open(f)) for f in glob.glob(os.path.join(R, "raw", "*.json"))]
+raw_all = [r for r in raw_all if "error" not in r]
+raw = [r for r in raw_all if r.get("seed", 0) == 0]          # seed 0 for time series
 
 # 1) coverage over time, own set
 rows = {}
@@ -67,9 +68,9 @@ fig.tight_layout()
 fig.savefig(os.path.join(R, "scaling_tank_fill.png"), dpi=110)
 
 # 3) per-set summary: branch coverage and mutation score
-sets = ["own", "app", "lib"]
+sets = ["own", "app", "tc"]
 cov = {s: {e: [0, 0] for e in ENG} for s in sets}
-for r in raw:
+for r in raw_all:                                            # all seeds: mean coverage
     s = r.get("set")
     if s in cov:
         cov[s][r["engine"]][0] += r["covered"]
@@ -79,10 +80,12 @@ for f in glob.glob(os.path.join(R, "mutation", "*.json")):
     r = json.load(open(f))
     for e in ENG:
         if e in r["engines"]:
+            if r["set"] not in mut:
+                continue
             mut[r["set"]][e][0] += len(r["engines"][e]["killed"])
             mut[r["set"]][e][1] += r["n_mutants"]
 fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
-names = {"own": "own (7)", "app": "OSCAT configured (41)", "lib": "OSCAT free params (56)"}
+names = {"own": "own (7)", "app": "OSCAT configured (41)", "tc": "TwinCAT projects (4)"}
 w = 0.2
 for ai, (title, data) in enumerate([("branch coverage", cov), ("mutation score", mut)]):
     ax = axes[ai]
@@ -95,6 +98,7 @@ for ai, (title, data) in enumerate([("branch coverage", cov), ("mutation score",
     ax.set_ylim(0, 1)
     ax.set_title(title)
 axes[0].legend(fontsize=7, loc="lower left")
+axes[0].set_title("branch coverage (mean of 5 seeds)")
 fig.tight_layout()
 fig.savefig(os.path.join(R, "summary_by_set.png"), dpi=110)
 print("ok")

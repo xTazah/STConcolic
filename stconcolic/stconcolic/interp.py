@@ -14,18 +14,37 @@ import z3
 from . import cval
 from .cval import C, ITE
 from .fblib import FB_TYPES, TIMER_TYPES
+from .parser import TypeTable, VarDecl
 
 INT_RANGES = {
     "SINT": (-128, 127), "USINT": (0, 255), "BYTE": (0, 255),
     "INT": (-32768, 32767), "UINT": (0, 65535), "WORD": (0, 65535),
     "DINT": (-2**31, 2**31 - 1), "UDINT": (0, 2**32 - 1), "DWORD": (0, 2**32 - 1),
     "LINT": (-2**63, 2**63 - 1), "ULINT": (0, 2**64 - 1), "LWORD": (0, 2**64 - 1),
-    "TIME": (0, 2**31 - 1), "LTIME": (0, 2**63 - 1), "TOD": (0, 86_400_000 - 1),
+    "TIME": (0, 2**32 - 1), "LTIME": (0, 2**64 - 1), "TOD": (0, 86_400_000 - 1),
     "DT": (0, 2**32 - 1), "DATE": (0, 2**32 - 1),
 }
 REAL_TYPES = ("REAL", "LREAL")
+# types whose arithmetic wraps *inside* expressions (register width); narrower integer types
+# are computed in 32 bit and wrap when stored (CODESYS / TwinCAT behaviour)
+WRAP_EXPR = {"DINT", "UDINT", "DWORD", "TIME", "LINT", "ULINT", "LWORD", "LTIME", "DT", "DATE"}
+FB_FIELD_TYPES = {"ET": "TIME", "PT": "TIME", "CV": "INT", "PV": "INT"}
 NOW = "__NOW"
 CLOCK_FUNCS = ("TIME", "T_PLC_MS", "T_PLC_US")
+
+
+class _StructRef:
+    """Marker value for whole-struct reads (struct assignment copies all fields)."""
+    __slots__ = ("key",)
+
+    def __init__(self, key):
+        self.key = key
+
+    def __eq__(self, other):
+        return isinstance(other, _StructRef) and other.key == self.key
+
+    def __hash__(self):
+        return hash(self.key)
 
 
 class _Return(Exception):
@@ -80,8 +99,18 @@ class Interp:
         self._sym = False
         self._hook = None
         self.clock_hook = None
-        self.inputs = prog.inputs()
+        self.wrap = True            # modular integer semantics (always exact concretely)
+        self.hunt_overflows = False # True: symbolic wrap everywhere + overflow checks as targets
+        self._line = 0
+        self._etypes = {}
+        self.tt = prog.types or TypeTable()
+        self.inputs = list(prog.inputs())
         self.in_types = {d.name: d.type for d in self.inputs}
+        self.struct_insts = set()   # flat key prefixes of struct-typed variables
+        self.global_alias = {}      # unqualified global name -> "GVL."
+        for g, decls in self.tt.gvls.items():
+            for d in decls:
+                self.global_alias.setdefault(d.name, g + ".")
         self.temps = [v for v in prog.vars if v.kind == "VAR_TEMP"]
         self.types = {}             # flat key -> declared type
         self.user_insts = {}        # flat key prefix -> Pou
@@ -89,18 +118,32 @@ class Interp:
         self._res_cache = {}
         self._inp = {}
         self._prefix = ""
+        from .parser import _calls
+        self.clock_used = {c for p in self.lib.values() for c in _calls(p.body) if c in CLOCK_FUNCS}
         self._init = self._build_init()
         self.fb_insts = {k: t for k, (t, _) in self._init.fb.items()}
         self.timer_insts = [k for k, t in self.fb_insts.items() if t in TIMER_TYPES]
         self.output_keys = [d.name for d in prog.outputs() if d.name in self._init.v]
+        # observable outputs also include globals the program writes (fieldbus images, HMI)
+        self.output_keys += sorted(k for k in self._init.v if any(
+            k == w or k.startswith(w + "[") or k.startswith(w + ".") for w in self._written_globals))
 
     # ------------------------------------------------------------------ state
-    @staticmethod
-    def default_value(typ):
+    def base_type(self, typ):
+        seen = 0
+        while typ in self.tt.aliases and seen < 10:
+            typ = self.tt.aliases[typ]
+            seen += 1
+        return typ
+
+    def default_value(self, typ):
+        typ = self.base_type(typ)
         if typ == "BOOL":
             return False
         if typ in REAL_TYPES:
             return 0.0
+        if typ in self.tt.enums and self.tt.enums[typ]:
+            return next(iter(self.tt.enums[typ].values()))
         return 0
 
     def _coerce(self, val, typ):
@@ -111,35 +154,135 @@ class Interp:
         if typ in REAL_TYPES:
             return val if isinstance(val[0], float) else cval.to_real(val)
         if isinstance(val[0], (bool, float)):
-            return cval.to_int(val)
+            val = cval.to_int(val)
+        if self.wrap:
+            val = self.wrap_to(val, self.base_type(typ))
         return val
 
+    def wrap_to(self, val, typ):
+        """Two's-complement / modular wrap of an integer value into the range of `typ`."""
+        rng = INT_RANGES.get(typ)
+        if rng is None or isinstance(val[0], (bool, float)):
+            return val
+        lo, hi = rng
+        c, s = val
+        if lo <= c <= hi and (s is None or not self.hunt_overflows):
+            return val   # lazy (concolic) wrap: model the modulo only where it happened
+        m = hi - lo + 1
+        cw = (c - lo) % m + lo
+        return (cw, None if s is None else (s - lo) % m + lo)
+
+    def _ov_check(self, val, typ, rec, where, op="store"):
+        """Record an overflow check as a soft branch ('OV', 'line:kind'). kind is 'signed'
+        for signed types, 'unsigned-' for unsigned subtraction (the intended timestamp
+        difference idiom, informational) and 'unsigned' otherwise."""
+        rng = INT_RANGES.get(typ)
+        if rng is None or isinstance(val[0], (bool, float)):
+            return
+        c, s = val
+        lo, hi = rng
+        over = not (lo <= c <= hi)
+        if not over and (s is None or not self.hunt_overflows):
+            return
+        if not self.hunt_overflows:
+            s = None     # report the concrete overflow, but do not chase it
+        kind = "signed" if lo < 0 else ("unsigned-" if op == "-" else "unsigned")
+        where = f"{where}:{kind}"
+        inr = None if s is None else z3.And(s >= lo, s <= hi)
+        rec.append((("OV", where), over, None if inr is None else (z3.Not(inr) if over else inr), True))
+
+    def etype(self, e, st):
+        """Static IEC type of an expression (None = untyped literal / unknown)."""
+        key = id(e)
+        if key in self._etypes:
+            return self._etypes[key]
+        t = None
+        k = e[0]
+        if k == "num":
+            t = e[2] if len(e) > 2 else ("BOOL" if isinstance(e[1], bool) else
+                                         "LREAL" if isinstance(e[1], float) else None)
+        elif k == "ref":
+            try:
+                r = self.resolve(e[1], st, [])
+                if r[0] == "v":
+                    t = self.base_type(self.types.get(r[1]))
+                elif r[0] == "in":
+                    t = self.base_type(self.in_types.get(r[1]))
+                elif r[0] == "fb":
+                    t = FB_FIELD_TYPES.get(r[2], "BOOL")
+                elif r[0] == "bit":
+                    t = "BOOL"
+            except Exception:
+                t = None
+        elif k == "call":
+            f = e[1]
+            if f in ("T_PLC_MS", "T_PLC_US"):
+                t = "DWORD"
+            elif f == "TIME":
+                t = "TIME"
+            elif "_TO_" in f:
+                t = f.split("_TO_")[1]
+            elif f in self.lib and self.lib[f].kind == "FUNCTION":
+                t = self.lib[f].rettype
+            elif e[2]:
+                t = self.etype(e[2][-1][-1], st)
+        elif k == "bin":
+            if e[1] in ("=", "<>", "<", ">", "<=", ">="):
+                t = "BOOL"
+            else:
+                ta, tb = self.etype(e[2], st), self.etype(e[3], st)
+                t = ta or tb
+        elif k in ("not", "neg"):
+            t = self.etype(e[1], st)
+        self._etypes[key] = t
+        return t
+
     def _instantiate(self, pou, prefix, st, is_uut):
-        for d in pou.vars:
+        self._instantiate_decls(pou.vars, prefix, st, is_uut)
+
+    def _instantiate_decls(self, decls, prefix, st, is_uut):
+        for d in decls:
             if is_uut and d.kind in ("VAR_INPUT", "VAR_IN_OUT"):
                 continue
             key = prefix + d.name
+            if d.location and d.location.startswith("%I"):
+                self.env_inputs.append(VarDecl("VAR_INPUT", key, self.base_type(d.type), d.init))
             if d.dims:
                 lo, hi = d.dims
                 inits = d.init[1] if isinstance(d.init, tuple) and d.init[0] == "array" else None
                 for i in range(lo, hi + 1):
                     k = f"{key}[{i}]"
-                    val = C(self.default_value(d.type))
-                    if inits and i - lo < len(inits):
-                        val = self._coerce(self._const_eval(inits[i - lo], st, prefix), d.type)
-                    st.v[k] = val
-                    self.types[k] = d.type
-            elif d.type in FB_TYPES:
-                st.fb[key] = (d.type, FB_TYPES[d.type].init())
-            elif d.type in self.lib and self.lib[d.type].kind == "FUNCTION_BLOCK":
-                self.user_insts[key] = self.lib[d.type]
-                self._instantiate(self.lib[d.type], key + ".", st, False)
+                    if not self._instantiate_one(k, d.type, None, st, prefix):
+                        val = C(self.default_value(d.type))
+                        if inits and i - lo < len(inits):
+                            val = self._coerce(self._const_eval(inits[i - lo], st, prefix), d.type)
+                        st.v[k] = val
+                        self.types[k] = self.base_type(d.type)
             else:
-                val = C(self.default_value(d.type))
-                if d.init is not None:
-                    val = self._coerce(self._const_eval(d.init, st, prefix), d.type)
-                st.v[key] = val
-                self.types[key] = d.type
+                self._instantiate_one(key, d.type, d.init, st, prefix, scalar=True)
+
+    def _instantiate_one(self, key, typ, init, st, prefix, scalar=False):
+        """Instantiate FB / user FB / struct at `key`; scalars only if scalar=True.
+        Returns True if something non-scalar was created."""
+        typ = self.base_type(typ)
+        if typ in FB_TYPES:
+            st.fb[key] = (typ, FB_TYPES[typ].init())
+            return True
+        if typ in self.lib and self.lib[typ].kind == "FUNCTION_BLOCK":
+            self.user_insts[key] = self.lib[typ]
+            self._instantiate(self.lib[typ], key + ".", st, False)
+            return True
+        if typ in self.tt.structs:
+            self.struct_insts.add(key)
+            self._instantiate_decls(self.tt.structs[typ], key + ".", st, False)
+            return True
+        if scalar:
+            val = C(self.default_value(typ))
+            if init is not None:
+                val = self._coerce(self._const_eval(init, st, prefix), typ)
+            st.v[key] = val
+            self.types[key] = typ
+        return False
 
     def _const_eval(self, e, st, prefix):
         try:
@@ -158,8 +301,110 @@ class Interp:
         st = State({NOW: C(0)}, {})
         self.types[NOW] = "TIME"
         self._prefix = ""
+        self.env_inputs = []
+        for g, decls in self.tt.gvls.items():
+            self._instantiate_decls(decls, g + ".", st, False)
         self._instantiate(self.prog, "", st, True)
+        self._detect_global_inputs(st)
+        for d in self.env_inputs:   # environment inputs (AT %I*, never-written globals)
+            st.v.pop(d.name, None)
+            if d.name not in self.in_types:
+                self.inputs.append(d)
+                self.in_types[d.name] = d.type
         return st
+
+    def _detect_global_inputs(self, st):
+        """Globals that the program reads but never writes are driven by the environment
+        (fieldbus, other tasks, HMI) and therefore become test inputs."""
+        self._written_globals = set()
+        if not self.tt.gvls:
+            return
+        written, read = set(), set()
+
+        def key_of(lv):
+            head = lv[0]
+            if head in self.tt.gvls and len(lv) >= 2 and isinstance(lv[1], str):
+                k, rest = f"{head}.{lv[1]}", lv[2:]
+            elif head in self.global_alias:
+                k, rest = self.global_alias[head] + head, lv[1:]
+            else:
+                return None
+            for p in rest:
+                if isinstance(p, tuple) and p[0] == "idx":
+                    if p[1][0] == "num":
+                        k = f"{k}[{int(p[1][1])}]"
+                    else:
+                        return k + "[*]"
+                elif isinstance(p, tuple):
+                    break           # bit access: the whole word is read/written
+                else:
+                    k = f"{k}.{p}"
+            return k
+
+        def walk_e(e):
+            if not isinstance(e, tuple) or not e:
+                return
+            if e[0] == "ref":
+                k = key_of(e[1])
+                if k:
+                    read.add(k)
+                for p in e[1][1:]:
+                    if isinstance(p, tuple) and p[0] == "idx":
+                        walk_e(p[1])
+                return
+            for x in e[1:]:
+                if isinstance(x, tuple):
+                    walk_e(x)
+                elif isinstance(x, list):
+                    for y in x:
+                        if isinstance(y, tuple):
+                            walk_e(y)
+
+        def walk_s(stmts):
+            for s in stmts or []:
+                if s[0] == "assign":
+                    k = key_of(s[1])
+                    if k:
+                        written.add(k)
+                    walk_e(s[2])
+                elif s[0] == "call":
+                    for a in s[2]:
+                        if a[0] == "out":
+                            k = key_of(a[2])
+                            if k:
+                                written.add(k)
+                        else:
+                            walk_e(a[-1])
+                elif s[0] == "if":
+                    for _, c, b in s[1]:
+                        walk_e(c)
+                        walk_s(b)
+                    walk_s(s[2])
+                elif s[0] == "case":
+                    walk_e(s[1])
+                    for _, _, b in s[2]:
+                        walk_s(b)
+                    walk_s(s[3])
+                elif s[0] == "for":
+                    walk_s(s[5])
+                elif s[0] == "while":
+                    walk_e(s[2])
+                    walk_s(s[3])
+                elif s[0] == "repeat":
+                    walk_s(s[2])
+                    walk_e(s[3])
+
+        for p in self.lib.values():
+            walk_s(p.body)
+        wild = {k[:-3] for k in written if k.endswith("[*]")}
+        self._written_globals = {k[:-3] if k.endswith("[*]") else k for k in written}
+        for k in sorted(read):
+            if k.endswith("[*]") or k in written or any(k.startswith(w + "[") for w in wild):
+                continue
+            if any(w.startswith(k + ".") or w.startswith(k + "[") for w in written):
+                continue
+            if k in st.v and not any(d.name == k for d in self.env_inputs):
+                self.env_inputs.append(VarDecl("VAR_INPUT", k, self.types.get(k, "INT"), None))
 
     def init_state(self) -> State:
         return self._init.copy()
@@ -174,14 +419,16 @@ class Interp:
         return out
 
     def input_domain(self, name, sym):
-        typ = self.in_types[name]
+        typ = self.base_type(self.in_types[name])
+        if typ in self.tt.enums:
+            return [z3.Or([sym == v for v in self.tt.enums[typ].values()])]
         if typ == "BOOL" or typ in REAL_TYPES:
             return [] if typ == "BOOL" else [sym >= -1e9, sym <= 1e9]
         lo, hi = INT_RANGES.get(typ, (-2**31, 2**31 - 1))
         return [sym >= lo, sym <= hi]
 
     def input_sym(self, name, tag):
-        typ = self.in_types[name]
+        typ = self.base_type(self.in_types[name])
         if typ == "BOOL":
             return z3.Bool(f"{name}@{tag}")
         if typ in REAL_TYPES:
@@ -224,16 +471,31 @@ class Interp:
         if not has_idx and ck in self._res_cache:
             return self._res_cache[ck]
         head = lval[0]
-        if self._prefix == "" and head in self._inp and len(lval) == 1:
+        enum_val = None
+        if head in self.tt.enums and len(lval) == 2 and isinstance(lval[1], str):
+            enum_val = self.tt.enums[head].get(lval[1])
+        if enum_val is not None:
+            r = ("const", enum_val)
+        elif self._prefix == "" and head in self._inp and len(lval) == 1:
             r = ("in", head)
         elif self._prefix == "" and head in self._inp and len(lval) == 2 and \
                 isinstance(lval[1], tuple) and lval[1][0] == "bit":
             r = ("bit", head, lval[1][1])
         else:
             key = self._prefix + head
-            if key not in st.v and key not in st.fb and key not in self.user_insts and \
-                    not any(k.startswith(key + "[") for k in st.v) and head in st.v:
-                key = head  # global (e.g. __NOW)
+            local = key in st.v or key in st.fb or key in self.user_insts or \
+                key in self.struct_insts or key in self._inp or \
+                any(k.startswith(key + "[") or k.startswith(key + ".") for k in st.v) or \
+                any(k.startswith(key + "[") for k in self._inp)
+            if not local:
+                if head in st.v or head in self.tt.gvls:
+                    key = head  # global (e.g. __NOW) or GVL namespace
+                elif head in self.global_alias:
+                    key = self.global_alias[head] + head
+                elif len(lval) == 1 and self.tt.enum_value(None, head) is not None:
+                    r = ("const", self.tt.enum_value(None, head))
+                    self._res_cache[ck] = r
+                    return r
             bit = None
             for p in lval[1:]:
                 if isinstance(p, tuple) and p[0] == "bit":
@@ -245,12 +507,16 @@ class Interp:
                     key = f"{key}.{p}"
             if bit is not None:
                 r = ("bit", key, bit)
+            elif key in self._inp:
+                r = ("in", key)
             elif key in st.v:
                 r = ("v", key)
             elif key in st.fb:
                 r = ("fbinst", key)
             elif key in self.user_insts:
                 r = ("uinst", key)
+            elif key in self.struct_insts:
+                r = ("struct", key)
             else:
                 inst, _, fld = key.rpartition(".")
                 if inst in st.fb:
@@ -265,6 +531,10 @@ class Interp:
         r = self.resolve(lval, st, rec)
         if r[0] == "in":
             return self._inp[r[1]]
+        if r[0] == "const":
+            return C(r[1])
+        if r[0] in ("struct", "uinst"):
+            return (_StructRef(r[1]), None)
         if r[0] == "v":
             return st.v[r[1]]
         if r[0] == "fb":
@@ -281,11 +551,18 @@ class Interp:
     def write(self, lval, val, st, rec):
         r = self.resolve(lval, st, rec)
         if r[0] == "v":
-            st.v[r[1]] = self._coerce(val, self.types.get(r[1]))
+            typ = self.types.get(r[1])
+            if self.wrap and typ is not None and not isinstance(val[0], (bool, float)):
+                self._ov_check(val, self.base_type(typ), rec, self._line)
+            st.v[r[1]] = self._coerce(val, typ)
         elif r[0] == "fb":
             st.fb[r[1]][1][r[2]] = val
         elif r[0] == "in":
             self._inp[r[1]] = val
+        elif r[0] in ("struct", "uinst") and isinstance(val[0], _StructRef):
+            src = val[0].key
+            for k in [k for k in st.v if k.startswith(src + ".")]:
+                st.v[r[1] + k[len(src):]] = st.v[k]
         elif r[0] == "bit":
             old = int(st.v[r[1]][0])
             b = bool(val[0])
@@ -334,6 +611,11 @@ class Interp:
         for lab in labels:
             if lab[0] == "one":
                 c = cval.binop("=", sel, C(lab[1]))
+            elif lab[0] == "enum":
+                v = self.tt.enum_value(lab[1], lab[2])
+                if v is None:   # a named constant: evaluate it
+                    v = self.read((lab[1], lab[2]) if lab[1] else (lab[2],), self._st, [])[0]
+                c = cval.binop("=", sel, C(v))
             else:
                 c = cval.AND(cval.binop(">=", sel, C(lab[1])), cval.binop("<=", sel, C(lab[2])))
             cond = c if cond is None else cval.OR(cond, c)
@@ -343,6 +625,8 @@ class Interp:
     def exec_stmt(self, s, st, rec):
         kind = s[0]
         if kind == "assign":
+            if len(s) > 3:
+                self._line = s[3]
             self.write(s[1], self.eval(s[2], st, rec), st, rec)
         elif kind == "call":
             self._call_stmt(s[1], s[2], st, rec)
@@ -359,6 +643,7 @@ class Interp:
                 self.exec_block(s[2], st, rec)
         elif kind == "case":
             sel = self.eval(s[1], st, rec)
+            self._st = st
             arms = [(bid, self._case_cond(sel, labels), body) for bid, labels, body in s[2]]
             if self.merge and self._sym and self._mergeable(s):
                 self._exec_merged(arms, s[3], st, rec)
@@ -458,7 +743,13 @@ class Interp:
         if k == "neg":
             return cval.NEG(self.eval(e[1], st, rec))
         if k == "bin":
-            return cval.binop(e[1], self.eval(e[2], st, rec), self.eval(e[3], st, rec))
+            r = cval.binop(e[1], self.eval(e[2], st, rec), self.eval(e[3], st, rec))
+            if self.wrap and e[1] in ("+", "-", "*") and type(r[0]) is int:
+                t = self.etype(e, st)
+                if t in WRAP_EXPR:
+                    self._ov_check(r, t, rec, self._line, e[1])
+                    r = self.wrap_to(r, t)
+            return r
         if k == "call":
             return self.call(e[1], e[2], st, rec)
         raise NotImplementedError(k)
@@ -468,7 +759,8 @@ class Interp:
             now = st.v[NOW]
             if self.clock_hook is not None:
                 now = self.clock_hook(now)
-            return cval.MUL(now, C(1000)) if f == "T_PLC_US" else now
+            val = cval.MUL(now, C(1000)) if f == "T_PLC_US" else now
+            return self.wrap_to(val, "DWORD" if f != "TIME" else "TIME") if self.wrap else val
         if f in self.lib and self.lib[f].kind == "FUNCTION" and f not in _BUILTIN_OVERRIDES:
             return self._call_user_function(self.lib[f], args, st, rec)
         a = [self.eval(x[-1], st, rec) for x in args if x[0] != "out"]
@@ -557,9 +849,11 @@ def _builtin(f, a):
         return a[1 + k] if 0 <= k < len(a) - 1 else a[-1]
     if f == "MOVE":
         return a[0]
-    if f in ("SHL", "SHR", "ROL", "ROR"):
+    if f in ("SHL", "SHR"):
+        return cval.shift(f, cval.to_int(a[0]), int(a[1][0]))
+    if f in ("ROL", "ROR"):
         x, n = int(a[0][0]), int(a[1][0])
-        return C(x << n if f in ("SHL", "ROL") else x >> n)
+        return C(x << n if f == "ROL" else x >> n)
     if f == "TRUNC" or f.endswith("_TRUNC_INT") or f == "TRUNC_INT":
         return cval.to_int(a[0])
     if f in ("SQRT", "EXP", "LN", "LOG", "SIN", "COS", "TAN", "ASIN", "ACOS", "ATAN"):

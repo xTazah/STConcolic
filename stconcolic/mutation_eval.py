@@ -35,7 +35,7 @@ def evaluate(args):
     prog = parse_file(bench_path(setname, bench))
     suites = {}
     for e in ENGINES:
-        f = os.path.join(RAW, f"{setname}__{bench}__{e}.json")
+        f = os.path.join(RAW, f"{setname}__{bench}__{e}__s0.json")
         if os.path.exists(f):
             suites[e] = [[(dict(i), int(r)) for i, r in t] for t in json.load(open(f)).get("suite", [])]
     tests = {}

@@ -187,6 +187,41 @@ def test_mutants_generated():
     assert len(ms) == 20 and len({op for op, _ in ms}) >= 3
 
 
+def test_twincat_types_gvl_wrap():
+    src = """
+    TYPE E_Mode : (Off := 0, Auto := 5, Manual) INT; END_TYPE
+    TYPE ST_Cfg : STRUCT limit : INT := 3; mode : E_Mode; END_STRUCT END_TYPE
+    GLOBAL_LIST GVL_IO
+    VAR_GLOBAL
+        wIn  : WORD;          (* never written by the program -> environment input *)
+        nOut : INT;
+    END_VAR
+    END_GLOBAL_LIST
+    PROGRAM MAIN
+    VAR cfg, cfg2 : ST_Cfg; cnt : INT := 32766; u : UINT; bAlarm : BOOL; END_VAR
+    cfg.mode := E_Mode.Manual;
+    cfg2 := cfg;
+    CASE cfg2.mode OF
+    @E_Mode.Manual: GVL_IO.nOut := cfg2.limit;
+    END_CASE;
+    cnt := cnt + 1;               (* INT wraps to -32768 on the 2nd cycle *)
+    u := 0 - 1;                   (* UINT wraps to 65535 *)
+    bAlarm S= wIn.2;
+    END_PROGRAM
+    """
+    p = parse_program(src)
+    it = Interp(p, DT)
+    assert [d.name for d in it.inputs] == ["GVL_IO.WIN"]
+    st = it.init_state()
+    it.cycle(st, {"GVL_IO.WIN": (0, None)}, [])
+    assert st.v["CFG2.MODE"][0] == 6 and st.v["GVL_IO.NOUT"][0] == 3
+    assert st.v["CNT"][0] == 32767 and st.v["U"][0] == 65535 and st.v["BALARM"][0] is False
+    rec = []
+    it.cycle(st, {"GVL_IO.WIN": (4, None)}, rec)
+    assert st.v["CNT"][0] == -32768 and st.v["BALARM"][0] is True
+    assert any(isinstance(b, tuple) and b[0] == "OV" and o for b, o, *_ in rec)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -114,7 +114,7 @@ def binop(op, a, b):
     if a[1] is None and b[1] is None:
         return (c, None)
     if op in ("AND", "OR", "XOR") and not isinstance(c, bool):
-        return (c, None)  # bitwise on integers: concretize
+        return (c, _z3_bitwise(op, a, b))
     if op == "**":
         return (c, None)
     # constant folding for boolean connectives with one concrete operand (keeps terms small)
@@ -125,6 +125,29 @@ def binop(op, a, b):
                     return (False, None) if not x[0] else y
                 return (True, None) if x[0] else y
     return (c, _Z3[op](lift(a), lift(b)))
+
+
+def _z3_bitwise(op, a, b):
+    """Bitwise ops on (non-negative) integers. A constant low-bit mask becomes a linear MOD;
+    otherwise go through 64-bit bit-vectors (Int2BV / BV2Int)."""
+    if op == "AND":
+        for x, y in ((a, b), (b, a)):
+            if x[1] is None and isinstance(x[0], int) and x[0] > 0 and (x[0] & (x[0] + 1)) == 0:
+                return lift(y) % (x[0] + 1)
+    try:
+        ba, bb = z3.Int2BV(lift(a), 64), z3.Int2BV(lift(b), 64)
+    except z3.Z3Exception:
+        return None
+    r = {"AND": ba & bb, "OR": ba | bb, "XOR": ba ^ bb}[op]
+    return z3.BV2Int(r)
+
+
+def shift(op, a, n):
+    """SHL/SHR by a concrete amount: multiplication/division by a power of two."""
+    c = a[0] << n if op == "SHL" else a[0] >> n
+    if a[1] is None:
+        return (c, None)
+    return (c, a[1] * (2 ** n) if op == "SHL" else a[1] / (2 ** n))
 
 
 def to_int(v):

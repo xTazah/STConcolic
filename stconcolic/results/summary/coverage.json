@@ -2,5206 +2,4524 @@
  "app": {
   "CLICK_CNT": {
    "accel": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 95,
-    "solver_calls": 6,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.021797657012939453
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 94,
-    "tests": 468,
-    "solver_calls": 4,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.013187170028686523
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 3003,
-    "tests": 15012,
-    "solver_calls": 3,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.00661158561706543
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 113,
-    "tests": 448,
-    "solver_calls": 6,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.02345585823059082
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "CLICK_DEC": {
    "accel": {
-    "covered": 14,
+    "covered_mean": 14,
+    "covered": [
+     14,
+     14,
+     14,
+     14,
+     14
+    ],
     "total": 16,
-    "claimed": null,
-    "max_test_cycles": 9014,
-    "tests": 1155,
-    "solver_calls": 752,
-    "validated": 14,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.12182998657226562
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 12,
+    "covered_mean": 12,
+    "covered": [
+     12,
+     12,
+     12,
+     12,
+     12
+    ],
     "total": 16,
-    "claimed": 14,
-    "max_test_cycles": 18,
-    "tests": 1868,
-    "solver_calls": 315,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.019768953323364258
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 14,
+    "covered_mean": 12.4,
+    "covered": [
+     14,
+     12,
+     12,
+     12,
+     12
+    ],
     "total": 16,
-    "claimed": null,
-    "max_test_cycles": 3003,
-    "tests": 9009,
-    "solver_calls": 3004,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 5.060865640640259
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 12,
+    "covered_mean": 12,
+    "covered": [
+     12,
+     12,
+     12,
+     12,
+     12
+    ],
     "total": 16,
-    "claimed": null,
-    "max_test_cycles": 31,
-    "tests": 889,
-    "solver_calls": 4519,
-    "validated": 12,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.01014399528503418
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "CLK_PULSE": {
    "accel": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 4,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 48,
-    "solver_calls": 1,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.003255605697631836
+    "overflows": [
+     {
+      "33:unsigned-": 0.0007086899999997343,
+      "38:unsigned-": 0.0007106320000005439,
+      "43:unsigned": 0.0007065739999987386
+     },
+     {
+      "33:unsigned-": 0.00024967400000264206,
+      "38:unsigned-": 0.0002451160000020991,
+      "43:unsigned": 0.0002476209999997536
+     },
+     {
+      "33:unsigned-": 0.003918230000010681,
+      "38:unsigned-": 0.00019903000000454085,
+      "43:unsigned": 0.015672907999999097
+     },
+     {
+      "33:unsigned-": 0.00022732599999386593,
+      "38:unsigned-": 0.00023090099999478753,
+      "43:unsigned": 0.00023232699999908846
+     },
+     {
+      "33:unsigned-": 0.0032508240000002075,
+      "38:unsigned-": 0.0002489580000002434,
+      "43:unsigned": 0.011887097999998986
+     }
+    ]
    },
    "freeq": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 4,
-    "claimed": 4,
-    "max_test_cycles": 169,
-    "tests": 336,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.015081405639648438
+    "overflows": [
+     {
+      "33:unsigned-": 0.003239718000003222,
+      "38:unsigned-": 0.001489515000002939,
+      "43:unsigned": 0.0032378200000025004
+     },
+     {
+      "33:unsigned-": 0.0031272160000099802,
+      "38:unsigned-": 0.0016270739999981743,
+      "43:unsigned": 0.0031246289999984356
+     },
+     {
+      "33:unsigned-": 0.007897684999999655,
+      "38:unsigned-": 0.0009866820000006271,
+      "43:unsigned": 0.007899912999999259
+     },
+     {
+      "33:unsigned-": 0.0028791900000015858,
+      "38:unsigned-": 0.0013173160000050643,
+      "43:unsigned": 0.0028829610000045136
+     },
+     {
+      "33:unsigned-": 0.005959499999999451,
+      "38:unsigned-": 0.0011835859999997922,
+      "43:unsigned": 0.005961636999998632
+     }
+    ]
    },
    "statepool": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 4,
-    "claimed": null,
-    "max_test_cycles": 6900,
-    "tests": 32390,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.011394739151000977
+    "overflows": [
+     {
+      "33:unsigned": 0.0011370910000003676,
+      "33:unsigned-": 0.0005192250000014553
+     },
+     {
+      "33:unsigned": 0.0010263970000039535,
+      "33:unsigned-": 0.00043990400000382124
+     },
+     {
+      "33:unsigned": 0.007912923,
+      "33:unsigned-": 0.007244381999999999
+     },
+     {
+      "33:unsigned": 0.001112884000001202,
+      "33:unsigned-": 0.0004834580000050437
+     },
+     {
+      "33:unsigned": 0.0012718589999991536,
+      "33:unsigned-": 0.000772420000000551
+     }
+    ]
    },
    "unroll": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 4,
-    "claimed": null,
-    "max_test_cycles": 177,
-    "tests": 353,
-    "solver_calls": 1,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.00404667854309082
+    "overflows": [
+     {
+      "33:unsigned-": 0.0011986790000015901,
+      "38:unsigned-": 0.0001239820000016323,
+      "43:unsigned": 0.0011963200000018048
+     },
+     {
+      "33:unsigned-": 0.0009378510000033202,
+      "38:unsigned-": 0.00012900500000512238,
+      "43:unsigned": 0.0009360180000044238
+     },
+     {
+      "33:unsigned-": 0.011654198000000001,
+      "38:unsigned-": 0.0003109110000000005,
+      "43:unsigned": 0.011655669
+     },
+     {
+      "33:unsigned-": 0.0010126170000006596,
+      "38:unsigned-": 0.0001287689999998065,
+      "43:unsigned": 0.0010160409999997455
+     },
+     {
+      "33:unsigned-": 0.004485160999999849,
+      "38:unsigned-": 0.000133481000000657,
+      "43:unsigned": 0.0044870160000005654
+     }
+    ]
    }
   },
   "CYCLE_4": {
    "accel": {
-    "covered": 23,
+    "covered_mean": 23,
+    "covered": [
+     23,
+     23,
+     23,
+     23,
+     23
+    ],
     "total": 24,
-    "claimed": null,
-    "max_test_cycles": 136005,
-    "tests": 2269,
-    "solver_calls": 3246,
-    "validated": 23,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.17741608619689941
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 17,
+    "covered_mean": 17,
+    "covered": [
+     17,
+     17,
+     17,
+     17,
+     17
+    ],
     "total": 24,
-    "claimed": 23,
-    "max_test_cycles": 8,
-    "tests": 3913,
-    "solver_calls": 4042,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.04478168487548828
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 8,
+    "covered_mean": 14.8,
+    "covered": [
+     8,
+     17,
+     17,
+     15,
+     17
+    ],
     "total": 24,
-    "claimed": null,
-    "max_test_cycles": 147,
-    "tests": 21403,
-    "solver_calls": 10703,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.006096363067626953
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 17,
+    "covered_mean": 17,
+    "covered": [
+     17,
+     17,
+     17,
+     17,
+     17
+    ],
     "total": 24,
-    "claimed": null,
-    "max_test_cycles": 9,
-    "tests": 3777,
-    "solver_calls": 5398,
-    "validated": 17,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.02703070640563965
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "DRIVER_1": {
    "accel": {
-    "covered": 11,
+    "covered_mean": 11,
+    "covered": [
+     11,
+     11,
+     11,
+     11,
+     11
+    ],
     "total": 12,
-    "claimed": null,
-    "max_test_cycles": 546,
-    "tests": 164,
-    "solver_calls": 12,
-    "validated": 11,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.012264728546142578
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 10,
+    "covered_mean": 10,
+    "covered": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
     "total": 12,
-    "claimed": 11,
-    "max_test_cycles": 109,
-    "tests": 761,
-    "solver_calls": 7,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.010090351104736328
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 11,
+    "covered_mean": 11,
+    "covered": [
+     11,
+     11,
+     11,
+     11,
+     11
+    ],
     "total": 12,
-    "claimed": null,
-    "max_test_cycles": 503,
-    "tests": 5533,
-    "solver_calls": 9,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.7651200294494629
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 10,
+    "covered_mean": 10,
+    "covered": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
     "total": 12,
-    "claimed": null,
-    "max_test_cycles": 147,
-    "tests": 734,
-    "solver_calls": 5418,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.005164384841918945
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "FILTER_DW": {
    "accel": {
-    "covered": 2,
+    "covered_mean": 2,
+    "covered": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
     "total": 2,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 24,
-    "solver_calls": 0,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0002567768096923828
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 2,
+    "covered_mean": 2,
+    "covered": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
     "total": 2,
-    "claimed": 2,
-    "max_test_cycles": 300,
-    "tests": 300,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.008196592330932617
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 2,
+    "covered_mean": 2,
+    "covered": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
     "total": 2,
-    "claimed": null,
-    "max_test_cycles": 24622,
-    "tests": 24622,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0010633468627929688
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 2,
+    "covered_mean": 2,
+    "covered": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
     "total": 2,
-    "claimed": null,
-    "max_test_cycles": 307,
-    "tests": 307,
-    "solver_calls": 0,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0008873939514160156
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "FILTER_I": {
    "accel": {
-    "covered": 2,
+    "covered_mean": 2,
+    "covered": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
     "total": 2,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 24,
-    "solver_calls": 0,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0002605915069580078
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 2,
+    "covered_mean": 2,
+    "covered": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
     "total": 2,
-    "claimed": 2,
-    "max_test_cycles": 242,
-    "tests": 242,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.003050565719604492
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 2,
+    "covered_mean": 2,
+    "covered": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
     "total": 2,
-    "claimed": null,
-    "max_test_cycles": 20901,
-    "tests": 20901,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0023915767669677734
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 2,
+    "covered_mean": 2,
+    "covered": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
     "total": 2,
-    "claimed": null,
-    "max_test_cycles": 266,
-    "tests": 266,
-    "solver_calls": 0,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.00104522705078125
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "FILTER_W": {
    "accel": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 70,
-    "solver_calls": 5,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.00958108901977539
+    "overflows": [
+     {
+      "36:unsigned": 0.006586033000004932,
+      "38:unsigned": 0.006588238000006186
+     },
+     {},
+     {
+      "36:unsigned": 0.0032734759999968333,
+      "38:unsigned": 0.0032758770000000936
+     },
+     {
+      "36:unsigned": 0.0031266769999973576,
+      "38:unsigned": 0.003129346999998006
+     },
+     {
+      "36:unsigned": 0.004414302000000703,
+      "38:unsigned": 0.004415910999995276
+     }
+    ]
    },
    "freeq": {
-    "covered": 6,
+    "covered_mean": 5.4,
+    "covered": [
+     5,
+     5,
+     6,
+     6,
+     5
+    ],
     "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 184,
-    "tests": 550,
-    "solver_calls": 2,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.013641595840454102
+    "overflows": [
+     {
+      "36:unsigned": 0.004742063999998436,
+      "38:unsigned": 0.004744618999993122
+     },
+     {},
+     {
+      "36:unsigned": 0.004638696000000664,
+      "38:unsigned": 0.004641771999999378
+     },
+     {
+      "36:unsigned": 0.010676789000001463,
+      "38:unsigned": 0.010678167999998323
+     },
+     {
+      "36:unsigned": 0.005541194999992172,
+      "38:unsigned": 0.005543149999994057
+     }
+    ]
    },
    "statepool": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 384,
-    "tests": 38241,
-    "solver_calls": 2,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.00935816764831543
+    "overflows": [
+     {
+      "36:unsigned": 0.016984194000002617
+     },
+     {
+      "36:unsigned": 0.012684843000002388
+     },
+     {
+      "36:unsigned": 0.013008116999998265
+     },
+     {
+      "36:unsigned": 0.012081729999991353
+     },
+     {
+      "36:unsigned": 0.010485314999996831
+     }
+    ]
    },
    "unroll": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 191,
-    "tests": 571,
-    "solver_calls": 2,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.0074558258056640625
+    "overflows": [
+     {},
+     {
+      "36:unsigned": 0.004891090000000986,
+      "38:unsigned": 0.004892641999997949
+     },
+     {
+      "36:unsigned": 0.0027457520000027102,
+      "38:unsigned": 0.002748185000001513
+     },
+     {},
+     {
+      "36:unsigned": 0.003075003999995829,
+      "38:unsigned": 0.003076096999990341
+     }
+    ]
    }
   },
   "FLOW_METER": {
    "accel": {
-    "covered": 18,
+    "covered_mean": 18,
+    "covered": [
+     18,
+     18,
+     18,
+     18,
+     18
+    ],
     "total": 18,
-    "claimed": null,
-    "max_test_cycles": 12044,
-    "tests": 259,
-    "solver_calls": 13,
-    "validated": 18,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.05536150932312012
+    "overflows": [
+     {},
+     {},
+     {
+      "145:unsigned": 0.08726526599998863,
+      "19:signed": 0.08726658899999507
+     },
+     {
+      "145:unsigned": 0.02685621499999513,
+      "19:signed": 0.02685425699999655
+     },
+     {
+      "145:unsigned": 0.1395783149999943,
+      "19:signed": 0.13957691899999247
+     }
+    ]
    },
    "freeq": {
-    "covered": 16,
+    "covered_mean": 16,
+    "covered": [
+     16,
+     16,
+     16,
+     16,
+     16
+    ],
     "total": 18,
-    "claimed": 18,
-    "max_test_cycles": 50,
-    "tests": 589,
-    "solver_calls": 11,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.058450937271118164
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 17,
+    "covered_mean": 17,
+    "covered": [
+     17,
+     17,
+     17,
+     17,
+     17
+    ],
     "total": 18,
-    "claimed": null,
-    "max_test_cycles": 170,
-    "tests": 17808,
-    "solver_calls": 22,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.044185638427734375
+    "overflows": [
+     {},
+     {
+      "150:unsigned-": 0.0267607559999945,
+      "19:unsigned": 0.06591274899999888
+     },
+     {
+      "19:unsigned": 0.07718234300000404
+     },
+     {
+      "19:unsigned": 0.05187521499999548
+     },
+     {
+      "19:signed": 0.027311182000005374,
+      "19:unsigned": 0.03525613799999405
+     }
+    ]
    },
    "unroll": {
-    "covered": 16,
+    "covered_mean": 16.2,
+    "covered": [
+     16,
+     16,
+     16,
+     17,
+     16
+    ],
     "total": 18,
-    "claimed": null,
-    "max_test_cycles": 13,
-    "tests": 1054,
-    "solver_calls": 1904,
-    "validated": 16,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.04220414161682129
+    "overflows": [
+     {},
+     {},
+     {},
+     {
+      "145:unsigned": 0.060163626999994335,
+      "19:signed": 0.060161351999994395
+     },
+     {}
+    ]
    }
   },
   "FT_PROFILE": {
    "accel": {
-    "covered": 37,
+    "covered_mean": 36,
+    "covered": [
+     37,
+     37,
+     37,
+     37,
+     32
+    ],
     "total": 38,
-    "claimed": null,
-    "max_test_cycles": 46,
-    "tests": 147,
-    "solver_calls": 236,
-    "validated": 37,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.5113542079925537
+    "overflows": [
+     {
+      "108:unsigned-": 3.2504313709999995,
+      "112:unsigned-": 0.003803809999999075,
+      "158:unsigned-": 0.10071746699999906,
+      "16:unsigned": 0.020756612999999646,
+      "174:unsigned-": 3.250433578999999,
+      "95:unsigned-": 3.250435584
+     },
+     {
+      "112:unsigned-": 0.006844706000002532,
+      "158:unsigned-": 0.16352050300000087,
+      "16:unsigned": 0.15520091199999797
+     },
+     {
+      "112:unsigned-": 0.009661784000002172,
+      "158:unsigned-": 0.28178868999999906,
+      "16:unsigned": 0.0003553690000046572
+     },
+     {
+      "112:unsigned-": 0.011381638999999999,
+      "158:unsigned-": 0.21690932100000002,
+      "16:unsigned": 0.081828535
+     },
+     {
+      "112:unsigned-": 0.00865720999999553,
+      "158:unsigned-": 0.12451649599999826,
+      "16:unsigned": 0.0003442199999881268
+     }
+    ]
    },
    "freeq": {
-    "covered": 37,
+    "covered_mean": 35.8,
+    "covered": [
+     33,
+     36,
+     37,
+     36,
+     37
+    ],
     "total": 38,
-    "claimed": 37,
-    "max_test_cycles": 12,
-    "tests": 912,
-    "solver_calls": 964,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 14.98395037651062
+    "overflows": [
+     {
+      "112:unsigned-": 0.016780097000001604,
+      "158:unsigned-": 0.7203070420000017
+     },
+     {
+      "112:unsigned-": 0.013327126000007183,
+      "158:unsigned-": 1.0133935120000075,
+      "16:unsigned": 5.244309285
+     },
+     {
+      "112:unsigned-": 0.01138647700000206,
+      "158:unsigned-": 0.8955738660000065,
+      "16:unsigned": 0.0021045910000054846
+     },
+     {
+      "112:unsigned-": 0.027431064999998256,
+      "158:unsigned-": 0.9422105319999972,
+      "16:unsigned": 0.129653789999999
+     },
+     {
+      "112:unsigned-": 0.011467995000003839,
+      "158:unsigned-": 0.7738583390000002,
+      "16:unsigned": 0.002077073999998902
+     }
+    ]
    },
    "statepool": {
-    "covered": 31,
+    "covered_mean": 35.6,
+    "covered": [
+     32,
+     36,
+     36,
+     37,
+     37
+    ],
     "total": 38,
-    "claimed": null,
-    "max_test_cycles": 32,
-    "tests": 8244,
-    "solver_calls": 13006,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.17352962493896484
+    "overflows": [
+     {
+      "95:unsigned-": 0.014496509000000657
+     },
+     {
+      "16:unsigned": 0.01563420099999746,
+      "95:unsigned-": 0.01645347499999872
+     },
+     {
+      "16:unsigned": 0.0016476809999943498,
+      "95:unsigned-": 0.015830345999987117
+     },
+     {
+      "16:unsigned": 0.0011618940000008848,
+      "95:unsigned-": 0.026760315000000645
+     },
+     {
+      "16:unsigned": 0.002026189000005729,
+      "95:unsigned": 0.01906354300000146,
+      "95:unsigned-": 0.019064713000005895
+     }
+    ]
    },
    "unroll": {
-    "covered": 37,
+    "covered_mean": 37,
+    "covered": [
+     37,
+     37,
+     37,
+     37,
+     37
+    ],
     "total": 38,
-    "claimed": null,
-    "max_test_cycles": 13,
-    "tests": 868,
-    "solver_calls": 1174,
-    "validated": 37,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 1.2778222560882568
+    "overflows": [
+     {
+      "112:unsigned-": 0.013273014999999333,
+      "158:unsigned-": 0.6117742190000008,
+      "16:unsigned": 3.0273660709999994
+     },
+     {
+      "112:unsigned-": 0.009884124000002714,
+      "158:unsigned-": 0.8064035700000005,
+      "16:unsigned": 1.280392268
+     },
+     {
+      "112:unsigned-": 0.008292720999989456,
+      "158:unsigned-": 0.6778242509999899,
+      "16:unsigned": 0.000244345999988127
+     },
+     {
+      "112:unsigned-": 0.021711577999999676,
+      "158:unsigned-": 0.5142924959999995,
+      "16:unsigned": 0.6056134279999998
+     },
+     {
+      "112:unsigned-": 0.008478525000001014,
+      "158:unsigned-": 0.7568879210000006,
+      "16:unsigned": 0.0002647509999889053
+     }
+    ]
    }
   },
   "FT_PT1": {
    "accel": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 4,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 48,
-    "solver_calls": 1,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.0039556026458740234
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 4,
-    "claimed": 4,
-    "max_test_cycles": 195,
-    "tests": 388,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.07652020454406738
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 4,
-    "claimed": null,
-    "max_test_cycles": 295,
-    "tests": 43533,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.00395512580871582
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 4,
-    "claimed": null,
-    "max_test_cycles": 216,
-    "tests": 430,
-    "solver_calls": 1,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.004742622375488281
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "FT_TN16": {
    "accel": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 26255,
-    "tests": 2505,
-    "solver_calls": 2108,
-    "validated": 5,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.003913164138793945
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 3,
+    "covered_mean": 3,
+    "covered": [
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
     "total": 6,
-    "claimed": 5,
-    "max_test_cycles": 13,
-    "tests": 4280,
-    "solver_calls": 3976,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0006818771362304688
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 5,
+    "covered_mean": 3.4,
+    "covered": [
+     5,
+     3,
+     3,
+     3,
+     3
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 26462,
-    "tests": 26462,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.37012672424316406
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 3,
+    "covered_mean": 3,
+    "covered": [
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 400,
-    "tests": 400,
-    "solver_calls": 0,
-    "validated": 3,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.001135110855102539
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "FT_TN64": {
    "accel": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 6571,
-    "tests": 2509,
-    "solver_calls": 2109,
-    "validated": 5,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0042955875396728516
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 3,
+    "covered_mean": 3,
+    "covered": [
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
     "total": 6,
-    "claimed": 5,
-    "max_test_cycles": 13,
-    "tests": 4365,
-    "solver_calls": 4020,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0008134841918945312
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 5,
+    "covered_mean": 3.4,
+    "covered": [
+     5,
+     3,
+     3,
+     3,
+     3
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 24451,
-    "tests": 24451,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.10162758827209473
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 3,
+    "covered_mean": 3,
+    "covered": [
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 400,
-    "tests": 400,
-    "solver_calls": 0,
-    "validated": 3,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0074274539947509766
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "FT_TN8": {
    "accel": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 10505,
-    "tests": 2433,
-    "solver_calls": 2042,
-    "validated": 5,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.014159917831420898
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 3,
+    "covered_mean": 3,
+    "covered": [
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
     "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 30,
-    "tests": 5806,
-    "solver_calls": 502,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.01425027847290039
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 6,
+    "covered_mean": 3.6,
+    "covered": [
+     6,
+     3,
+     3,
+     3,
+     3
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 24018,
-    "tests": 24018,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 2.8478751182556152
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 3,
+    "covered_mean": 3,
+    "covered": [
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 400,
-    "tests": 400,
-    "solver_calls": 0,
-    "validated": 3,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.00031948089599609375
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "GEN_PULSE": {
    "accel": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 12045,
-    "tests": 138,
-    "solver_calls": 9,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.013641119003295898
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 168,
-    "tests": 1003,
-    "solver_calls": 8,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.010511159896850586
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 163,
-    "tests": 52382,
-    "solver_calls": 26191,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.002103567123413086
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 13,
-    "tests": 11141,
-    "solver_calls": 9880,
-    "validated": 5,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.003562450408935547
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "GEN_PW2": {
    "accel": {
-    "covered": 12,
+    "covered_mean": 12,
+    "covered": [
+     12,
+     12,
+     12,
+     12,
+     12
+    ],
     "total": 12,
-    "claimed": null,
-    "max_test_cycles": 3544,
-    "tests": 689,
-    "solver_calls": 91,
-    "validated": 12,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.17244696617126465
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 8,
+    "covered_mean": 8,
+    "covered": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
     "total": 12,
-    "claimed": 12,
-    "max_test_cycles": 72,
-    "tests": 1401,
-    "solver_calls": 26,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.019890785217285156
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 8,
+    "covered_mean": 8,
+    "covered": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
     "total": 12,
-    "claimed": null,
-    "max_test_cycles": 71,
-    "tests": 16758,
-    "solver_calls": 16760,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0064525604248046875
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 8,
+    "covered_mean": 8,
+    "covered": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
     "total": 12,
-    "claimed": null,
-    "max_test_cycles": 11,
-    "tests": 4058,
-    "solver_calls": 6553,
-    "validated": 8,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0067327022552490234
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "GEN_RMP": {
    "accel": {
-    "covered": 14,
+    "covered_mean": 14,
+    "covered": [
+     14,
+     14,
+     14,
+     14,
+     14
+    ],
     "total": 20,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 66,
-    "solver_calls": 3601,
-    "validated": 14,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0054931640625
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 14,
+    "covered_mean": 14,
+    "covered": [
+     14,
+     14,
+     14,
+     14,
+     14
+    ],
     "total": 20,
-    "claimed": 17,
-    "max_test_cycles": 22,
-    "tests": 213,
-    "solver_calls": 1027,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.022434711456298828
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 14,
+    "covered_mean": 14,
+    "covered": [
+     14,
+     14,
+     14,
+     14,
+     14
+    ],
     "total": 20,
-    "claimed": null,
-    "max_test_cycles": 341,
-    "tests": 3401,
-    "solver_calls": 10208,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.02994704246520996
+    "overflows": [
+     {
+      "100:unsigned-": 0.0015533619999956727
+     },
+     {
+      "100:unsigned-": 0.0017766839999993067
+     },
+     {
+      "100:unsigned-": 0.0015340550000075837
+     },
+     {
+      "100:unsigned-": 0.0015514090000010583
+     },
+     {
+      "100:unsigned-": 0.0015208159999957616
+     }
+    ]
    },
    "unroll": {
-    "covered": 14,
+    "covered_mean": 14,
+    "covered": [
+     14,
+     14,
+     14,
+     14,
+     14
+    ],
     "total": 20,
-    "claimed": null,
-    "max_test_cycles": 70,
-    "tests": 271,
-    "solver_calls": 1638,
-    "validated": 14,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.018403291702270508
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "GEN_SQR": {
    "accel": {
-    "covered": 23,
+    "covered_mean": 23,
+    "covered": [
+     23,
+     23,
+     23,
+     23,
+     23
+    ],
     "total": 26,
-    "claimed": null,
-    "max_test_cycles": 60045,
-    "tests": 281,
-    "solver_calls": 2110,
-    "validated": 23,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.19002056121826172
+    "overflows": [
+     {
+      "95:unsigned": 0.126681632
+     },
+     {
+      "95:unsigned": 0.04595622000000077
+     },
+     {
+      "95:unsigned": 0.08073774099999298
+     },
+     {
+      "95:unsigned": 0.045095650999996906
+     },
+     {
+      "95:unsigned": 0.1722819290000075
+     }
+    ]
    },
    "freeq": {
-    "covered": 22,
+    "covered_mean": 21.8,
+    "covered": [
+     22,
+     21,
+     22,
+     22,
+     22
+    ],
     "total": 26,
-    "claimed": 23,
-    "max_test_cycles": 41,
-    "tests": 325,
-    "solver_calls": 2294,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.03193521499633789
+    "overflows": [
+     {
+      "95:unsigned": 0.027312409000000315
+     },
+     {},
+     {
+      "95:unsigned": 0.00822359800000072
+     },
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 22,
+    "covered_mean": 22,
+    "covered": [
+     22,
+     22,
+     22,
+     22,
+     22
+    ],
     "total": 26,
-    "claimed": null,
-    "max_test_cycles": 404,
-    "tests": 8873,
-    "solver_calls": 8908,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.09299397468566895
+    "overflows": [
+     {
+      "20:unsigned-": 0.003670622999999651
+     },
+     {
+      "20:unsigned-": 0.0024208260000051496,
+      "95:unsigned": 0.044786487000003206
+     },
+     {
+      "20:unsigned-": 0.002352336000001287
+     },
+     {
+      "20:unsigned-": 0.008372476
+     },
+     {
+      "20:unsigned-": 0.0025439870000099063
+     }
+    ]
    },
    "unroll": {
-    "covered": 22,
+    "covered_mean": 22,
+    "covered": [
+     22,
+     22,
+     22,
+     22,
+     22
+    ],
     "total": 26,
-    "claimed": null,
-    "max_test_cycles": 43,
-    "tests": 295,
-    "solver_calls": 2134,
-    "validated": 22,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.026357650756835938
+    "overflows": [
+     {
+      "95:unsigned": 0.063225962
+     },
+     {},
+     {
+      "95:unsigned": 0.006579451999996877
+     },
+     {},
+     {}
+    ]
    }
   },
   "GEN_SQ": {
    "accel": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 4,
-    "claimed": null,
-    "max_test_cycles": 6045,
-    "tests": 68,
-    "solver_calls": 1,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0031332969665527344
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 3,
+    "covered_mean": 3,
+    "covered": [
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
     "total": 4,
-    "claimed": 4,
-    "max_test_cycles": 227,
-    "tests": 453,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0009701251983642578
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 4,
-    "claimed": null,
-    "max_test_cycles": 30687,
-    "tests": 30687,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.3278992176055908
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 3,
+    "covered_mean": 3,
+    "covered": [
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
     "total": 4,
-    "claimed": null,
-    "max_test_cycles": 400,
-    "tests": 400,
-    "solver_calls": 0,
-    "validated": 3,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0001838207244873047
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "M_D": {
    "accel": {
-    "covered": 10,
+    "covered_mean": 10,
+    "covered": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
     "total": 10,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 93,
-    "solver_calls": 33,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.05193519592285156
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 10,
+    "covered_mean": 10,
+    "covered": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
     "total": 10,
-    "claimed": 10,
-    "max_test_cycles": 100,
-    "tests": 492,
-    "solver_calls": 20,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.029366254806518555
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 10,
+    "covered_mean": 10,
+    "covered": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
     "total": 10,
-    "claimed": null,
-    "max_test_cycles": 2832,
-    "tests": 25464,
-    "solver_calls": 17,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.043556928634643555
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 10,
+    "covered_mean": 10,
+    "covered": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
     "total": 10,
-    "claimed": null,
-    "max_test_cycles": 108,
-    "tests": 427,
-    "solver_calls": 20,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.01710987091064453
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "M_TX": {
    "accel": {
-    "covered": 18,
+    "covered_mean": 18,
+    "covered": [
+     18,
+     18,
+     18,
+     18,
+     18
+    ],
     "total": 18,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 485,
-    "solver_calls": 123,
-    "validated": 18,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.3120894432067871
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 18,
+    "covered_mean": 18,
+    "covered": [
+     18,
+     18,
+     18,
+     18,
+     18
+    ],
     "total": 18,
-    "claimed": 18,
-    "max_test_cycles": 34,
-    "tests": 1509,
-    "solver_calls": 130,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.29981207847595215
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 17,
+    "covered_mean": 17.8,
+    "covered": [
+     17,
+     18,
+     18,
+     18,
+     18
+    ],
     "total": 18,
-    "claimed": null,
-    "max_test_cycles": 20,
-    "tests": 13308,
-    "solver_calls": 13333,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0629885196685791
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 18,
+    "covered_mean": 18,
+    "covered": [
+     18,
+     18,
+     18,
+     18,
+     18
+    ],
     "total": 18,
-    "claimed": null,
-    "max_test_cycles": 45,
-    "tests": 1267,
-    "solver_calls": 94,
-    "validated": 18,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.1827385425567627
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "M_T": {
    "accel": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 72,
-    "solver_calls": 2,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0020639896392822266
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 164,
-    "tests": 1144,
-    "solver_calls": 6,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.011282205581665039
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 380,
-    "tests": 145683,
-    "solver_calls": 6,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.004638195037841797
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 232,
-    "tests": 1155,
-    "solver_calls": 6,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.004948616027832031
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "RMP_B": {
    "accel": {
-    "covered": 10,
+    "covered_mean": 10,
+    "covered": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
     "total": 10,
-    "claimed": null,
-    "max_test_cycles": 3039,
-    "tests": 385,
-    "solver_calls": 40,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.46766233444213867
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 8,
+    "covered_mean": 8.2,
+    "covered": [
+     8,
+     8,
+     8,
+     8,
+     9
+    ],
     "total": 10,
-    "claimed": 10,
-    "max_test_cycles": 85,
-    "tests": 505,
-    "solver_calls": 5,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.04999113082885742
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 9,
+    "covered_mean": 9,
+    "covered": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
     "total": 10,
-    "claimed": null,
-    "max_test_cycles": 1466,
-    "tests": 20510,
-    "solver_calls": 8,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 2.7024755477905273
+    "overflows": [
+     {},
+     {
+      "22:unsigned": 0.9036135749999943
+     },
+     {
+      "22:unsigned": 0.7063303730000001
+     },
+     {
+      "22:unsigned": 0.8383175660000006
+     },
+     {
+      "22:unsigned": 0.5968988670000002
+     }
+    ]
    },
    "unroll": {
-    "covered": 8,
+    "covered_mean": 8.6,
+    "covered": [
+     8,
+     9,
+     8,
+     9,
+     9
+    ],
     "total": 10,
-    "claimed": null,
-    "max_test_cycles": 9,
-    "tests": 1601,
-    "solver_calls": 2323,
-    "validated": 8,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.023084640502929688
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "RMP_SOFT": {
    "accel": {
-    "covered": 7,
+    "covered_mean": 7,
+    "covered": [
+     7,
+     7,
+     7,
+     7,
+     7
+    ],
     "total": 10,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 508,
-    "solver_calls": 2538,
-    "validated": 7,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.006955862045288086
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 7,
+    "covered_mean": 7,
+    "covered": [
+     7,
+     7,
+     7,
+     7,
+     7
+    ],
     "total": 10,
-    "claimed": 9,
-    "max_test_cycles": 11,
-    "tests": 2447,
-    "solver_calls": 2195,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.015860319137573242
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 8,
+    "covered_mean": 8,
+    "covered": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
     "total": 10,
-    "claimed": null,
-    "max_test_cycles": 959,
-    "tests": 8616,
-    "solver_calls": 8617,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.017241477966308594
+    "overflows": [
+     {
+      "22:unsigned": 0.02688179999999818
+     },
+     {
+      "22:unsigned": 0.02317231099999617
+     },
+     {
+      "22:unsigned": 0.046168697999995345
+     },
+     {
+      "22:unsigned": 0.02149506599999995
+     },
+     {
+      "22:unsigned": 0.019001559000003
+     }
+    ]
    },
    "unroll": {
-    "covered": 7,
+    "covered_mean": 7,
+    "covered": [
+     7,
+     7,
+     7,
+     7,
+     7
+    ],
     "total": 10,
-    "claimed": null,
-    "max_test_cycles": 30,
-    "tests": 1366,
-    "solver_calls": 1807,
-    "validated": 7,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.014864683151245117
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "RMP_W": {
    "accel": {
-    "covered": 13,
+    "covered_mean": 13,
+    "covered": [
+     13,
+     13,
+     13,
+     13,
+     13
+    ],
     "total": 14,
-    "claimed": null,
-    "max_test_cycles": 18,
-    "tests": 1828,
-    "solver_calls": 2854,
-    "validated": 13,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.05861234664916992
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 13,
+    "covered_mean": 13,
+    "covered": [
+     13,
+     13,
+     13,
+     13,
+     13
+    ],
     "total": 14,
-    "claimed": 13,
-    "max_test_cycles": 10,
-    "tests": 3124,
-    "solver_calls": 2085,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.031132936477661133
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 13,
+    "covered_mean": 13,
+    "covered": [
+     13,
+     13,
+     13,
+     13,
+     13
+    ],
     "total": 14,
-    "claimed": null,
-    "max_test_cycles": 372,
-    "tests": 22183,
-    "solver_calls": 9620,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.02794170379638672
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 13,
+    "covered_mean": 13,
+    "covered": [
+     13,
+     13,
+     13,
+     13,
+     13
+    ],
     "total": 14,
-    "claimed": null,
-    "max_test_cycles": 10,
-    "tests": 3206,
-    "solver_calls": 3099,
-    "validated": 13,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.031352996826171875
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "SCHEDULER": {
    "accel": {
-    "covered": 17,
+    "covered_mean": 17,
+    "covered": [
+     17,
+     17,
+     17,
+     17,
+     17
+    ],
     "total": 18,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 24,
-    "solver_calls": 0,
-    "validated": 17,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0027387142181396484
+    "overflows": [
+     {
+      "38:unsigned-": 0.00027393299998834664,
+      "39:unsigned-": 0.0002850340000009055,
+      "40:unsigned-": 0.00027956499999959306,
+      "41:unsigned-": 0.000282420999994315,
+      "47:unsigned-": 0.0002840079999941736
+     },
+     {
+      "38:unsigned-": 0.0002603220000008122,
+      "39:unsigned-": 0.00025794399999945483,
+      "40:unsigned-": 0.00025271900000056746,
+      "41:unsigned-": 0.0002593239999999497,
+      "47:unsigned-": 0.00025592499999937957
+     },
+     {
+      "38:unsigned-": 0.00024358200000307306,
+      "39:unsigned-": 0.0002504910000027394,
+      "40:unsigned-": 0.0002494229999996378,
+      "41:unsigned-": 0.00024120400000526843,
+      "47:unsigned-": 0.00024823300000065274
+     },
+     {
+      "38:unsigned-": 0.0002495949999996583,
+      "39:unsigned-": 0.0002466370000036022,
+      "40:unsigned-": 0.00025088400001038735,
+      "41:unsigned-": 0.0002478390000106856,
+      "47:unsigned-": 0.0002520690000125114
+     },
+     {
+      "38:unsigned-": 0.00024971599999901173,
+      "39:unsigned-": 0.00025160100000221064,
+      "40:unsigned-": 0.0002581840000033253,
+      "41:unsigned-": 0.0002558710000073461,
+      "47:unsigned-": 0.00025274200000069413
+     }
+    ]
    },
    "freeq": {
-    "covered": 17,
+    "covered_mean": 17,
+    "covered": [
+     17,
+     17,
+     17,
+     17,
+     17
+    ],
     "total": 18,
-    "claimed": 17,
-    "max_test_cycles": 153,
-    "tests": 606,
-    "solver_calls": 7,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.05567669868469238
+    "overflows": [
+     {
+      "38:unsigned-": 0.001013528000001429,
+      "39:unsigned-": 0.0010187120000040295,
+      "40:unsigned-": 0.0010157349999957432,
+      "41:unsigned-": 0.0010168839999948887,
+      "47:unsigned-": 0.0010178429999996297
+     },
+     {
+      "38:unsigned-": 0.001037251999999711,
+      "39:unsigned-": 0.0010353059999985703,
+      "40:unsigned-": 0.0010315560000009327,
+      "41:unsigned-": 0.0010364279999990345,
+      "47:unsigned-": 0.001034002000000811
+     },
+     {
+      "38:unsigned-": 0.0011508229999890318,
+      "39:unsigned-": 0.001155914999998231,
+      "40:unsigned-": 0.0011546109999898135,
+      "41:unsigned-": 0.0011496420000014496,
+      "47:unsigned-": 0.0011536399999982905
+     },
+     {
+      "38:unsigned-": 0.0010516389999963849,
+      "39:unsigned-": 0.0010493230000037101,
+      "40:unsigned-": 0.001052662999995846,
+      "41:unsigned-": 0.0010504380000071478,
+      "47:unsigned-": 0.00105405800000824
+     },
+     {
+      "38:unsigned-": 0.0010075029999967455,
+      "39:unsigned-": 0.001008579000000509,
+      "40:unsigned-": 0.0010130200000020295,
+      "41:unsigned-": 0.0010115420000005315,
+      "47:unsigned-": 0.0010097619999953622
+     }
+    ]
    },
    "statepool": {
-    "covered": 17,
+    "covered_mean": 17,
+    "covered": [
+     17,
+     17,
+     17,
+     17,
+     17
+    ],
     "total": 18,
-    "claimed": null,
-    "max_test_cycles": 26239,
-    "tests": 26239,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.00825953483581543
+    "overflows": [
+     {
+      "34:unsigned-": 0.0003823119999992741,
+      "47:unsigned-": 0.0003850120000095103
+     },
+     {
+      "34:unsigned-": 0.0003702400000022976,
+      "47:unsigned-": 0.0003729109999994762
+     },
+     {
+      "34:unsigned-": 0.00037701400000855756,
+      "47:unsigned-": 0.00038003800000296906
+     },
+     {
+      "34:unsigned-": 0.00033240899999498197,
+      "47:unsigned-": 0.0003354459999940218
+     },
+     {
+      "34:unsigned-": 0.00033818599999335675,
+      "47:unsigned-": 0.0003406280000035622
+     }
+    ]
    },
    "unroll": {
-    "covered": 17,
+    "covered_mean": 17,
+    "covered": [
+     17,
+     17,
+     17,
+     17,
+     17
+    ],
     "total": 18,
-    "claimed": null,
-    "max_test_cycles": 400,
-    "tests": 400,
-    "solver_calls": 0,
-    "validated": 17,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0054759979248046875
+    "overflows": [
+     {
+      "38:unsigned-": 0.00016643000000726715,
+      "39:unsigned-": 0.00017573099999879105,
+      "40:unsigned-": 0.00016867300000455998,
+      "41:unsigned-": 0.00016985000000602213,
+      "47:unsigned-": 0.0001723339999983864
+     },
+     {
+      "38:unsigned-": 0.0001671610000002488,
+      "39:unsigned-": 0.00016522000000129822,
+      "40:unsigned-": 0.0001614459999998985,
+      "41:unsigned-": 0.00016615700000066624,
+      "47:unsigned-": 0.00016399999999983095
+     },
+     {
+      "38:unsigned-": 0.00016529299999490377,
+      "39:unsigned-": 0.00017104499999476275,
+      "40:unsigned-": 0.00016992399999793406,
+      "41:unsigned-": 0.00016374299999455388,
+      "47:unsigned-": 0.00016872999999861804
+     },
+     {
+      "38:unsigned-": 0.00023407700000177556,
+      "39:unsigned-": 0.000231521000003454,
+      "40:unsigned-": 0.00023501299999395542,
+      "41:unsigned-": 0.00023276299999963612,
+      "47:unsigned-": 0.0002359580000046435
+     },
+     {
+      "38:unsigned-": 0.0001386850000102413,
+      "39:unsigned-": 0.00013973800000144365,
+      "40:unsigned-": 0.00014413700000659446,
+      "41:unsigned-": 0.00014271900001006088,
+      "47:unsigned-": 0.00014082300000950454
+     }
+    ]
    }
   },
   "SEQUENCE_4": {
    "accel": {
-    "covered": 40,
+    "covered_mean": 37.8,
+    "covered": [
+     31,
+     40,
+     38,
+     40,
+     40
+    ],
     "total": 40,
-    "claimed": null,
-    "max_test_cycles": 126005,
-    "tests": 497,
-    "solver_calls": 710,
-    "validated": 26,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 18.496174097061157
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 16,
+    "covered_mean": 16,
+    "covered": [
+     16,
+     16,
+     16,
+     16,
+     16
+    ],
     "total": 40,
-    "claimed": 40,
-    "max_test_cycles": 20,
-    "tests": 764,
-    "solver_calls": 354,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.026851892471313477
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 16,
+    "covered_mean": 16,
+    "covered": [
+     16,
+     16,
+     16,
+     16,
+     16
+    ],
     "total": 40,
-    "claimed": null,
-    "max_test_cycles": 49,
-    "tests": 3913,
-    "solver_calls": 23148,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.03557157516479492
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 16,
+    "covered_mean": 16,
+    "covered": [
+     16,
+     16,
+     16,
+     16,
+     16
+    ],
     "total": 40,
-    "claimed": null,
-    "max_test_cycles": 13,
-    "tests": 1039,
-    "solver_calls": 2917,
-    "validated": 16,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.018528461456298828
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "SEQUENCE_8": {
    "accel": {
-    "covered": 35,
+    "covered_mean": 44.6,
+    "covered": [
+     34,
+     49,
+     49,
+     49,
+     42
+    ],
     "total": 72,
-    "claimed": null,
-    "max_test_cycles": 63021,
-    "tests": 362,
-    "solver_calls": 1075,
-    "validated": 29,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 8.28160572052002
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 20,
+    "covered_mean": 20,
+    "covered": [
+     20,
+     20,
+     20,
+     20,
+     20
+    ],
     "total": 72,
-    "claimed": 49,
-    "max_test_cycles": 14,
-    "tests": 589,
-    "solver_calls": 1504,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.04883623123168945
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 20,
+    "covered_mean": 20,
+    "covered": [
+     20,
+     20,
+     20,
+     20,
+     20
+    ],
     "total": 72,
-    "claimed": null,
-    "max_test_cycles": 38,
-    "tests": 2448,
-    "solver_calls": 24227,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.04773378372192383
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 20,
+    "covered_mean": 20,
+    "covered": [
+     20,
+     20,
+     20,
+     20,
+     20
+    ],
     "total": 72,
-    "claimed": null,
-    "max_test_cycles": 15,
-    "tests": 674,
-    "solver_calls": 2292,
-    "validated": 20,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.031008481979370117
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "SH_1": {
    "accel": {
-    "covered": 2,
+    "covered_mean": 2,
+    "covered": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
     "total": 2,
-    "claimed": null,
-    "max_test_cycles": 544,
-    "tests": 68,
-    "solver_calls": 1,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.004070758819580078
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 1,
+    "covered_mean": 1,
+    "covered": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "total": 2,
-    "claimed": 2,
-    "max_test_cycles": 242,
-    "tests": 484,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0005154609680175781
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 2,
+    "covered_mean": 1.2,
+    "covered": [
+     2,
+     1,
+     1,
+     1,
+     1
+    ],
     "total": 2,
-    "claimed": null,
-    "max_test_cycles": 30318,
-    "tests": 30318,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.04466748237609863
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 1,
+    "covered_mean": 1,
+    "covered": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "total": 2,
-    "claimed": null,
-    "max_test_cycles": 400,
-    "tests": 400,
-    "solver_calls": 0,
-    "validated": 1,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 7.796287536621094e-05
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "SIGNAL": {
    "accel": {
-    "covered": 3,
+    "covered_mean": 3,
+    "covered": [
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
     "total": 4,
-    "claimed": null,
-    "max_test_cycles": 22,
-    "tests": 2954,
-    "solver_calls": 3732,
-    "validated": 3,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.032204389572143555
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 3,
+    "covered_mean": 3,
+    "covered": [
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
     "total": 4,
-    "claimed": 3,
-    "max_test_cycles": 11,
-    "tests": 4113,
-    "solver_calls": 2868,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0023500919342041016
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 3,
+    "covered_mean": 3,
+    "covered": [
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
     "total": 4,
-    "claimed": null,
-    "max_test_cycles": 5594,
-    "tests": 22371,
-    "solver_calls": 11185,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.006014585494995117
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 3,
+    "covered_mean": 3,
+    "covered": [
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
     "total": 4,
-    "claimed": null,
-    "max_test_cycles": 12,
-    "tests": 5143,
-    "solver_calls": 4743,
-    "validated": 3,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0327756404876709
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "TMAX": {
    "accel": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 545,
-    "tests": 138,
-    "solver_calls": 16,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.030986547470092773
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 101,
-    "tests": 700,
-    "solver_calls": 8,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.013524770736694336
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 117,
-    "tests": 26934,
-    "solver_calls": 20201,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.005160331726074219
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 12,
-    "tests": 3379,
-    "solver_calls": 4204,
-    "validated": 5,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.010569572448730469
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "TOF_1": {
    "accel": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 3047,
-    "tests": 274,
-    "solver_calls": 30,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.045424461364746094
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 170,
-    "tests": 678,
-    "solver_calls": 3,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.004584312438964844
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 373,
-    "tests": 71759,
-    "solver_calls": 1491,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.004200935363769531
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 11,
-    "tests": 4162,
-    "solver_calls": 6057,
-    "validated": 5,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.002856731414794922
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "TONOF": {
    "accel": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 4,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 48,
-    "solver_calls": 1,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0025947093963623047
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 4,
-    "claimed": 4,
-    "max_test_cycles": 199,
-    "tests": 597,
-    "solver_calls": 2,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.010137796401977539
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 4,
-    "claimed": null,
-    "max_test_cycles": 15002,
-    "tests": 30006,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.009051799774169922
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 4,
-    "claimed": null,
-    "max_test_cycles": 375,
-    "tests": 750,
-    "solver_calls": 1,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0013840198516845703
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "TP_1D": {
    "accel": {
-    "covered": 10,
+    "covered_mean": 10,
+    "covered": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
     "total": 10,
-    "claimed": null,
-    "max_test_cycles": 15042,
-    "tests": 224,
-    "solver_calls": 15,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0249483585357666
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 10,
-    "claimed": 10,
-    "max_test_cycles": 140,
-    "tests": 1253,
-    "solver_calls": 8,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.003941774368286133
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 10,
-    "claimed": null,
-    "max_test_cycles": 481,
-    "tests": 117514,
-    "solver_calls": 965,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0035736560821533203
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 10,
-    "claimed": null,
-    "max_test_cycles": 12,
-    "tests": 7686,
-    "solver_calls": 6957,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0022449493408203125
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "TP_1": {
    "accel": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 544,
-    "tests": 116,
-    "solver_calls": 10,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.012982845306396484
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 150,
-    "tests": 597,
-    "solver_calls": 3,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.004467964172363281
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 6,
+    "covered_mean": 5.2,
+    "covered": [
+     6,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 5689,
-    "tests": 57373,
-    "solver_calls": 1002,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 1.6803302764892578
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 12,
-    "tests": 3608,
-    "solver_calls": 5064,
-    "validated": 5,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.002493143081665039
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "TP_X": {
    "accel": {
-    "covered": 6,
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 545,
-    "tests": 115,
-    "solver_calls": 4,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.00725245475769043
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 198,
-    "tests": 986,
-    "solver_calls": 4,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.004647731781005859
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 6,
+    "covered_mean": 5.2,
+    "covered": [
+     6,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 14438,
-    "tests": 57748,
-    "solver_calls": 2,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.13170647621154785
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 71,
-    "tests": 2578,
-    "solver_calls": 2507,
-    "validated": 5,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0025582313537597656
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "TUNE2": {
    "accel": {
-    "covered": 27,
+    "covered_mean": 27,
+    "covered": [
+     27,
+     27,
+     27,
+     27,
+     27
+    ],
     "total": 28,
-    "claimed": null,
-    "max_test_cycles": 3017,
-    "tests": 1483,
-    "solver_calls": 2978,
-    "validated": 27,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.8091325759887695
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 25,
+    "covered_mean": 25,
+    "covered": [
+     25,
+     25,
+     25,
+     25,
+     25
+    ],
     "total": 28,
-    "claimed": 27,
-    "max_test_cycles": 8,
-    "tests": 2120,
-    "solver_calls": 2048,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.07972073554992676
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 25,
+    "covered_mean": 25,
+    "covered": [
+     25,
+     25,
+     25,
+     25,
+     25
+    ],
     "total": 28,
-    "claimed": null,
-    "max_test_cycles": 29,
-    "tests": 11819,
-    "solver_calls": 8621,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.06561660766601562
+    "overflows": [
+     {
+      "44:unsigned-": 0.047491809000000273
+     },
+     {
+      "44:unsigned-": 0.03239174299999803
+     },
+     {
+      "44:unsigned-": 0.0411811809999989
+     },
+     {
+      "44:unsigned-": 0.040971427
+     },
+     {
+      "44:unsigned-": 0.022671583000004603
+     }
+    ]
    },
    "unroll": {
-    "covered": 25,
+    "covered_mean": 25,
+    "covered": [
+     25,
+     25,
+     25,
+     25,
+     25
+    ],
     "total": 28,
-    "claimed": null,
-    "max_test_cycles": 9,
-    "tests": 1982,
-    "solver_calls": 2485,
-    "validated": 25,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.047879934310913086
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "TUNE": {
    "accel": {
-    "covered": 20,
+    "covered_mean": 20,
+    "covered": [
+     20,
+     20,
+     20,
+     20,
+     20
+    ],
     "total": 20,
-    "claimed": null,
-    "max_test_cycles": 3048,
-    "tests": 447,
-    "solver_calls": 47,
-    "validated": 20,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.18521976470947266
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 17,
+    "covered_mean": 17,
+    "covered": [
+     17,
+     17,
+     17,
+     17,
+     17
+    ],
     "total": 20,
-    "claimed": 19,
-    "max_test_cycles": 8,
-    "tests": 1401,
-    "solver_calls": 1238,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.055709123611450195
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 17,
+    "covered_mean": 17,
+    "covered": [
+     17,
+     17,
+     17,
+     17,
+     17
+    ],
     "total": 20,
-    "claimed": null,
-    "max_test_cycles": 46,
-    "tests": 12943,
-    "solver_calls": 8464,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.02568960189819336
+    "overflows": [
+     {
+      "44:unsigned-": 0.024224385999985998
+     },
+     {
+      "44:unsigned-": 0.022364754000001597
+     },
+     {
+      "44:unsigned-": 0.018571383000008268
+     },
+     {
+      "44:unsigned-": 0.021877039999992576
+     },
+     {
+      "44:unsigned-": 0.017880750999992756
+     }
+    ]
    },
    "unroll": {
-    "covered": 17,
+    "covered_mean": 17,
+    "covered": [
+     17,
+     17,
+     17,
+     17,
+     17
+    ],
     "total": 20,
-    "claimed": null,
-    "max_test_cycles": 9,
-    "tests": 2293,
-    "solver_calls": 2437,
-    "validated": 17,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0633687973022461
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "_RMP_B": {
    "accel": {
-    "covered": 6,
+    "covered_mean": 5.8,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 12001,
-    "tests": 23,
-    "solver_calls": 10,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.7897782325744629
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 112,
-    "tests": 445,
-    "solver_calls": 3,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.009814739227294922
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 5040,
-    "tests": 25195,
-    "solver_calls": 2,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.014132499694824219
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 4,
+    "covered_mean": 4.8,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     4
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 12,
-    "tests": 2158,
-    "solver_calls": 3028,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.009766101837158203
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "_RMP_NEXT": {
    "accel": {
-    "covered": 23,
+    "covered_mean": 22.4,
+    "covered": [
+     23,
+     22,
+     23,
+     20,
+     24
+    ],
     "total": 26,
-    "claimed": null,
-    "max_test_cycles": 3001,
-    "tests": 36,
-    "solver_calls": 106,
-    "validated": 23,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.5168654918670654
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 24,
+    "covered_mean": 24,
+    "covered": [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
     "total": 26,
-    "claimed": 25,
-    "max_test_cycles": 7,
-    "tests": 1627,
-    "solver_calls": 979,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.5750210285186768
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 24,
+    "covered_mean": 24,
+    "covered": [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
     "total": 26,
-    "claimed": null,
-    "max_test_cycles": 60,
-    "tests": 21573,
-    "solver_calls": 711,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.21689629554748535
+    "overflows": [
+     {
+      "265:unsigned-": 0.01354226300000505,
+      "83:unsigned": 1.8681317690000014
+     },
+     {
+      "0:unsigned-": 0.002056487000004381,
+      "265:unsigned-": 0.010955972000004977
+     },
+     {
+      "0:unsigned-": 0.0011247390000050927,
+      "265:unsigned-": 0.007220786000004864
+     },
+     {
+      "0:unsigned-": 0.0019312290000002008,
+      "265:unsigned-": 0.010666104999998538
+     },
+     {
+      "0:unsigned-": 0.006998483,
+      "265:unsigned-": 0.013612271999999995
+     }
+    ]
    },
    "unroll": {
-    "covered": 23,
+    "covered_mean": 23.6,
+    "covered": [
+     23,
+     24,
+     23,
+     24,
+     24
+    ],
     "total": 26,
-    "claimed": null,
-    "max_test_cycles": 14,
-    "tests": 1451,
-    "solver_calls": 2093,
-    "validated": 23,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.13291621208190918
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "_RMP_W": {
    "accel": {
-    "covered": 9,
+    "covered_mean": 9,
+    "covered": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
     "total": 10,
-    "claimed": null,
-    "max_test_cycles": 20,
-    "tests": 2417,
-    "solver_calls": 3524,
-    "validated": 9,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.016117095947265625
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 9,
+    "covered_mean": 9,
+    "covered": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
     "total": 10,
-    "claimed": 9,
-    "max_test_cycles": 12,
-    "tests": 3862,
-    "solver_calls": 2672,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.016922712326049805
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 9,
+    "covered_mean": 9,
+    "covered": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
     "total": 10,
-    "claimed": null,
-    "max_test_cycles": 1320,
-    "tests": 19762,
-    "solver_calls": 9224,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.012793779373168945
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 9,
+    "covered_mean": 9,
+    "covered": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
     "total": 10,
-    "claimed": null,
-    "max_test_cycles": 12,
-    "tests": 3576,
-    "solver_calls": 3431,
-    "validated": 9,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.024528980255126953
-   }
-  }
- },
- "lib": {
-  "CLICK_CNT": {
-   "accel": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 95,
-    "solver_calls": 7,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.03618502616882324
-   },
-   "freeq": {
-    "covered": 4,
-    "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 67,
-    "tests": 333,
-    "solver_calls": 4,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0030736923217773438
-   },
-   "statepool": {
-    "covered": 4,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 4,
-    "tests": 9,
-    "solver_calls": 2,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.003209829330444336
-   },
-   "unroll": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 79,
-    "tests": 311,
-    "solver_calls": 7,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.04064035415649414
-   }
-  },
-  "CLICK_DEC": {
-   "accel": {
-    "covered": 14,
-    "total": 16,
-    "claimed": null,
-    "max_test_cycles": 46,
-    "tests": 380,
-    "solver_calls": 310,
-    "validated": 14,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.031007051467895508
-   },
-   "freeq": {
-    "covered": 11,
-    "total": 16,
-    "claimed": 14,
-    "max_test_cycles": 15,
-    "tests": 1045,
-    "solver_calls": 205,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.013810157775878906
-   },
-   "statepool": {
-    "covered": 11,
-    "total": 16,
-    "claimed": null,
-    "max_test_cycles": 3,
-    "tests": 7,
-    "solver_calls": 3,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.005913257598876953
-   },
-   "unroll": {
-    "covered": 14,
-    "total": 16,
-    "claimed": null,
-    "max_test_cycles": 30,
-    "tests": 570,
-    "solver_calls": 507,
-    "validated": 14,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.03170013427734375
-   }
-  },
-  "CLK_PULSE": {
-   "accel": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 48,
-    "solver_calls": 1,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0031909942626953125
-   },
-   "freeq": {
-    "covered": 4,
-    "total": 4,
-    "claimed": 4,
-    "max_test_cycles": 120,
-    "tests": 238,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.00556182861328125
-   },
-   "statepool": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 177,
-    "tests": 15710,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.004097461700439453
-   },
-   "unroll": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 123,
-    "tests": 244,
-    "solver_calls": 1,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.004488945007324219
-   }
-  },
-  "CYCLE_4": {
-   "accel": {
-    "covered": 23,
-    "total": 24,
-    "claimed": null,
-    "max_test_cycles": 16,
-    "tests": 1127,
-    "solver_calls": 2422,
-    "validated": 23,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.03462791442871094
-   },
-   "freeq": {
-    "covered": 20,
-    "total": 24,
-    "claimed": 23,
-    "max_test_cycles": 7,
-    "tests": 1547,
-    "solver_calls": 1704,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.06518054008483887
-   },
-   "statepool": {
-    "covered": 23,
-    "total": 24,
-    "claimed": null,
-    "max_test_cycles": 17359,
-    "tests": 17392,
-    "solver_calls": 14,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0321047306060791
-   },
-   "unroll": {
-    "covered": 23,
-    "total": 24,
-    "claimed": null,
-    "max_test_cycles": 7,
-    "tests": 1460,
-    "solver_calls": 1856,
-    "validated": 23,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.05822587013244629
-   }
-  },
-  "CYCLE_TIME": {
-   "accel": {
-    "covered": 13,
-    "total": 14,
-    "claimed": null,
-    "max_test_cycles": 8640019,
-    "tests": 1444,
-    "solver_calls": 3065,
-    "validated": 12,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.020612001419067383
-   },
-   "freeq": {
-    "covered": 11,
-    "total": 14,
-    "claimed": 14,
-    "max_test_cycles": 85,
-    "tests": 587,
-    "solver_calls": 6,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.016191720962524414
-   },
-   "statepool": {
-    "covered": 12,
-    "total": 14,
-    "claimed": null,
-    "max_test_cycles": 381,
-    "tests": 73118,
-    "solver_calls": 382,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0031461715698242188
-   },
-   "unroll": {
-    "covered": 12,
-    "total": 14,
-    "claimed": null,
-    "max_test_cycles": 12,
-    "tests": 5682,
-    "solver_calls": 5215,
-    "validated": 12,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.004677772521972656
-   }
-  },
-  "DRIVER_1": {
-   "accel": {
-    "covered": 11,
-    "total": 12,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 144,
-    "solver_calls": 10,
-    "validated": 11,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.014210700988769531
-   },
-   "freeq": {
-    "covered": 11,
-    "total": 12,
-    "claimed": 12,
-    "max_test_cycles": 92,
-    "tests": 729,
-    "solver_calls": 8,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.018704891204833984
-   },
-   "statepool": {
-    "covered": 11,
-    "total": 12,
-    "claimed": null,
-    "max_test_cycles": 2,
-    "tests": 19,
-    "solver_calls": 13,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.03726029396057129
-   },
-   "unroll": {
-    "covered": 11,
-    "total": 12,
-    "claimed": null,
-    "max_test_cycles": 124,
-    "tests": 739,
-    "solver_calls": 7,
-    "validated": 11,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.016817808151245117
-   }
-  },
-  "DT_SIMU": {
-   "accel": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 72,
-    "solver_calls": 2,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.013917207717895508
-   },
-   "freeq": {
-    "covered": 5,
-    "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 77,
-    "tests": 228,
-    "solver_calls": 2,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.007824420928955078
-   },
-   "statepool": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 102,
-    "tests": 10270,
-    "solver_calls": 3,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0074465274810791016
-   },
-   "unroll": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 81,
-    "tests": 239,
-    "solver_calls": 2,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.01659870147705078
-   }
-  },
-  "FILTER_DW": {
-   "accel": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 48,
-    "solver_calls": 1,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0039327144622802734
-   },
-   "freeq": {
-    "covered": 2,
-    "total": 2,
-    "claimed": 2,
-    "max_test_cycles": 131,
-    "tests": 261,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.00571441650390625
-   },
-   "statepool": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 15305,
-    "tests": 15306,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.006749629974365234
-   },
-   "unroll": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 140,
-    "tests": 278,
-    "solver_calls": 1,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.004248142242431641
-   }
-  },
-  "FILTER_I": {
-   "accel": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 48,
-    "solver_calls": 1,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.005106687545776367
-   },
-   "freeq": {
-    "covered": 2,
-    "total": 2,
-    "claimed": 2,
-    "max_test_cycles": 119,
-    "tests": 237,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.006421804428100586
-   },
-   "statepool": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 12358,
-    "tests": 12359,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.005200624465942383
-   },
-   "unroll": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 118,
-    "tests": 234,
-    "solver_calls": 1,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.004842281341552734
-   }
-  },
-  "FILTER_W": {
-   "accel": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 163,
-    "solver_calls": 11,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.0203855037689209
-   },
-   "freeq": {
-    "covered": 5,
-    "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 110,
-    "tests": 436,
-    "solver_calls": 3,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.005945920944213867
-   },
-   "statepool": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 331,
-    "tests": 55691,
-    "solver_calls": 3,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.00805807113647461
-   },
-   "unroll": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 145,
-    "tests": 577,
-    "solver_calls": 3,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.007927894592285156
-   }
-  },
-  "FLOW_METER": {
-   "accel": {
-    "covered": 18,
-    "total": 18,
-    "claimed": null,
-    "max_test_cycles": 34,
-    "tests": 368,
-    "solver_calls": 39,
-    "validated": 18,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.22330546379089355
-   },
-   "freeq": {
-    "covered": 17,
-    "total": 18,
-    "claimed": 18,
-    "max_test_cycles": 35,
-    "tests": 410,
-    "solver_calls": 11,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0464329719543457
-   },
-   "statepool": {
-    "covered": 18,
-    "total": 18,
-    "claimed": null,
-    "max_test_cycles": 105,
-    "tests": 7237,
-    "solver_calls": 30,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.06323862075805664
-   },
-   "unroll": {
-    "covered": 17,
-    "total": 18,
-    "claimed": null,
-    "max_test_cycles": 10,
-    "tests": 611,
-    "solver_calls": 940,
-    "validated": 17,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.04567718505859375
-   }
-  },
-  "FT_DERIV": {
-   "accel": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 48,
-    "solver_calls": 1,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0021860599517822266
-   },
-   "freeq": {
-    "covered": 4,
-    "total": 4,
-    "claimed": 4,
-    "max_test_cycles": 141,
-    "tests": 280,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.004749774932861328
-   },
-   "statepool": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 18467,
-    "tests": 18468,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0028057098388671875
-   },
-   "unroll": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 156,
-    "tests": 311,
-    "solver_calls": 1,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0027256011962890625
-   }
-  },
-  "FT_INT": {
-   "accel": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 144,
-    "solver_calls": 5,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.024884462356567383
-   },
-   "freeq": {
-    "covered": 10,
-    "total": 10,
-    "claimed": 10,
-    "max_test_cycles": 81,
-    "tests": 401,
-    "solver_calls": 4,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.009227991104125977
-   },
-   "statepool": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 3207,
-    "tests": 16032,
-    "solver_calls": 7,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.009025096893310547
-   },
-   "unroll": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 89,
-    "tests": 444,
-    "solver_calls": 4,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.025078535079956055
-   }
-  },
-  "FT_PDT1": {
-   "accel": {
-    "covered": 7,
-    "total": 8,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 70,
-    "solver_calls": 1018,
-    "validated": 7,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 2.0785114765167236
-   },
-   "freeq": {
-    "covered": 7,
-    "total": 8,
-    "claimed": 8,
-    "max_test_cycles": 52,
-    "tests": 303,
-    "solver_calls": 5,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.045561790466308594
-   },
-   "statepool": {
-    "covered": 7,
-    "total": 8,
-    "claimed": null,
-    "max_test_cycles": 145,
-    "tests": 11053,
-    "solver_calls": 7,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.056879520416259766
-   },
-   "unroll": {
-    "covered": 7,
-    "total": 8,
-    "claimed": null,
-    "max_test_cycles": 87,
-    "tests": 257,
-    "solver_calls": 2,
-    "validated": 7,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.026439189910888672
-   }
-  },
-  "FT_PIWL": {
-   "accel": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 120,
-    "solver_calls": 4,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.011945247650146484
-   },
-   "freeq": {
-    "covered": 9,
-    "total": 10,
-    "claimed": 10,
-    "max_test_cycles": 81,
-    "tests": 399,
-    "solver_calls": 4,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.01402902603149414
-   },
-   "statepool": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 5898,
-    "tests": 17694,
-    "solver_calls": 6,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.01711893081665039
-   },
-   "unroll": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 89,
-    "tests": 440,
-    "solver_calls": 4,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.014796972274780273
-   }
-  },
-  "FT_PROFILE": {
-   "accel": {
-    "covered": 37,
-    "total": 38,
-    "claimed": null,
-    "max_test_cycles": 8,
-    "tests": 73,
-    "solver_calls": 120,
-    "validated": 37,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 1.0796425342559814
-   },
-   "freeq": {
-    "covered": 36,
-    "total": 38,
-    "claimed": 37,
-    "max_test_cycles": 9,
-    "tests": 367,
-    "solver_calls": 424,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 4.116019010543823
-   },
-   "statepool": {
-    "covered": 31,
-    "total": 38,
-    "claimed": null,
-    "max_test_cycles": 23,
-    "tests": 2792,
-    "solver_calls": 4973,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.2721688747406006
-   },
-   "unroll": {
-    "covered": 37,
-    "total": 38,
-    "claimed": null,
-    "max_test_cycles": 9,
-    "tests": 305,
-    "solver_calls": 366,
-    "validated": 37,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 1.9723424911499023
-   }
-  },
-  "FT_PT1": {
-   "accel": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 72,
-    "solver_calls": 2,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.006091117858886719
-   },
-   "freeq": {
-    "covered": 4,
-    "total": 4,
-    "claimed": 4,
-    "max_test_cycles": 116,
-    "tests": 345,
-    "solver_calls": 2,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.4591372013092041
-   },
-   "statepool": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 8212,
-    "tests": 24633,
-    "solver_calls": 2,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.005690336227416992
-   },
-   "unroll": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 78,
-    "tests": 610,
-    "solver_calls": 8,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.1428520679473877
-   }
-  },
-  "FT_RMP": {
-   "accel": {
-    "covered": 12,
-    "total": 12,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 94,
-    "solver_calls": 25,
-    "validated": 12,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.02673196792602539
-   },
-   "freeq": {
-    "covered": 12,
-    "total": 12,
-    "claimed": 12,
-    "max_test_cycles": 71,
-    "tests": 349,
-    "solver_calls": 14,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.018500804901123047
-   },
-   "statepool": {
-    "covered": 12,
-    "total": 12,
-    "claimed": null,
-    "max_test_cycles": 115,
-    "tests": 13583,
-    "solver_calls": 14,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.015518903732299805
-   },
-   "unroll": {
-    "covered": 12,
-    "total": 12,
-    "claimed": null,
-    "max_test_cycles": 85,
-    "tests": 336,
-    "solver_calls": 14,
-    "validated": 12,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.012544631958007812
-   }
-  },
-  "FT_TN16": {
-   "accel": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 61,
-    "tests": 92,
-    "solver_calls": 3,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.016199111938476562
-   },
-   "freeq": {
-    "covered": 5,
-    "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 118,
-    "tests": 352,
-    "solver_calls": 16,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.2685208320617676
-   },
-   "statepool": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 1372,
-    "tests": 21730,
-    "solver_calls": 9,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.03658294677734375
-   },
-   "unroll": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 74,
-    "tests": 602,
-    "solver_calls": 65,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.42722129821777344
-   }
-  },
-  "FT_TN64": {
-   "accel": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 109,
-    "tests": 92,
-    "solver_calls": 3,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.008428096771240234
-   },
-   "freeq": {
-    "covered": 5,
-    "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 120,
-    "tests": 358,
-    "solver_calls": 64,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 3.0256118774414062
-   },
-   "statepool": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 437,
-    "tests": 24045,
-    "solver_calls": 33,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.4507153034210205
-   },
-   "unroll": {
-    "covered": 5,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 608,
-    "solver_calls": 507,
-    "validated": 5,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0030367374420166016
-   }
-  },
-  "FT_TN8": {
-   "accel": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 53,
-    "tests": 92,
-    "solver_calls": 3,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.006694793701171875
-   },
-   "freeq": {
-    "covered": 5,
-    "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 127,
-    "tests": 377,
-    "solver_calls": 8,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.05434417724609375
-   },
-   "statepool": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 2864,
-    "tests": 22872,
-    "solver_calls": 5,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.01567840576171875
-   },
-   "unroll": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 103,
-    "tests": 499,
-    "solver_calls": 17,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.07418274879455566
-   }
-  },
-  "GEN_PULSE": {
-   "accel": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 72,
-    "solver_calls": 2,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.005492210388183594
-   },
-   "freeq": {
-    "covered": 6,
-    "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 116,
-    "tests": 462,
-    "solver_calls": 3,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.00867605209350586
-   },
-   "statepool": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 344,
-    "tests": 30311,
-    "solver_calls": 4,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.009346485137939453
-   },
-   "unroll": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 157,
-    "tests": 469,
-    "solver_calls": 3,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.006902456283569336
-   }
-  },
-  "GEN_PW2": {
-   "accel": {
-    "covered": 12,
-    "total": 12,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 144,
-    "solver_calls": 7,
-    "validated": 12,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.016644716262817383
-   },
-   "freeq": {
-    "covered": 11,
-    "total": 12,
-    "claimed": 12,
-    "max_test_cycles": 60,
-    "tests": 652,
-    "solver_calls": 10,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.022579669952392578
-   },
-   "statepool": {
-    "covered": 12,
-    "total": 12,
-    "claimed": null,
-    "max_test_cycles": 2551,
-    "tests": 21675,
-    "solver_calls": 7,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.017706871032714844
-   },
-   "unroll": {
-    "covered": 12,
-    "total": 12,
-    "claimed": null,
-    "max_test_cycles": 63,
-    "tests": 619,
-    "solver_calls": 10,
-    "validated": 12,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.03004169464111328
-   }
-  },
-  "GEN_RMP": {
-   "accel": {
-    "covered": 16,
-    "total": 20,
-    "claimed": null,
-    "max_test_cycles": 8,
-    "tests": 35,
-    "solver_calls": 141,
-    "validated": 16,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.06573319435119629
-   },
-   "freeq": {
-    "covered": 16,
-    "total": 20,
-    "claimed": 18,
-    "max_test_cycles": 17,
-    "tests": 128,
-    "solver_calls": 731,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.45299839973449707
-   },
-   "statepool": {
-    "covered": 16,
-    "total": 20,
-    "claimed": null,
-    "max_test_cycles": 6,
-    "tests": 237,
-    "solver_calls": 723,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.24266672134399414
-   },
-   "unroll": {
-    "covered": 16,
-    "total": 20,
-    "claimed": null,
-    "max_test_cycles": 5,
-    "tests": 78,
-    "solver_calls": 195,
-    "validated": 16,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.824988842010498
-   }
-  },
-  "GEN_SQR": {
-   "accel": {
-    "covered": 21,
-    "total": 26,
-    "claimed": null,
-    "max_test_cycles": 6,
-    "tests": 20,
-    "solver_calls": 51,
-    "validated": 21,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.059058189392089844
-   },
-   "freeq": {
-    "covered": 21,
-    "total": 26,
-    "claimed": 23,
-    "max_test_cycles": 27,
-    "tests": 187,
-    "solver_calls": 1272,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.04701685905456543
-   },
-   "statepool": {
-    "covered": 23,
-    "total": 26,
-    "claimed": null,
-    "max_test_cycles": 44,
-    "tests": 1987,
-    "solver_calls": 3991,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.3052964210510254
-   },
-   "unroll": {
-    "covered": 21,
-    "total": 26,
-    "claimed": null,
-    "max_test_cycles": 3,
-    "tests": 89,
-    "solver_calls": 140,
-    "validated": 21,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.05685853958129883
-   }
-  },
-  "GEN_SQ": {
-   "accel": {
-    "covered": 3,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 24,
-    "solver_calls": 0,
-    "validated": 3,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.00021028518676757812
-   },
-   "freeq": {
-    "covered": 3,
-    "total": 4,
-    "claimed": 4,
-    "max_test_cycles": 161,
-    "tests": 321,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.001186370849609375
-   },
-   "statepool": {
-    "covered": 3,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 24054,
-    "tests": 24054,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0004565715789794922
-   },
-   "unroll": {
-    "covered": 3,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 400,
-    "tests": 400,
-    "solver_calls": 0,
-    "validated": 3,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.009789705276489258
-   }
-  },
-  "INTEGRATE": {
-   "accel": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 48,
-    "solver_calls": 1,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.002154111862182617
-   },
-   "freeq": {
-    "covered": 4,
-    "total": 4,
-    "claimed": 4,
-    "max_test_cycles": 137,
-    "tests": 272,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0042552947998046875
-   },
-   "statepool": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 16445,
-    "tests": 16446,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0031948089599609375
-   },
-   "unroll": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 150,
-    "tests": 298,
-    "solver_calls": 1,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0032444000244140625
-   }
-  },
-  "INTERLOCK_4": {
-   "accel": {
-    "covered": 5,
-    "total": 34,
-    "claimed": null,
-    "max_test_cycles": 22,
-    "tests": 1318,
-    "solver_calls": 2596,
-    "validated": 5,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.00452113151550293
-   },
-   "freeq": {
-    "covered": 5,
-    "total": 34,
-    "claimed": 5,
-    "max_test_cycles": 10,
-    "tests": 1811,
-    "solver_calls": 1889,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.004561901092529297
-   },
-   "statepool": {
-    "covered": 5,
-    "total": 34,
-    "claimed": null,
-    "max_test_cycles": 2,
-    "tests": 5,
-    "solver_calls": 6,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.004447460174560547
-   },
-   "unroll": {
-    "covered": 5,
-    "total": 34,
-    "claimed": null,
-    "max_test_cycles": 11,
-    "tests": 1977,
-    "solver_calls": 2900,
-    "validated": 5,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.004434823989868164
-   }
-  },
-  "MATRIX": {
-   "accel": {
-    "covered": 1,
-    "total": 14,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 24,
-    "solver_calls": 0,
-    "validated": 1,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.00028634071350097656
-   },
-   "freeq": {
-    "covered": 1,
-    "total": 14,
-    "claimed": 1,
-    "max_test_cycles": 268,
-    "tests": 268,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0007107257843017578
-   },
-   "statepool": {
-    "covered": 1,
-    "total": 14,
-    "claimed": null,
-    "max_test_cycles": 5,
-    "tests": 5,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0002608299255371094
-   },
-   "unroll": {
-    "covered": 1,
-    "total": 14,
-    "claimed": null,
-    "max_test_cycles": 283,
-    "tests": 283,
-    "solver_calls": 0,
-    "validated": 1,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0002448558807373047
-   }
-  },
-  "M_D": {
-   "accel": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 116,
-    "solver_calls": 33,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.06346344947814941
-   },
-   "freeq": {
-    "covered": 10,
-    "total": 10,
-    "claimed": 10,
-    "max_test_cycles": 71,
-    "tests": 351,
-    "solver_calls": 20,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.04102659225463867
-   },
-   "statepool": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 1623,
-    "tests": 11349,
-    "solver_calls": 16,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.05826210975646973
-   },
-   "unroll": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 70,
-    "tests": 346,
-    "solver_calls": 20,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.04215383529663086
-   }
-  },
-  "M_TX": {
-   "accel": {
-    "covered": 18,
-    "total": 18,
-    "claimed": null,
-    "max_test_cycles": 46,
-    "tests": 575,
-    "solver_calls": 156,
-    "validated": 18,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.43767881393432617
-   },
-   "freeq": {
-    "covered": 17,
-    "total": 18,
-    "claimed": 18,
-    "max_test_cycles": 27,
-    "tests": 894,
-    "solver_calls": 88,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.332275390625
-   },
-   "statepool": {
-    "covered": 18,
-    "total": 18,
-    "claimed": null,
-    "max_test_cycles": 41,
-    "tests": 13041,
-    "solver_calls": 395,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 1.768632173538208
-   },
-   "unroll": {
-    "covered": 18,
-    "total": 18,
-    "claimed": null,
-    "max_test_cycles": 34,
-    "tests": 898,
-    "solver_calls": 81,
-    "validated": 18,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.3283424377441406
-   }
-  },
-  "M_T": {
-   "accel": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 72,
-    "solver_calls": 2,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.012714147567749023
-   },
-   "freeq": {
-    "covered": 6,
-    "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 113,
-    "tests": 782,
-    "solver_calls": 6,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.033222198486328125
-   },
-   "statepool": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 300,
-    "tests": 46864,
-    "solver_calls": 7,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.05584883689880371
-   },
-   "unroll": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 120,
-    "tests": 836,
-    "solver_calls": 8,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.04330039024353027
-   }
-  },
-  "ONTIME": {
-   "accel": {
-    "covered": 8,
-    "total": 8,
-    "claimed": null,
-    "max_test_cycles": 146,
-    "tests": 208,
-    "solver_calls": 16,
-    "validated": 8,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.02313971519470215
-   },
-   "freeq": {
-    "covered": 7,
-    "total": 8,
-    "claimed": 8,
-    "max_test_cycles": 83,
-    "tests": 655,
-    "solver_calls": 9,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.007889747619628906
-   },
-   "statepool": {
-    "covered": 7,
-    "total": 8,
-    "claimed": null,
-    "max_test_cycles": 68,
-    "tests": 8651,
-    "solver_calls": 4329,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.010019302368164062
-   },
-   "unroll": {
-    "covered": 7,
-    "total": 8,
-    "claimed": null,
-    "max_test_cycles": 8,
-    "tests": 2342,
-    "solver_calls": 2061,
-    "validated": 7,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.007338285446166992
-   }
-  },
-  "RMP_B": {
-   "accel": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 304,
-    "solver_calls": 20,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.08943867683410645
-   },
-   "freeq": {
-    "covered": 7,
-    "total": 10,
-    "claimed": 10,
-    "max_test_cycles": 66,
-    "tests": 330,
-    "solver_calls": 4,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.013659000396728516
-   },
-   "statepool": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 142,
-    "tests": 11006,
-    "solver_calls": 7,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0295867919921875
-   },
-   "unroll": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 26,
-    "tests": 755,
-    "solver_calls": 36,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.16276073455810547
-   }
-  },
-  "RMP_SOFT": {
-   "accel": {
-    "covered": 8,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 16,
-    "tests": 851,
-    "solver_calls": 1159,
-    "validated": 8,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.009738445281982422
-   },
-   "freeq": {
-    "covered": 6,
-    "total": 10,
-    "claimed": 9,
-    "max_test_cycles": 9,
-    "tests": 1109,
-    "solver_calls": 1380,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.020491600036621094
-   },
-   "statepool": {
-    "covered": 8,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 25,
-    "tests": 3744,
-    "solver_calls": 4255,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.012985467910766602
-   },
-   "unroll": {
-    "covered": 8,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 9,
-    "tests": 957,
-    "solver_calls": 1223,
-    "validated": 8,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.034104108810424805
-   }
-  },
-  "RMP_W": {
-   "accel": {
-    "covered": 14,
-    "total": 14,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 120,
-    "solver_calls": 4,
-    "validated": 14,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.01555943489074707
-   },
-   "freeq": {
-    "covered": 14,
-    "total": 14,
-    "claimed": 14,
-    "max_test_cycles": 67,
-    "tests": 330,
-    "solver_calls": 4,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.01395726203918457
-   },
-   "statepool": {
-    "covered": 14,
-    "total": 14,
-    "claimed": null,
-    "max_test_cycles": 894,
-    "tests": 9819,
-    "solver_calls": 9,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.02570629119873047
-   },
-   "unroll": {
-    "covered": 14,
-    "total": 14,
-    "claimed": null,
-    "max_test_cycles": 62,
-    "tests": 307,
-    "solver_calls": 4,
-    "validated": 14,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.01209115982055664
-   }
-  },
-  "RTC_MS": {
-   "accel": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 48,
-    "solver_calls": 1,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.02135300636291504
-   },
-   "freeq": {
-    "covered": 4,
-    "total": 4,
-    "claimed": 4,
-    "max_test_cycles": 163,
-    "tests": 324,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 3.6367640495300293
-   },
-   "statepool": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 19874,
-    "tests": 19874,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.016769886016845703
-   },
-   "unroll": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 173,
-    "tests": 345,
-    "solver_calls": 1,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.018997907638549805
-   }
-  },
-  "SCHEDULER": {
-   "accel": {
-    "covered": 17,
-    "total": 18,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 114,
-    "solver_calls": 10,
-    "validated": 17,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.020893096923828125
-   },
-   "freeq": {
-    "covered": 13,
-    "total": 18,
-    "claimed": 17,
-    "max_test_cycles": 85,
-    "tests": 414,
-    "solver_calls": 9,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.01493525505065918
-   },
-   "statepool": {
-    "covered": 17,
-    "total": 18,
-    "claimed": null,
-    "max_test_cycles": 14142,
-    "tests": 14178,
-    "solver_calls": 5,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.015057086944580078
-   },
-   "unroll": {
-    "covered": 17,
-    "total": 18,
-    "claimed": null,
-    "max_test_cycles": 86,
-    "tests": 416,
-    "solver_calls": 9,
-    "validated": 17,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.02825164794921875
-   }
-  },
-  "SEQUENCE_4": {
-   "accel": {
-    "covered": 40,
-    "total": 40,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 189,
-    "solver_calls": 77,
-    "validated": 40,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.2699851989746094
-   },
-   "freeq": {
-    "covered": 40,
-    "total": 40,
-    "claimed": 40,
-    "max_test_cycles": 31,
-    "tests": 330,
-    "solver_calls": 120,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.47035789489746094
-   },
-   "statepool": {
-    "covered": 40,
-    "total": 40,
-    "claimed": null,
-    "max_test_cycles": 214,
-    "tests": 6978,
-    "solver_calls": 245,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.41013550758361816
-   },
-   "unroll": {
-    "covered": 40,
-    "total": 40,
-    "claimed": null,
-    "max_test_cycles": 33,
-    "tests": 347,
-    "solver_calls": 120,
-    "validated": 40,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.4426233768463135
-   }
-  },
-  "SEQUENCE_8": {
-   "accel": {
-    "covered": 72,
-    "total": 72,
-    "claimed": null,
-    "max_test_cycles": 36,
-    "tests": 195,
-    "solver_calls": 359,
-    "validated": 72,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 4.578181982040405
-   },
-   "freeq": {
-    "covered": 72,
-    "total": 72,
-    "claimed": 72,
-    "max_test_cycles": 21,
-    "tests": 219,
-    "solver_calls": 590,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 8.237784624099731
-   },
-   "statepool": {
-    "covered": 72,
-    "total": 72,
-    "claimed": null,
-    "max_test_cycles": 68,
-    "tests": 3679,
-    "solver_calls": 1107,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 1.7062020301818848
-   },
-   "unroll": {
-    "covered": 72,
-    "total": 72,
-    "claimed": null,
-    "max_test_cycles": 21,
-    "tests": 216,
-    "solver_calls": 590,
-    "validated": 72,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 9.047028064727783
-   }
-  },
-  "SH_1": {
-   "accel": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 48,
-    "solver_calls": 1,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0027971267700195312
-   },
-   "freeq": {
-    "covered": 1,
-    "total": 2,
-    "claimed": 2,
-    "max_test_cycles": 187,
-    "tests": 373,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0009593963623046875
-   },
-   "statepool": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 19701,
-    "tests": 19704,
-    "solver_calls": 1,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.002971649169921875
-   },
-   "unroll": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 191,
-    "tests": 381,
-    "solver_calls": 1,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0022735595703125
-   }
-  },
-  "SIGNAL": {
-   "accel": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 72,
-    "solver_calls": 3,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.004568576812744141
-   },
-   "freeq": {
-    "covered": 4,
-    "total": 4,
-    "claimed": 4,
-    "max_test_cycles": 139,
-    "tests": 416,
-    "solver_calls": 2,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0063626766204833984
-   },
-   "statepool": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 11796,
-    "tests": 23598,
-    "solver_calls": 2,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.005645275115966797
-   },
-   "unroll": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 136,
-    "tests": 407,
-    "solver_calls": 2,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.00464940071105957
-   }
-  },
-  "TC_MS": {
-   "accel": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 24,
-    "solver_calls": 0,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.00017642974853515625
-   },
-   "freeq": {
-    "covered": 2,
-    "total": 2,
-    "claimed": 2,
-    "max_test_cycles": 400,
-    "tests": 400,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0062296390533447266
-   },
-   "statepool": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 24983,
-    "tests": 24983,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.000156402587890625
-   },
-   "unroll": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 400,
-    "tests": 400,
-    "solver_calls": 0,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.0002753734588623047
-   }
-  },
-  "TC_S": {
-   "accel": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 24,
-    "solver_calls": 0,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.00016045570373535156
-   },
-   "freeq": {
-    "covered": 2,
-    "total": 2,
-    "claimed": 2,
-    "max_test_cycles": 343,
-    "tests": 343,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0008153915405273438
-   },
-   "statepool": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 24271,
-    "tests": 24271,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.000186920166015625
-   },
-   "unroll": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 400,
-    "tests": 400,
-    "solver_calls": 0,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.00024056434631347656
-   }
-  },
-  "TC_US": {
-   "accel": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 24,
-    "solver_calls": 0,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.00012731552124023438
-   },
-   "freeq": {
-    "covered": 2,
-    "total": 2,
-    "claimed": 2,
-    "max_test_cycles": 400,
-    "tests": 400,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0010366439819335938
-   },
-   "statepool": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 24389,
-    "tests": 24389,
-    "solver_calls": 0,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0001347064971923828
-   },
-   "unroll": {
-    "covered": 2,
-    "total": 2,
-    "claimed": null,
-    "max_test_cycles": 400,
-    "tests": 400,
-    "solver_calls": 0,
-    "validated": 2,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.00012063980102539062
-   }
-  },
-  "TMAX": {
-   "accel": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 72,
-    "solver_calls": 4,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.01407003402709961
-   },
-   "freeq": {
-    "covered": 6,
-    "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 68,
-    "tests": 538,
-    "solver_calls": 8,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.032109737396240234
-   },
-   "statepool": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 3747,
-    "tests": 26222,
-    "solver_calls": 5,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.014010190963745117
-   },
-   "unroll": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 83,
-    "tests": 412,
-    "solver_calls": 8,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.020334482192993164
-   }
-  },
-  "TOF_1": {
-   "accel": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 96,
-    "solver_calls": 3,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.005576372146606445
-   },
-   "freeq": {
-    "covered": 5,
-    "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 119,
-    "tests": 473,
-    "solver_calls": 3,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.005851030349731445
-   },
-   "statepool": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 232,
-    "tests": 27236,
-    "solver_calls": 6,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.015439033508300781
-   },
-   "unroll": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 121,
-    "tests": 484,
-    "solver_calls": 3,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.010421514511108398
-   }
-  },
-  "TONOF": {
-   "accel": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 72,
-    "solver_calls": 3,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.00647425651550293
-   },
-   "freeq": {
-    "covered": 3,
-    "total": 4,
-    "claimed": 4,
-    "max_test_cycles": 131,
-    "tests": 391,
-    "solver_calls": 2,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0034160614013671875
-   },
-   "statepool": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 3,
-    "tests": 10,
-    "solver_calls": 2,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.005831480026245117
-   },
-   "unroll": {
-    "covered": 4,
-    "total": 4,
-    "claimed": null,
-    "max_test_cycles": 164,
-    "tests": 491,
-    "solver_calls": 2,
-    "validated": 4,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.005106210708618164
-   }
-  },
-  "TP_1D": {
-   "accel": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 120,
-    "solver_calls": 4,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.009168386459350586
-   },
-   "freeq": {
-    "covered": 8,
-    "total": 10,
-    "claimed": 10,
-    "max_test_cycles": 113,
-    "tests": 672,
-    "solver_calls": 5,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.010694742202758789
-   },
-   "statepool": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 5882,
-    "tests": 35301,
-    "solver_calls": 9,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.016406536102294922
-   },
-   "unroll": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 130,
-    "tests": 648,
-    "solver_calls": 5,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.010076761245727539
-   }
-  },
-  "TP_1": {
-   "accel": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 96,
-    "solver_calls": 3,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.01285409927368164
-   },
-   "freeq": {
-    "covered": 5,
-    "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 109,
-    "tests": 436,
-    "solver_calls": 3,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0066297054290771484
-   },
-   "statepool": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 5075,
-    "tests": 30443,
-    "solver_calls": 6,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.01592087745666504
-   },
-   "unroll": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 122,
-    "tests": 485,
-    "solver_calls": 3,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.021001338958740234
-   }
-  },
-  "TP_X": {
-   "accel": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 96,
-    "solver_calls": 4,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.015454292297363281
-   },
-   "freeq": {
-    "covered": 5,
-    "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 123,
-    "tests": 854,
-    "solver_calls": 6,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.009890556335449219
-   },
-   "statepool": {
-    "covered": 3,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 10205,
-    "tests": 40816,
-    "solver_calls": 2,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.002299070358276367
-   },
-   "unroll": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 162,
-    "tests": 805,
-    "solver_calls": 6,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.012408733367919922
-   }
-  },
-  "TUNE2": {
-   "accel": {
-    "covered": 27,
-    "total": 28,
-    "claimed": null,
-    "max_test_cycles": 16,
-    "tests": 780,
-    "solver_calls": 1749,
-    "validated": 27,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.1578230857849121
-   },
-   "freeq": {
-    "covered": 25,
-    "total": 28,
-    "claimed": 27,
-    "max_test_cycles": 8,
-    "tests": 1183,
-    "solver_calls": 1022,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.07467174530029297
-   },
-   "statepool": {
-    "covered": 27,
-    "total": 28,
-    "claimed": null,
-    "max_test_cycles": 1106,
-    "tests": 11075,
-    "solver_calls": 37,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.07367658615112305
-   },
-   "unroll": {
-    "covered": 27,
-    "total": 28,
-    "claimed": null,
-    "max_test_cycles": 8,
-    "tests": 1021,
-    "solver_calls": 1078,
-    "validated": 27,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.058112382888793945
-   }
-  },
-  "TUNE": {
-   "accel": {
-    "covered": 20,
-    "total": 20,
-    "claimed": null,
-    "max_test_cycles": 32,
-    "tests": 652,
-    "solver_calls": 100,
-    "validated": 20,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.421356201171875
-   },
-   "freeq": {
-    "covered": 17,
-    "total": 20,
-    "claimed": 19,
-    "max_test_cycles": 7,
-    "tests": 1021,
-    "solver_calls": 797,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.05338406562805176
-   },
-   "statepool": {
-    "covered": 17,
-    "total": 20,
-    "claimed": null,
-    "max_test_cycles": 23,
-    "tests": 3408,
-    "solver_calls": 2944,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.049991607666015625
-   },
-   "unroll": {
-    "covered": 19,
-    "total": 20,
-    "claimed": null,
-    "max_test_cycles": 8,
-    "tests": 845,
-    "solver_calls": 857,
-    "validated": 19,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.16003799438476562
-   }
-  },
-  "_RMP_B": {
-   "accel": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 164,
-    "solver_calls": 19,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.044347286224365234
-   },
-   "freeq": {
-    "covered": 3,
-    "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 89,
-    "tests": 354,
-    "solver_calls": 3,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.010141372680664062
-   },
-   "statepool": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 2183,
-    "tests": 15272,
-    "solver_calls": 3,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.014075756072998047
-   },
-   "unroll": {
-    "covered": 6,
-    "total": 6,
-    "claimed": null,
-    "max_test_cycles": 26,
-    "tests": 943,
-    "solver_calls": 80,
-    "validated": 6,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.36588358879089355
-   }
-  },
-  "_RMP_NEXT": {
-   "accel": {
-    "covered": 26,
-    "total": 26,
-    "claimed": null,
-    "max_test_cycles": 26,
-    "tests": 459,
-    "solver_calls": 133,
-    "validated": 26,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.7053186893463135
-   },
-   "freeq": {
-    "covered": 23,
-    "total": 26,
-    "claimed": 26,
-    "max_test_cycles": 18,
-    "tests": 606,
-    "solver_calls": 49,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.2635047435760498
-   },
-   "statepool": {
-    "covered": 26,
-    "total": 26,
-    "claimed": null,
-    "max_test_cycles": 301,
-    "tests": 8396,
-    "solver_calls": 75,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.1687922477722168
-   },
-   "unroll": {
-    "covered": 26,
-    "total": 26,
-    "claimed": null,
-    "max_test_cycles": 16,
-    "tests": 771,
-    "solver_calls": 79,
-    "validated": 26,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.4220247268676758
-   }
-  },
-  "_RMP_W": {
-   "accel": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 48,
-    "tests": 96,
-    "solver_calls": 3,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.008764505386352539
-   },
-   "freeq": {
-    "covered": 9,
-    "total": 10,
-    "claimed": 10,
-    "max_test_cycles": 98,
-    "tests": 292,
-    "solver_calls": 2,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.008081436157226562
-   },
-   "statepool": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 1416,
-    "tests": 12730,
-    "solver_calls": 5,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.011306285858154297
-   },
-   "unroll": {
-    "covered": 10,
-    "total": 10,
-    "claimed": null,
-    "max_test_cycles": 81,
-    "tests": 319,
-    "solver_calls": 3,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": false,
-    "t_last": 0.009327888488769531
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   }
  },
  "own": {
   "batch_counter": {
    "accel": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 40,
-    "tests": 770,
-    "solver_calls": 1864,
-    "validated": 5,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.3368716239929199
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": 6,
-    "max_test_cycles": 32,
-    "tests": 1423,
-    "solver_calls": 392,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.16284561157226562
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 4,
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 3,
-    "tests": 8,
-    "solver_calls": 13,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.0052297115325927734
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 5,
+    "covered_mean": 5,
+    "covered": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
     "total": 6,
-    "claimed": null,
-    "max_test_cycles": 24,
-    "tests": 677,
-    "solver_calls": 470,
-    "validated": 5,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.14855670928955078
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "conveyor": {
    "accel": {
-    "covered": 14,
+    "covered_mean": 14,
+    "covered": [
+     14,
+     14,
+     14,
+     14,
+     14
+    ],
     "total": 14,
-    "claimed": null,
-    "max_test_cycles": 13002,
-    "tests": 324,
-    "solver_calls": 351,
-    "validated": 14,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 3.0637176036834717
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 11,
+    "covered_mean": 11.4,
+    "covered": [
+     12,
+     11,
+     11,
+     11,
+     12
+    ],
     "total": 14,
-    "claimed": 14,
-    "max_test_cycles": 75,
-    "tests": 518,
-    "solver_calls": 132,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 7.291336297988892
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 12,
+    "covered_mean": 11.8,
+    "covered": [
+     12,
+     12,
+     12,
+     12,
+     11
+    ],
     "total": 14,
-    "claimed": null,
-    "max_test_cycles": 302,
-    "tests": 724,
-    "solver_calls": 2179,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 1.7347817420959473
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 11,
+    "covered_mean": 11,
+    "covered": [
+     11,
+     11,
+     11,
+     11,
+     11
+    ],
     "total": 14,
-    "claimed": null,
-    "max_test_cycles": 25,
-    "tests": 94,
-    "solver_calls": 549,
-    "validated": 11,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 8.803136825561523
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "garage_door": {
    "accel": {
-    "covered": 34,
+    "covered_mean": 33.6,
+    "covered": [
+     34,
+     34,
+     34,
+     33,
+     33
+    ],
     "total": 36,
-    "claimed": null,
-    "max_test_cycles": 62521,
-    "tests": 1105,
-    "solver_calls": 1500,
-    "validated": 34,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 19.678378105163574
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 28,
+    "covered_mean": 28,
+    "covered": [
+     28,
+     28,
+     28,
+     28,
+     28
+    ],
     "total": 36,
-    "claimed": 35,
-    "max_test_cycles": 11,
-    "tests": 2553,
-    "solver_calls": 2065,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 3.250786781311035
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 33,
+    "covered_mean": 29,
+    "covered": [
+     33,
+     28,
+     28,
+     28,
+     28
+    ],
     "total": 36,
-    "claimed": null,
-    "max_test_cycles": 4645,
-    "tests": 77140,
-    "solver_calls": 18,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 17.549084424972534
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 28,
+    "covered_mean": 28,
+    "covered": [
+     28,
+     28,
+     28,
+     28,
+     28
+    ],
     "total": 36,
-    "claimed": null,
-    "max_test_cycles": 15,
-    "tests": 1444,
-    "solver_calls": 4078,
-    "validated": 28,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.45186734199523926
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "ped_crossing": {
    "accel": {
-    "covered": 29,
+    "covered_mean": 28.2,
+    "covered": [
+     28,
+     28,
+     29,
+     28,
+     28
+    ],
     "total": 30,
-    "claimed": null,
-    "max_test_cycles": 6072,
-    "tests": 298,
-    "solver_calls": 641,
-    "validated": 29,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 27.538989067077637
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 16,
+    "covered_mean": 16,
+    "covered": [
+     16,
+     16,
+     16,
+     16,
+     16
+    ],
     "total": 30,
-    "claimed": 29,
-    "max_test_cycles": 9,
-    "tests": 2083,
-    "solver_calls": 1606,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.09787392616271973
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 29,
+    "covered_mean": 25.8,
+    "covered": [
+     29,
+     25,
+     25,
+     25,
+     25
+    ],
     "total": 30,
-    "claimed": null,
-    "max_test_cycles": 5299,
-    "tests": 52679,
-    "solver_calls": 24704,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 19.851948499679565
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 16,
+    "covered_mean": 16,
+    "covered": [
+     16,
+     16,
+     16,
+     16,
+     16
+    ],
     "total": 30,
-    "claimed": null,
-    "max_test_cycles": 18,
-    "tests": 1535,
-    "solver_calls": 3279,
-    "validated": 16,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.04500746726989746
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "pump_alt": {
    "accel": {
-    "covered": 14,
+    "covered_mean": 14,
+    "covered": [
+     14,
+     14,
+     14,
+     14,
+     14
+    ],
     "total": 14,
-    "claimed": null,
-    "max_test_cycles": 61254,
-    "tests": 555,
-    "solver_calls": 52,
-    "validated": 14,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 1.1937005519866943
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 10,
+    "covered_mean": 10,
+    "covered": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
     "total": 14,
-    "claimed": 14,
-    "max_test_cycles": 83,
-    "tests": 498,
-    "solver_calls": 5,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.01552724838256836
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 11,
+    "covered_mean": 10.2,
+    "covered": [
+     11,
+     10,
+     10,
+     10,
+     10
+    ],
     "total": 14,
-    "claimed": null,
-    "max_test_cycles": 802,
-    "tests": 1906,
-    "solver_calls": 7024,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 4.506890773773193
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 10,
+    "covered_mean": 10,
+    "covered": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
     "total": 14,
-    "claimed": null,
-    "max_test_cycles": 23,
-    "tests": 69,
-    "solver_calls": 530,
-    "validated": 10,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.004443645477294922
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "star_delta": {
    "accel": {
-    "covered": 26,
+    "covered_mean": 26,
+    "covered": [
+     26,
+     26,
+     26,
+     26,
+     26
+    ],
     "total": 28,
-    "claimed": null,
-    "max_test_cycles": 9016,
-    "tests": 1116,
-    "solver_calls": 1452,
-    "validated": 26,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 1.4010210037231445
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 15,
+    "covered_mean": 15,
+    "covered": [
+     15,
+     15,
+     15,
+     15,
+     15
+    ],
     "total": 28,
-    "claimed": 26,
-    "max_test_cycles": 9,
-    "tests": 2169,
-    "solver_calls": 1887,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.04319477081298828
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 26,
+    "covered_mean": 17,
+    "covered": [
+     25,
+     15,
+     15,
+     15,
+     15
+    ],
     "total": 28,
-    "claimed": null,
-    "max_test_cycles": 11145,
-    "tests": 28308,
-    "solver_calls": 28726,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 35.203590631484985
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 15,
+    "covered_mean": 15,
+    "covered": [
+     15,
+     15,
+     15,
+     15,
+     15
+    ],
     "total": 28,
-    "claimed": null,
-    "max_test_cycles": 11,
-    "tests": 756,
-    "solver_calls": 1287,
-    "validated": 15,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.016347408294677734
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   },
   "tank_fill": {
    "accel": {
-    "covered": 27,
+    "covered_mean": 27,
+    "covered": [
+     27,
+     27,
+     27,
+     27,
+     27
+    ],
     "total": 28,
-    "claimed": null,
-    "max_test_cycles": 18015,
-    "tests": 2215,
-    "solver_calls": 2956,
-    "validated": 27,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.7191259860992432
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "freeq": {
-    "covered": 13,
+    "covered_mean": 13,
+    "covered": [
+     13,
+     13,
+     13,
+     13,
+     13
+    ],
     "total": 28,
-    "claimed": 27,
-    "max_test_cycles": 10,
-    "tests": 3467,
-    "solver_calls": 2774,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 0.04468512535095215
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "statepool": {
-    "covered": 27,
+    "covered_mean": 15.6,
+    "covered": [
+     26,
+     13,
+     13,
+     13,
+     13
+    ],
     "total": 28,
-    "claimed": null,
-    "max_test_cycles": 7140,
-    "tests": 38840,
-    "solver_calls": 52861,
-    "validated": null,
-    "validation_failures": null,
-    "monotone": null,
-    "t_last": 31.899781465530396
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    },
    "unroll": {
-    "covered": 13,
+    "covered_mean": 13,
+    "covered": [
+     13,
+     13,
+     13,
+     13,
+     13
+    ],
     "total": 28,
-    "claimed": null,
-    "max_test_cycles": 12,
-    "tests": 2701,
-    "solver_calls": 5884,
-    "validated": 13,
-    "validation_failures": [],
-    "monotone": true,
-    "t_last": 0.044774532318115234
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   }
+  }
+ },
+ "tc": {
+  "conveyor_cell__MAIN": {
+   "accel": {
+    "covered_mean": 37.8,
+    "covered": [
+     38,
+     38,
+     37,
+     38,
+     38
+    ],
+    "total": 40,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "freeq": {
+    "covered_mean": 30.8,
+    "covered": [
+     31,
+     31,
+     30,
+     31,
+     31
+    ],
+    "total": 40,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "statepool": {
+    "covered_mean": 32.2,
+    "covered": [
+     37,
+     31,
+     31,
+     31,
+     31
+    ],
+    "total": 40,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "unroll": {
+    "covered_mean": 30.8,
+    "covered": [
+     31,
+     31,
+     30,
+     31,
+     31
+    ],
+    "total": 40,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   }
+  },
+  "lcls_general__FB_BRIDGEDIAGNOSTICS": {
+   "accel": {
+    "covered_mean": 20,
+    "covered": [
+     20,
+     20,
+     20,
+     20,
+     20
+    ],
+    "total": 20,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "freeq": {
+    "covered_mean": 18,
+    "covered": [
+     18,
+     18,
+     18,
+     18,
+     18
+    ],
+    "total": 20,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "statepool": {
+    "covered_mean": 18,
+    "covered": [
+     18,
+     18,
+     18,
+     18,
+     18
+    ],
+    "total": 20,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "unroll": {
+    "covered_mean": 18,
+    "covered": [
+     18,
+     18,
+     18,
+     18,
+     18
+    ],
+    "total": 20,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   }
+  },
+  "lcls_general__FB_DEVICEDIAGNOSTICS": {
+   "accel": {
+    "covered_mean": 10,
+    "covered": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "total": 10,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "freeq": {
+    "covered_mean": 8,
+    "covered": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "total": 10,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "statepool": {
+    "covered_mean": 8.4,
+    "covered": [
+     10,
+     8,
+     8,
+     8,
+     8
+    ],
+    "total": 10,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "unroll": {
+    "covered_mean": 8,
+    "covered": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "total": 10,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   }
+  },
+  "lcls_general__FB_FLUTTERDETECTION": {
+   "accel": {
+    "covered_mean": 14,
+    "covered": [
+     14,
+     14,
+     14,
+     14,
+     14
+    ],
+    "total": 14,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "freeq": {
+    "covered_mean": 10,
+    "covered": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "total": 14,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "statepool": {
+    "covered_mean": 10.8,
+    "covered": [
+     14,
+     10,
+     10,
+     10,
+     10
+    ],
+    "total": 14,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "unroll": {
+    "covered_mean": 10,
+    "covered": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "total": 14,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   }
+  }
+ },
+ "uptime": {
+  "deadline_timeout": {
+   "accel": {
+    "covered_mean": 15,
+    "covered": [
+     15,
+     15,
+     15,
+     15,
+     15
+    ],
+    "total": 16,
+    "overflows": [
+     {
+      "27:unsigned": 2.03407081,
+      "34:unsigned-": 11.317529889
+     },
+     {
+      "27:unsigned": 1.2425426949999974
+     },
+     {
+      "27:unsigned": 1.937059583,
+      "34:unsigned-": 23.152054643999996
+     },
+     {
+      "27:unsigned": 0.4724069479999997
+     },
+     {
+      "27:unsigned": 1.596060295000001
+     }
+    ]
+   },
+   "freeq": {
+    "covered_mean": 8,
+    "covered": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "total": 16,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "statepool": {
+    "covered_mean": 8,
+    "covered": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "total": 16,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "unroll": {
+    "covered_mean": 8,
+    "covered": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "total": 16,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   }
+  },
+  "idle_counter": {
+   "accel": {
+    "covered_mean": 6,
+    "covered": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
+    "total": 6,
+    "overflows": [
+     {
+      "21:signed": 0.009825180999996519
+     },
+     {
+      "21:signed": 0.0240458359999991
+     },
+     {
+      "21:signed": 0.03136026100000322
+     },
+     {
+      "21:signed": 0.026160657999999996
+     },
+     {
+      "21:signed": 0.009122044999998025
+     }
+    ]
+   },
+   "freeq": {
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
+    "total": 6,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "statepool": {
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
+    "total": 6,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "unroll": {
+    "covered_mean": 4,
+    "covered": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
+    "total": 6,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   }
+  },
+  "run_hours": {
+   "accel": {
+    "covered_mean": 10,
+    "covered": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "total": 10,
+    "overflows": [
+     {
+      "26:signed": 0.8152341000000121
+     },
+     {
+      "26:signed": 1.361979737
+     },
+     {
+      "26:signed": 0.6700251930000007
+     },
+     {
+      "26:signed": 1.8143566429999964
+     },
+     {
+      "26:signed": 1.5297897540000065
+     }
+    ]
+   },
+   "freeq": {
+    "covered_mean": 8,
+    "covered": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "total": 10,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "statepool": {
+    "covered_mean": 8,
+    "covered": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "total": 10,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   },
+   "unroll": {
+    "covered_mean": 8,
+    "covered": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "total": 10,
+    "overflows": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
    }
   }
  }
