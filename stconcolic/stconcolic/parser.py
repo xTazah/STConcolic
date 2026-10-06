@@ -1,19 +1,23 @@
 """Parse a subset of IEC 61131-3 Structured Text into a small tuple-based AST.
 
+Identifiers are case-insensitive in ST; all names are normalised to UPPER CASE.
+
 AST shapes
 ----------
-Program: dataclass with name, vars (list of VarDecl), body (list of stmts), n_branches
+POU: dataclass Pou(kind, name, rettype, vars, body)
+lvalue: tuple of parts; parts are names (str) or ('idx', expr). e.g. ('T1', 'Q'), ('A', ('idx', e))
 Statements:
-    ('assign', [names], expr)
-    ('fbcall', inst, [(param, expr)])
+    ('assign', lval, expr)
+    ('call', lval, [args])        args: ('in', NAME, expr) | ('out', NAME, lval) | ('pos', expr)
     ('if', [(bid, cond, body)], else_body | None)
-    ('case', sel_expr, [(bid, [labels], body)], else_body | None)   labels: ('one', v) | ('range', lo, hi)
+    ('case', sel_expr, [(bid, [labels], body)], else_body | None)
     ('for', var, lo, hi, step|None, body)
+    ('while', bid, cond, body)       ('repeat', bid, body, cond)
+    ('return',)  ('exit',)
 Expressions:
-    ('num', int) ('bool', bool) ('ref', [names]) ('not', e) ('neg', e)
-    ('bin', op, a, b)  op in AND OR XOR = <> < > <= >= + - * / MOD
+    ('num', int|float|bool) ('ref', lval) ('not', e) ('neg', e) ('bin', op, a, b)
     ('call', fname, [args])
-Every IF/ELSIF condition and every CASE arm gets a unique branch id (bid).
+Every IF/ELSIF condition, CASE arm and loop condition gets a unique branch id (bid).
 """
 from __future__ import annotations
 
@@ -29,44 +33,82 @@ _PARSER = Lark(_GRAMMAR, parser="lalr", lexer="contextual", propagate_positions=
 
 @dataclass
 class VarDecl:
-    kind: str        # VAR_INPUT, VAR_OUTPUT, VAR, ...
+    kind: str          # VAR_INPUT, VAR_OUTPUT, VAR_IN_OUT, VAR, VAR_TEMP, ...
     name: str
-    type: str        # upper-case type name, e.g. BOOL, INT, TIME, TON
-    init: tuple | None
+    type: str          # upper-case base type, e.g. BOOL, INT, TIME, TON, user FB name
+    init: object       # expr | ('array', [exprs]) | None
+    dims: tuple | None = None   # (lo, hi) for 1-D arrays
+    constant: bool = False
 
 
 @dataclass
-class Program:
+class Pou:
+    kind: str          # PROGRAM | FUNCTION_BLOCK | FUNCTION
     name: str
+    rettype: str | None
     vars: list
     body: list
     branch_lines: dict = field(default_factory=dict)  # bid -> source line
+    regions: dict = field(default_factory=dict)
+    library: dict = field(default_factory=dict)       # name -> Pou (all POUs of the file)
 
     @property
     def n_branch_outcomes(self):
         return 2 * len(self.branch_lines)
 
     def inputs(self):
-        return [v for v in self.vars if v.kind == "VAR_INPUT"]
+        return [v for v in self.vars if v.kind in ("VAR_INPUT", "VAR_IN_OUT")]
+
+    def outputs(self):
+        return [v for v in self.vars if v.kind in ("VAR_OUTPUT", "VAR_IN_OUT")]
 
 
-_TIME_RE = re.compile(r"(\d+(?:\.\d+)?)(ms|d|h|m|s)", re.I)
-_UNIT_MS = {"d": 86_400_000, "h": 3_600_000, "m": 60_000, "s": 1000, "ms": 1}
+Program = Pou  # backwards-compatible name
+
+_TIME_RE = re.compile(r"(\d+(?:\.\d+)?)(ms|us|ns|d|h|m|s)", re.I)
+_UNIT_MS = {"d": 86_400_000, "h": 3_600_000, "m": 60_000, "s": 1000, "ms": 1, "us": 0.001, "ns": 1e-6}
 
 
 def parse_time_literal(text: str) -> int:
     """T#1m30s500ms -> milliseconds."""
     body = text.split("#", 1)[1].replace("_", "")
-    total = 0.0
-    pos = 0
+    neg = body.startswith("-")
+    body = body.lstrip("-")
+    total, pos = 0.0, 0
     for m in _TIME_RE.finditer(body):
         if m.start() != pos:
             raise ValueError(f"bad time literal {text}")
         total += float(m.group(1)) * _UNIT_MS[m.group(2).lower()]
         pos = m.end()
     if pos != len(body):
-        raise ValueError(f"bad time literal {text}")
-    return int(round(total))
+        try:  # T#500 (plain number) is ms in some dialects
+            total = float(body)
+        except ValueError:
+            raise ValueError(f"bad time literal {text}")
+    v = int(round(total))
+    return -v if neg else v
+
+
+def _parse_int(text):
+    return int(text.replace("_", ""))
+
+
+def _parse_typed(text):
+    typ, val = text.split("#", 1)
+    typ = typ.upper()
+    val = val.replace("_", "")
+    if typ in ("BOOL",):
+        return val.upper() in ("TRUE", "1")
+    if typ in ("REAL", "LREAL"):
+        return float(val)
+    if "#" in val:  # DWORD#16#FF
+        base, digits = val.split("#", 1)
+        return int(digits, int(base))
+    if re.fullmatch(r"-?\d+", val):
+        return int(val)
+    if val.upper() in ("TRUE", "FALSE"):
+        return val.upper() == "TRUE"
+    return float(val)
 
 
 class _ToAst(Transformer):
@@ -81,30 +123,60 @@ class _ToAst(Transformer):
         self.lines[b] = line
         return b
 
+    def NAME(self, tok):
+        return Token("NAME", str(tok).upper(), tok.start_pos, tok.line, tok.column)
+
     # ---- declarations
+    def sint_pos(self, ch):
+        return _parse_int(ch[0])
+
+    def sint_neg(self, ch):
+        return -_parse_int(ch[0])
+
+    def t_simple(self, ch):
+        return (str(ch[0]), None)
+
+    def t_array(self, ch):
+        nums = [c for c in ch if isinstance(c, int)]
+        return (str(ch[-1]), (nums[0], nums[1]))
+
+    def t_string(self, ch):
+        return (str(ch[0]), None)
+
+    def array_init(self, ch):
+        return ("array", list(ch))
+
     def var_decl(self, ch):
         names = [str(c) for c in ch if isinstance(c, Token) and c.type == "NAME"]
-        init = ch[-1] if not isinstance(ch[-1], Token) else None
-        typ = names[-1].upper()
-        return [(n, typ, init) for n in names[:-1]]
+        typ = next(c for c in ch if isinstance(c, tuple) and len(c) == 2 and (c[1] is None or isinstance(c[1], tuple)))
+        idx = ch.index(typ)
+        init = ch[idx + 1] if idx + 1 < len(ch) else None
+        return [(n, typ[0], typ[1], init) for n in names]
 
     def var_block(self, ch):
         kind = str(ch[0]).upper()
+        const = any(isinstance(c, Token) and c.type == "VAR_QUAL" and str(c).upper() == "CONSTANT" for c in ch)
         out = []
         for decls in ch[1:]:
             if isinstance(decls, list):
-                out += [VarDecl(kind, n, t, i) for (n, t, i) in decls]
+                out += [VarDecl(kind, n, t, i, d, const) for (n, t, d, i) in decls]
         return out
 
     def pou(self, ch):
+        kind = str(ch[0]).upper()
         name = str(ch[1])
+        rettype = None
         vars_, body = [], []
         for c in ch[2:]:
-            if isinstance(c, list) and c and isinstance(c[0], VarDecl):
+            if isinstance(c, tuple) and len(c) == 2 and c[0] != "stmts" and (c[1] is None or isinstance(c[1], tuple)):
+                rettype = c[0]
+            elif isinstance(c, list) and c and isinstance(c[0], VarDecl):
                 vars_ += c
             elif isinstance(c, tuple) and c[0] == "stmts":
                 body = c[1]
-        return Program(name, vars_, body, dict(self.lines))
+        lines = dict(self.lines)
+        self.lines = {}
+        return Pou(kind, name, rettype, vars_, body, lines)
 
     def start(self, ch):
         return ch
@@ -116,17 +188,32 @@ class _ToAst(Transformer):
     def empty(self, _):
         return None
 
+    def sel_field(self, ch):
+        return str(ch[0])
+
+    def sel_bit(self, ch):
+        return ("bit", int(ch[0]))
+
+    def sel_index(self, ch):
+        return ("idx", ch[0])
+
     def lvalue(self, ch):
-        return [str(c) for c in ch]
+        return tuple(str(c) if isinstance(c, Token) else c for c in ch)
 
     def assign(self, ch):
         return ("assign", ch[0], ch[1])
 
-    def arg(self, ch):
-        return (str(ch[0]), ch[1])
+    def arg_in(self, ch):
+        return ("in", str(ch[0]), ch[1])
 
-    def fbcall(self, ch):
-        return ("fbcall", str(ch[0]), [a for a in ch[1:] if a is not None])
+    def arg_out(self, ch):
+        return ("out", str(ch[0]), ch[1])
+
+    def arg_pos(self, ch):
+        return ("pos", ch[0])
+
+    def callstmt(self, ch):
+        return ("call", ch[0], [a for a in ch[1:] if a is not None])
 
     def elsif(self, ch):
         return ("elsif", ch[1], ch[3][1], ch[0].line)
@@ -145,10 +232,10 @@ class _ToAst(Transformer):
         return ("if", arms, els)
 
     def label_single(self, ch):
-        return ("one", int(ch[0]))
+        return ("one", ch[0])
 
     def label_range(self, ch):
-        return ("range", int(ch[0]), int(ch[1]))
+        return ("range", ch[0], ch[1])
 
     def case_arm(self, ch):
         return ("arm", ch[:-1], ch[-1][1])
@@ -164,7 +251,6 @@ class _ToAst(Transformer):
         return ("case", sel, arms, els)
 
     def for_stmt(self, ch):
-        # FOR NAME := e TO e [BY e] DO stmts END_FOR
         items = [c for c in ch if not (isinstance(c, Token) and c.type in
                                         ("FOR", "TO", "BY", "DO", "END_FOR"))]
         var = str(items[0])
@@ -173,33 +259,54 @@ class _ToAst(Transformer):
         body = items[-1][1]
         return ("for", var, lo, hi, step, body)
 
+    def while_stmt(self, ch):
+        return ("while", self._new_bid(ch[0].line), ch[1], ch[3][1])
+
+    def repeat_stmt(self, ch):
+        return ("repeat", self._new_bid(ch[0].line), ch[1][1], ch[3])
+
+    def return_stmt(self, _):
+        return ("return",)
+
+    def exit_stmt(self, _):
+        return ("exit",)
+
     # ---- expressions
     def num(self, ch):
-        return ("num", int(ch[0]))
+        return ("num", _parse_int(ch[0]))
+
+    def based(self, ch):
+        base, digits = str(ch[0]).split("#")
+        return ("num", int(digits.replace("_", ""), int(base)))
+
+    def real(self, ch):
+        return ("num", float(str(ch[0]).replace("_", "")))
 
     def time(self, ch):
         return ("num", parse_time_literal(str(ch[0])))
 
+    def typed(self, ch):
+        return ("num", _parse_typed(str(ch[0])))
+
     def true(self, _):
-        return ("bool", True)
+        return ("num", True)
 
     def false(self, _):
-        return ("bool", False)
+        return ("num", False)
 
     def ref(self, ch):
         return ("ref", ch[0])
 
     def call(self, ch):
-        return ("call", str(ch[0]).upper(), [c for c in ch[1:] if c is not None])
+        return ("call", str(ch[0]), [c for c in ch[1:] if c is not None])
 
     def not_(self, ch):
         return ("not", ch[1])
 
     def neg(self, ch):
+        if ch[0][0] == "num" and not isinstance(ch[0][1], bool):
+            return ("num", -ch[0][1])
         return ("neg", ch[0])
-
-    def _bin(self, ch, op=None):
-        return ("bin", op or str(ch[1]).upper(), ch[0], ch[2])
 
     def or_(self, ch):
         return ("bin", "OR", ch[0], ch[2])
@@ -232,6 +339,12 @@ def _bids_in(stmts):
             out |= _bids_in(s[3])
         elif s[0] == "for":
             out |= _bids_in(s[5])
+        elif s[0] == "while":
+            out.add(s[1])
+            out |= _bids_in(s[3])
+        elif s[0] == "repeat":
+            out.add(s[1])
+            out |= _bids_in(s[2])
     return out
 
 
@@ -252,18 +365,44 @@ def _regions(stmts, reg):
             _regions(els, reg)
         elif s[0] == "for":
             _regions(s[5], reg)
+        elif s[0] == "while":
+            reg[(s[1], True)] = _bids_in(s[3])
+            _regions(s[3], reg)
+        elif s[0] == "repeat":
+            _regions(s[2], reg)
     return reg
 
 
-def parse_program(src: str) -> Program:
+def parse_library(src: str) -> dict:
+    """Parse all POUs of a source text. Returns name -> Pou (each sharing the library)."""
     tree = _PARSER.parse(src)
-    pous = _ToAst().transform(tree)
-    progs = [p for p in pous if isinstance(p, Program)]
-    prog = progs[0]
-    prog.regions = _regions(prog.body, {})
-    return prog
+    t = _ToAst()
+    pous = t.transform(tree)
+    lib = {}
+    for p in pous:
+        if isinstance(p, Pou):
+            p.regions = _regions(p.body, {})
+            lib[p.name] = p
+    all_lines, all_regions = {}, {}
+    for p in lib.values():
+        all_lines.update(p.branch_lines)
+        all_regions.update(p.regions)
+    for p in lib.values():
+        p.library = lib
+        # branches of every POU in the file count (dependencies are part of the unit)
+        p.branch_lines = all_lines
+        p.regions = all_regions
+    return lib
 
 
-def parse_file(path: str) -> Program:
-    with open(path) as f:
-        return parse_program(f.read())
+def parse_program(src: str, name: str | None = None) -> Pou:
+    """Parse a file and return the unit under test: `name`, or the last POU in the file."""
+    lib = parse_library(src)
+    if name is not None:
+        return lib[name.upper()]
+    return list(lib.values())[-1]
+
+
+def parse_file(path: str, name: str | None = None) -> Pou:
+    with open(path, encoding="utf-8", errors="replace") as f:
+        return parse_program(f.read(), name)

@@ -1,125 +1,152 @@
 # stconcolic: timer-aware concolic testing for IEC 61131-3 Structured Text
 
-This is a CS264 final-project prototype (spike, Oct 2026). It is a concolic test generator
-for PLC programs. It treats **time** as something the solver can reason about. Prior
-multi-cycle tools for ST (SymPLC, STAutoTester, PLCAutoTester) instead unroll cycles one by
-one or track concrete states.
+CS264 final project. stconcolic is a concolic test generator for PLC programs that treats
+**time** as something the solver reasons about. Earlier multi-cycle tools for ST (SymPLC,
+STAutoTester, PLCAutoTester) either unroll scan cycles one by one or track concrete states.
 
-## The core idea
+## Idea
 
-A typical PLC program sits in a state until a timer fires (`IF t_fill.Q THEN ...`). With a
-10 ms scan cycle, a 60 s timer takes 6,000 cycles to fire. The cycles in between are
-**stutter cycles**: they have the same inputs, the same path and the same discrete state,
-and only the timers' elapsed time (`ET`) grows.
+A PLC program typically waits in a state until a timer or a clock comparison fires. With a
+10 ms scan cycle, a 10-minute wait takes 60,000 cycles. The cycles in between are **stutter
+cycles**: the inputs are held, the path is the same and the discrete state is the same. Only
+timer `ET`, the PLC clock and counters grow, and they grow *affinely*.
 
-1. **Precise timer semantics.** TON/TOF/TP, R_TRIG/F_TRIG, CTU, SR/RS are implemented
-   cycle-accurately and without branches (ITE/MIN terms), so they add no paths
-   (`stconcolic/fblib.py`).
-2. **Stutter-run compression (symbolic).** A test is a list of input *segments*. Consecutive
-   stutter cycles within a segment are grouped into a run. Each run's length `L` becomes a
-   solver variable, and the timers' state at the end of the run is
-   `ET = min(ET0 + (L-2)*dt, PT)` (`advance()` in fblib). Flipping a branch like `t.Q` makes
-   the solver choose how long to wait.
-3. **Concrete fast-forward.** When the generated tests are executed, stutter runs are skipped
-   by a galloping/binary search on how many cycles to skip. This needs O(log L) executed
-   cycles instead of L. It relies on the predicates on `ET` being monotone, so the set of
-   cycles that stay on the same path is an interval.
-   Every witness test is **replayed cycle-by-cycle without fast-forward** as ground truth.
-4. **Value summaries.** As in MultiSE (lecture 3), an IF/CASE whose arms only assign variables
-   is merged into ITE terms instead of being forked. Its branch conditions are kept as "soft"
-   constraints: they can still be negated, but they are not added to the path condition of
-   later branches. All engines use this.
+1. **Precise time semantics.** TON/TOF/TP, R_TRIG/F_TRIG, CTU, SR/RS are cycle-accurate and
+   branch-free (`fblib.py`). The PLC clock (`TIME()`, `T_PLC_MS()`, `T_PLC_US()`) is a state
+   variable that advances by `dt` every cycle. This matters because OSCAT measures time with
+   the clock, not with TON.
+2. **Affine stutter compression (symbolic).** A test is a list of input *segments*. In each
+   cycle the engine computes a signature: path, non-integer state, the per-cycle **delta** of
+   every integer variable, and the discrete fields of the standard FBs. Consecutive cycles
+   with the same signature are merged into a run, and the run length `L` becomes a solver
+   variable. At the end of the run, integers are `v0 + (L-2)·Δ` and timers are
+   `min(ET0 + (L-2)·dt, PT)`. Flipping `t.Q` or `tx - last >= PT` makes the solver choose how
+   long to wait.
+3. **Concrete fast-forward.** Generated tests skip stutter runs with a galloping/binary
+   search, so a run of L cycles costs O(log L) executed cycles. The skip is sound when every
+   branch predicate holds on an *interval* of cycles. A static analysis (`monotone.py`,
+   described next) proves that, or switches fast-forward off for the program.
+4. **Convexity analysis.** An abstract interpretation over a small lattice
+   {const, num, monotone, interval, bad} runs across user FBs. It flags `MOD`, `<>`, OR/NOT of
+   time predicates, bit operations, products of time values, and so on. 8 of 41 OSCAT
+   applications are flagged; fast-forward is then disabled for them and symbolic compression
+   stays on.
+5. **Value summaries (MultiSE).** IF/CASE statements whose arms only assign variables are
+   merged into ITE terms. Their conditions become "soft" constraints that can still be
+   negated. This turns implicit flows like `IF edge THEN request := TRUE` into data the
+   solver can see.
+6. **Run splitting.** Runs in tests that found new coverage are split three ways, so inputs
+   can change *in the middle* of a waiting phase. Example: releasing and then re-pressing a
+   button while a light is flashing. The split points are symbolic as well.
+
+Every coverage claim is checked by **replaying the witness test cycle by cycle without
+fast-forward**. Across all runs there were 0 validation failures.
 
 ## Layout
 
 ```
-stconcolic/st.lark      ST grammar subset (Lark, LALR)
-stconcolic/parser.py    AST with branch ids and syntactic branch regions
-stconcolic/cval.py      concolic values (concrete, z3-or-None)
-stconcolic/fblib.py     standard FBs: step() + advance(k) for stutter runs
-stconcolic/interp.py    one scan cycle, concolic; value-summary merging
-stconcolic/engines.py   accel (ours), unroll, statepool (STAutoTester-like), freeq (SymPLC-like)
-bench/*.st              7 hand-written PLC programs (6 timer-heavy, 1 counter-only control)
-run_eval.py             one JSON per (bench, engine) in results/raw; --summary prints table
-scale_eval.py           timer-scaling experiment (multiplies every T# literal)
-plots.py                results/coverage_over_time.png, results/scaling_tank_fill.png
-tests/test_semantics.py timer semantics + advance(k) == k steps (randomized) + symbolic k
+stconcolic/st.lark       ST grammar: PROGRAM/FUNCTION_BLOCK/FUNCTION, arrays, bit access, loops, typed literals
+stconcolic/parser.py     AST (case-insensitive names, branch ids, regions, POU library)
+stconcolic/cval.py       concolic values; Int/Real/Bool; bit ops and trig are concretized
+stconcolic/fblib.py      standard FBs: step() + advance(k)
+stconcolic/interp.py     scan-cycle interpreter: user FBs (flattened), functions, clock, value summaries
+stconcolic/engines.py    accel (ours), unroll, statepool (STAutoTester-like), freeq (SymPLC-like)
+stconcolic/monotone.py   convexity analysis guarding fast-forward
+stconcolic/mutate.py     mutation operators ROR/LCR/AOR/NEG/CRP/SDL
+tools/fetch_oscat.py     downloads OSCAT BASIC, extracts timing FBs + dependencies, builds harnesses
+bench/*.st               7 hand-written PLC programs
+run_eval.py              coverage experiments  (results/raw, git-ignored)
+mutation_eval.py         mutation analysis     (results/mutation, git-ignored)
+scale_eval.py            timer-scaling experiment
+analysis.py, plots.py    tables (results/summary/) and figures (results/*.png)
+tests/test_semantics.py  semantics, advance(k) == k steps, fast-forward == naive replay, ...
 ```
 
-Run: `pip install z3-solver lark`, then `python tests/test_semantics.py`,
-`python run_eval.py --seconds 40`, `python run_eval.py --summary`, `python plots.py`.
+## Reproduce
 
-## Baselines
+```
+pip install -r requirements.txt
+python tests/test_semantics.py
+python tools/fetch_oscat.py                       # external/ (OSCAT license, not committed)
+python run_eval.py --set own --seconds 40         # resumable; also --set app/lib --seconds 20/10
+python mutation_eval.py --set own                 # and --set app
+python scale_eval.py --scales 0.1 1 10 100 1000
+python analysis.py --set own app lib --detail ; python plots.py
+```
 
-All engines share the same interpreter, and coverage is always the coverage of the
-replayed tests under exact semantics.
+## Benchmarks
 
-- **unroll**: classic multi-cycle concolic testing. Each cycle has its own symbolic input
-  vector, and tests grow by one cycle at a time.
-- **statepool**: a re-implementation of the STAutoTester/PLCAutoTester algorithm. It runs BFS
-  over concrete PLC states (all non-input variables, including timer internals) and
-  single-cycle DSE per state. The "hold" variant also tries the previous cycle's inputs
-  first, which makes it stronger than the paper's version.
-- **freeq**: SymPLC-style timer abstraction. Each timer's Q (and ET) is a fresh unconstrained
-  value every cycle. The engine reports both *claimed* coverage (under the abstraction) and
-  *real* coverage (on replay).
+| set | programs | what |
+|---|---|---|
+| own | 7 | hand-written machine logic: tank, star-delta, pedestrian crossing, pump alternation, conveyor, garage door, counter-only control |
+| app | 41 | OSCAT BASIC timing FBs, each wrapped in a PROGRAM that fixes its TIME parameters to realistic values (5 s / 30 s / 2 min / 10 min), i.e. how the FB appears in a configured plant |
+| lib | 56 | the same OSCAT FBs with TIME parameters left as free inputs (the unit-test view) |
 
-## Spike results (40 s budget per engine, 2-core VM, single run)
+Of 75 OSCAT POUs that use timers or the clock, 57 are supported. The rest use structs,
+strings, pointers, 2-D arrays or functions missing from the RuSTy port.
 
-Branch outcomes covered, with the time of the last coverage gain. For freeq, the bracket
-shows the claimed coverage.
+**Not used: Agents4PLC.** Only 21 of its tasks ship reference code, and only one of those
+uses a timer.
 
-| benchmark | accel (ours) | unroll | statepool | freeq real [claimed] | max reachable* |
+## Results
+
+Budget per engine and program: own 40 s, app 20 s, lib 10 s, on a 2-core VM with two engines
+in parallel and a single run each. Coverage is real branch coverage from replay. The full
+tables are in `results/summary/tables.txt` and figures in `results/*.png`.
+
+| set | metric | **accel** | unroll | statepool | freeq real |
 |---|---|---|---|---|---|
-| tank_fill (60/30/20 s timers) | **27 @0.7s** | 13 | 27 @35s | 13 [27] | 27 |
-| star_delta (8 s, 2 min TOF) | **26 @1.3s** | 15 | 26 @36s | 15 [26] | 26 |
-| ped_crossing (30/15/10 s) | 28 @0.9s | 16 | **29 @17s** | 16 [29] | 29 |
-| pump_alt (10 min rotation) | **14 @1.4s** | 10 | 11 | 10 [14] | 14 |
-| conveyor (2 min idle, counter) | **14 @1.8s** | 11 | 12 | 12 [14] | 14 |
-| garage_door (5 min, 3 min) | **34 @10s** | 28 | 33 | 28 [**35**] | 35 |
-| batch_counter (no long timers) | 5 | 5 | 4 | 5 [6] | ≤6 |
+| own (7) | branch coverage | **95.5%** | 62.8% | 91.0% | 62.8% |
+| | best-known coverage reached | **7/7** | 1 | 3 | 1 |
+| | mutation score (277 mutants) | **65.0%** | 31.0% | 50.9% | 30.3% |
+| app (41) | branch coverage | **88.2%** | 73.5% | 74.0% | 73.6% |
+| | best-known coverage reached | **38/41** | 16 | 25 | 17 |
+| | first to reach best coverage | **29** | 4 | 7 | 1 |
+| | mutation score (1170 mutants) | **50.9%** | 34.6% | 39.7% | 33.8% |
+| lib (56) | branch coverage | **90.8%** | 90.1% | 88.3% | 83.6% |
 
-\* Determined by hand. Each benchmark has at least one infeasible branch outcome, e.g. a
-`CASE` with no ELSE whose fall-through can't happen, or the star-delta interlock violation.
+- **app, head to head against statepool:** accel wins on 16 programs, ties on 22, loses on 3
+  (FT_TN8, RMP_SOFT, _RMP_NEXT). When both reach the same coverage, accel gets there a median
+  2.8× faster; on the own set the median is 25×.
+- **Configuration is what makes these programs hard.** With free TIME parameters (lib), the
+  solver simply picks tiny timeouts, so every approach does about equally well. accel
+  does not lose anything there. Once the parameters are fixed to realistic values (app), the
+  baselines fall about 15 percentage points behind.
+- **Timer scaling** (tank_fill, every timer × factor up to ×1000, i.e. 16.7 h): accel reaches
+  full coverage in 0.8–1.4 s at every factor. statepool, in its better variant, needs 2–14 s
+  at ×0.1–×1 and times out from ×10 on (`results/scaling_tank_fill.png`).
+- **SymPLC-style timer abstraction claims coverage that isn't real.** On own/garage_door it
+  claims 35 outcomes; the real coverage is 28, and 35 is more than is reachable at all. On
+  the six own timer benchmarks, 49–80% of its tests take a different path when replayed. On
+  26 of 41 app programs it claims more coverage than it really achieves.
 
-**Timer scaling (tank_fill, every timer × factor, up to 16.7 h timers):** accel reaches
-full coverage in 0.6–1.1 s at every scale from ×0.1 to ×1000. statepool needs 1–3 s at ×0.1
-and 12–31 s at ×1, and is stuck at 13/28 within 75 s at ×10 and ×100. See
-`results/scaling_tank_fill.png`.
+Mutation kills are counted only at cycles that both the original and the mutant actually
+execute. This can under-count kills but never invents them. On tank_fill, the fast-forward
+kill set equals the naive-replay kill set.
 
-**Ground truth:** every accel witness up to 3 M cycles was replayed cycle-by-cycle without
-fast-forward. There were 0 validation failures. Witnesses above that limit (only in the ×100
-and ×1000 scaling runs) were skipped.
+## Threats and limitations
 
-**freeq claims infeasible coverage:** e.g. 35 claimed vs 28 real on garage_door, and 35 is
-more than the true maximum. On the six timer benchmarks, the abstract path differs from
-the replayed path in 43–79% of generated tests.
-This makes concrete the problem with SymPLC's boolean timer abstraction.
-
-## Known gaps
-
-- **Two outcomes accel misses:** `ped_crossing` "button pressed again while flashing" and
-  `garage_door` "two obstructions, then auto-close". Both need an input change *in the middle*
-  of a phase, while the branch that motivates it is already covered elsewhere. Inputs can
-  only change at segment boundaries, and the search does not place them there. statepool
-  finds the ped_crossing one, given enough time. Candidate fixes: target-directed search,
-  or segment splitting at run boundaries.
-- **The benchmarks are mine, so they are biased.** OSCAT, Agents4PLC and STMutants are needed
-  next.
-- Integers are unbounded z3 Ints, so there is no overflow. REAL is treated as integer. FOR
-  loop bounds are concretized. No arrays, structs, user FBs or methods yet.
-- Fast-forward assumes timer predicates are monotone in ET. Something like
-  `ET MOD 1000 < 500` breaks this; it should be detected statically and fast-forward
-  disabled. Validation replay currently guards against it.
-- Results are from a single run per configuration with no repetitions. Wall-clock times are
-  noisy (two engines run in parallel on 2 cores).
+- **Baselines are re-implementations**, because SymPLC and STAutoTester are not public. The
+  statepool "hold" variant tries the previous cycle's inputs first, which makes it stronger
+  than the paper's version.
+- **The own benchmarks were written by me.** The OSCAT sets are external, but the TIME values
+  in the app harnesses are my choice.
+- **Single runs, wall-clock budgets on a shared 2-core VM, no confidence intervals.**
+- **Semantics:** integers are unbounded (no overflow or DWORD wrap); REAL is z3 Real; bit
+  operations, shifts and trig are concretized; FOR bounds are concretized. No structs,
+  strings or pointers.
+- **Witness suites are coverage-minimal.** Mutation scores reflect *those* suites. Example:
+  on GEN_RMP accel's 2-test suite kills fewer mutants than the longer suites of the other
+  engines, even though coverage is equal.
+- **Remaining misses:** own/garage_door "two obstructions, then auto-close" (needs two
+  separate mid-phase events), and some OSCAT branches that are infeasible or need very
+  specific REAL values.
 
 ## Next steps
 
-1. Front end for real code: use `blark` for TwinCAT `.TcPOU` files, then OSCAT function
-   blocks that use timers.
-2. External benchmarks: Agents4PLC (96 tasks with specs) and the STMutants mutation score.
-3. Search: directed segment splitting for the two misses above, and acceleration for affine
-   counters (`cnt := cnt + 1` per cycle).
+1. Repeated runs (≥5 seeds) with fixed CPU allocation, then statistics (Vargha–Delaney Â12).
+2. More real code: TwinCAT `.TcPOU` import (e.g. via `blark`), structs/strings, and
+   industrial programs if they can be shared.
+3. DWORD/TIME wrap-around semantics (bit-vectors) to find overflow bugs.
 4. Optional headline experiment: differential concolic testing of LLM-generated ST against
    reference solutions.

@@ -1,0 +1,5208 @@
+{
+ "app": {
+  "CLICK_CNT": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 95,
+    "solver_calls": 6,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.021797657012939453
+   },
+   "freeq": {
+    "covered": 6,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 94,
+    "tests": 468,
+    "solver_calls": 4,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.013187170028686523
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 3003,
+    "tests": 15012,
+    "solver_calls": 3,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.00661158561706543
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 113,
+    "tests": 448,
+    "solver_calls": 6,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.02345585823059082
+   }
+  },
+  "CLICK_DEC": {
+   "accel": {
+    "covered": 14,
+    "total": 16,
+    "claimed": null,
+    "max_test_cycles": 9014,
+    "tests": 1155,
+    "solver_calls": 752,
+    "validated": 14,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.12182998657226562
+   },
+   "freeq": {
+    "covered": 12,
+    "total": 16,
+    "claimed": 14,
+    "max_test_cycles": 18,
+    "tests": 1868,
+    "solver_calls": 315,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.019768953323364258
+   },
+   "statepool": {
+    "covered": 14,
+    "total": 16,
+    "claimed": null,
+    "max_test_cycles": 3003,
+    "tests": 9009,
+    "solver_calls": 3004,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 5.060865640640259
+   },
+   "unroll": {
+    "covered": 12,
+    "total": 16,
+    "claimed": null,
+    "max_test_cycles": 31,
+    "tests": 889,
+    "solver_calls": 4519,
+    "validated": 12,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.01014399528503418
+   }
+  },
+  "CLK_PULSE": {
+   "accel": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 48,
+    "solver_calls": 1,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.003255605697631836
+   },
+   "freeq": {
+    "covered": 4,
+    "total": 4,
+    "claimed": 4,
+    "max_test_cycles": 169,
+    "tests": 336,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.015081405639648438
+   },
+   "statepool": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 6900,
+    "tests": 32390,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.011394739151000977
+   },
+   "unroll": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 177,
+    "tests": 353,
+    "solver_calls": 1,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.00404667854309082
+   }
+  },
+  "CYCLE_4": {
+   "accel": {
+    "covered": 23,
+    "total": 24,
+    "claimed": null,
+    "max_test_cycles": 136005,
+    "tests": 2269,
+    "solver_calls": 3246,
+    "validated": 23,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.17741608619689941
+   },
+   "freeq": {
+    "covered": 17,
+    "total": 24,
+    "claimed": 23,
+    "max_test_cycles": 8,
+    "tests": 3913,
+    "solver_calls": 4042,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.04478168487548828
+   },
+   "statepool": {
+    "covered": 8,
+    "total": 24,
+    "claimed": null,
+    "max_test_cycles": 147,
+    "tests": 21403,
+    "solver_calls": 10703,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.006096363067626953
+   },
+   "unroll": {
+    "covered": 17,
+    "total": 24,
+    "claimed": null,
+    "max_test_cycles": 9,
+    "tests": 3777,
+    "solver_calls": 5398,
+    "validated": 17,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.02703070640563965
+   }
+  },
+  "DRIVER_1": {
+   "accel": {
+    "covered": 11,
+    "total": 12,
+    "claimed": null,
+    "max_test_cycles": 546,
+    "tests": 164,
+    "solver_calls": 12,
+    "validated": 11,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.012264728546142578
+   },
+   "freeq": {
+    "covered": 10,
+    "total": 12,
+    "claimed": 11,
+    "max_test_cycles": 109,
+    "tests": 761,
+    "solver_calls": 7,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.010090351104736328
+   },
+   "statepool": {
+    "covered": 11,
+    "total": 12,
+    "claimed": null,
+    "max_test_cycles": 503,
+    "tests": 5533,
+    "solver_calls": 9,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.7651200294494629
+   },
+   "unroll": {
+    "covered": 10,
+    "total": 12,
+    "claimed": null,
+    "max_test_cycles": 147,
+    "tests": 734,
+    "solver_calls": 5418,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.005164384841918945
+   }
+  },
+  "FILTER_DW": {
+   "accel": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 24,
+    "solver_calls": 0,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0002567768096923828
+   },
+   "freeq": {
+    "covered": 2,
+    "total": 2,
+    "claimed": 2,
+    "max_test_cycles": 300,
+    "tests": 300,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.008196592330932617
+   },
+   "statepool": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 24622,
+    "tests": 24622,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0010633468627929688
+   },
+   "unroll": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 307,
+    "tests": 307,
+    "solver_calls": 0,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0008873939514160156
+   }
+  },
+  "FILTER_I": {
+   "accel": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 24,
+    "solver_calls": 0,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0002605915069580078
+   },
+   "freeq": {
+    "covered": 2,
+    "total": 2,
+    "claimed": 2,
+    "max_test_cycles": 242,
+    "tests": 242,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.003050565719604492
+   },
+   "statepool": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 20901,
+    "tests": 20901,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0023915767669677734
+   },
+   "unroll": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 266,
+    "tests": 266,
+    "solver_calls": 0,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.00104522705078125
+   }
+  },
+  "FILTER_W": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 70,
+    "solver_calls": 5,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.00958108901977539
+   },
+   "freeq": {
+    "covered": 6,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 184,
+    "tests": 550,
+    "solver_calls": 2,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.013641595840454102
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 384,
+    "tests": 38241,
+    "solver_calls": 2,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.00935816764831543
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 191,
+    "tests": 571,
+    "solver_calls": 2,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.0074558258056640625
+   }
+  },
+  "FLOW_METER": {
+   "accel": {
+    "covered": 18,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 12044,
+    "tests": 259,
+    "solver_calls": 13,
+    "validated": 18,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.05536150932312012
+   },
+   "freeq": {
+    "covered": 16,
+    "total": 18,
+    "claimed": 18,
+    "max_test_cycles": 50,
+    "tests": 589,
+    "solver_calls": 11,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.058450937271118164
+   },
+   "statepool": {
+    "covered": 17,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 170,
+    "tests": 17808,
+    "solver_calls": 22,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.044185638427734375
+   },
+   "unroll": {
+    "covered": 16,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 13,
+    "tests": 1054,
+    "solver_calls": 1904,
+    "validated": 16,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.04220414161682129
+   }
+  },
+  "FT_PROFILE": {
+   "accel": {
+    "covered": 37,
+    "total": 38,
+    "claimed": null,
+    "max_test_cycles": 46,
+    "tests": 147,
+    "solver_calls": 236,
+    "validated": 37,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.5113542079925537
+   },
+   "freeq": {
+    "covered": 37,
+    "total": 38,
+    "claimed": 37,
+    "max_test_cycles": 12,
+    "tests": 912,
+    "solver_calls": 964,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 14.98395037651062
+   },
+   "statepool": {
+    "covered": 31,
+    "total": 38,
+    "claimed": null,
+    "max_test_cycles": 32,
+    "tests": 8244,
+    "solver_calls": 13006,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.17352962493896484
+   },
+   "unroll": {
+    "covered": 37,
+    "total": 38,
+    "claimed": null,
+    "max_test_cycles": 13,
+    "tests": 868,
+    "solver_calls": 1174,
+    "validated": 37,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 1.2778222560882568
+   }
+  },
+  "FT_PT1": {
+   "accel": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 48,
+    "solver_calls": 1,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.0039556026458740234
+   },
+   "freeq": {
+    "covered": 4,
+    "total": 4,
+    "claimed": 4,
+    "max_test_cycles": 195,
+    "tests": 388,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.07652020454406738
+   },
+   "statepool": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 295,
+    "tests": 43533,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.00395512580871582
+   },
+   "unroll": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 216,
+    "tests": 430,
+    "solver_calls": 1,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.004742622375488281
+   }
+  },
+  "FT_TN16": {
+   "accel": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 26255,
+    "tests": 2505,
+    "solver_calls": 2108,
+    "validated": 5,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.003913164138793945
+   },
+   "freeq": {
+    "covered": 3,
+    "total": 6,
+    "claimed": 5,
+    "max_test_cycles": 13,
+    "tests": 4280,
+    "solver_calls": 3976,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0006818771362304688
+   },
+   "statepool": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 26462,
+    "tests": 26462,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.37012672424316406
+   },
+   "unroll": {
+    "covered": 3,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 400,
+    "tests": 400,
+    "solver_calls": 0,
+    "validated": 3,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.001135110855102539
+   }
+  },
+  "FT_TN64": {
+   "accel": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 6571,
+    "tests": 2509,
+    "solver_calls": 2109,
+    "validated": 5,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0042955875396728516
+   },
+   "freeq": {
+    "covered": 3,
+    "total": 6,
+    "claimed": 5,
+    "max_test_cycles": 13,
+    "tests": 4365,
+    "solver_calls": 4020,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0008134841918945312
+   },
+   "statepool": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 24451,
+    "tests": 24451,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.10162758827209473
+   },
+   "unroll": {
+    "covered": 3,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 400,
+    "tests": 400,
+    "solver_calls": 0,
+    "validated": 3,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0074274539947509766
+   }
+  },
+  "FT_TN8": {
+   "accel": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 10505,
+    "tests": 2433,
+    "solver_calls": 2042,
+    "validated": 5,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.014159917831420898
+   },
+   "freeq": {
+    "covered": 3,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 30,
+    "tests": 5806,
+    "solver_calls": 502,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.01425027847290039
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 24018,
+    "tests": 24018,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 2.8478751182556152
+   },
+   "unroll": {
+    "covered": 3,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 400,
+    "tests": 400,
+    "solver_calls": 0,
+    "validated": 3,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.00031948089599609375
+   }
+  },
+  "GEN_PULSE": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 12045,
+    "tests": 138,
+    "solver_calls": 9,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.013641119003295898
+   },
+   "freeq": {
+    "covered": 5,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 168,
+    "tests": 1003,
+    "solver_calls": 8,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.010511159896850586
+   },
+   "statepool": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 163,
+    "tests": 52382,
+    "solver_calls": 26191,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.002103567123413086
+   },
+   "unroll": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 13,
+    "tests": 11141,
+    "solver_calls": 9880,
+    "validated": 5,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.003562450408935547
+   }
+  },
+  "GEN_PW2": {
+   "accel": {
+    "covered": 12,
+    "total": 12,
+    "claimed": null,
+    "max_test_cycles": 3544,
+    "tests": 689,
+    "solver_calls": 91,
+    "validated": 12,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.17244696617126465
+   },
+   "freeq": {
+    "covered": 8,
+    "total": 12,
+    "claimed": 12,
+    "max_test_cycles": 72,
+    "tests": 1401,
+    "solver_calls": 26,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.019890785217285156
+   },
+   "statepool": {
+    "covered": 8,
+    "total": 12,
+    "claimed": null,
+    "max_test_cycles": 71,
+    "tests": 16758,
+    "solver_calls": 16760,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0064525604248046875
+   },
+   "unroll": {
+    "covered": 8,
+    "total": 12,
+    "claimed": null,
+    "max_test_cycles": 11,
+    "tests": 4058,
+    "solver_calls": 6553,
+    "validated": 8,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0067327022552490234
+   }
+  },
+  "GEN_RMP": {
+   "accel": {
+    "covered": 14,
+    "total": 20,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 66,
+    "solver_calls": 3601,
+    "validated": 14,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0054931640625
+   },
+   "freeq": {
+    "covered": 14,
+    "total": 20,
+    "claimed": 17,
+    "max_test_cycles": 22,
+    "tests": 213,
+    "solver_calls": 1027,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.022434711456298828
+   },
+   "statepool": {
+    "covered": 14,
+    "total": 20,
+    "claimed": null,
+    "max_test_cycles": 341,
+    "tests": 3401,
+    "solver_calls": 10208,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.02994704246520996
+   },
+   "unroll": {
+    "covered": 14,
+    "total": 20,
+    "claimed": null,
+    "max_test_cycles": 70,
+    "tests": 271,
+    "solver_calls": 1638,
+    "validated": 14,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.018403291702270508
+   }
+  },
+  "GEN_SQR": {
+   "accel": {
+    "covered": 23,
+    "total": 26,
+    "claimed": null,
+    "max_test_cycles": 60045,
+    "tests": 281,
+    "solver_calls": 2110,
+    "validated": 23,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.19002056121826172
+   },
+   "freeq": {
+    "covered": 22,
+    "total": 26,
+    "claimed": 23,
+    "max_test_cycles": 41,
+    "tests": 325,
+    "solver_calls": 2294,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.03193521499633789
+   },
+   "statepool": {
+    "covered": 22,
+    "total": 26,
+    "claimed": null,
+    "max_test_cycles": 404,
+    "tests": 8873,
+    "solver_calls": 8908,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.09299397468566895
+   },
+   "unroll": {
+    "covered": 22,
+    "total": 26,
+    "claimed": null,
+    "max_test_cycles": 43,
+    "tests": 295,
+    "solver_calls": 2134,
+    "validated": 22,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.026357650756835938
+   }
+  },
+  "GEN_SQ": {
+   "accel": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 6045,
+    "tests": 68,
+    "solver_calls": 1,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0031332969665527344
+   },
+   "freeq": {
+    "covered": 3,
+    "total": 4,
+    "claimed": 4,
+    "max_test_cycles": 227,
+    "tests": 453,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0009701251983642578
+   },
+   "statepool": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 30687,
+    "tests": 30687,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.3278992176055908
+   },
+   "unroll": {
+    "covered": 3,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 400,
+    "tests": 400,
+    "solver_calls": 0,
+    "validated": 3,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0001838207244873047
+   }
+  },
+  "M_D": {
+   "accel": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 93,
+    "solver_calls": 33,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.05193519592285156
+   },
+   "freeq": {
+    "covered": 10,
+    "total": 10,
+    "claimed": 10,
+    "max_test_cycles": 100,
+    "tests": 492,
+    "solver_calls": 20,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.029366254806518555
+   },
+   "statepool": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 2832,
+    "tests": 25464,
+    "solver_calls": 17,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.043556928634643555
+   },
+   "unroll": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 108,
+    "tests": 427,
+    "solver_calls": 20,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.01710987091064453
+   }
+  },
+  "M_TX": {
+   "accel": {
+    "covered": 18,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 485,
+    "solver_calls": 123,
+    "validated": 18,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.3120894432067871
+   },
+   "freeq": {
+    "covered": 18,
+    "total": 18,
+    "claimed": 18,
+    "max_test_cycles": 34,
+    "tests": 1509,
+    "solver_calls": 130,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.29981207847595215
+   },
+   "statepool": {
+    "covered": 17,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 20,
+    "tests": 13308,
+    "solver_calls": 13333,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0629885196685791
+   },
+   "unroll": {
+    "covered": 18,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 45,
+    "tests": 1267,
+    "solver_calls": 94,
+    "validated": 18,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.1827385425567627
+   }
+  },
+  "M_T": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 72,
+    "solver_calls": 2,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0020639896392822266
+   },
+   "freeq": {
+    "covered": 6,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 164,
+    "tests": 1144,
+    "solver_calls": 6,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.011282205581665039
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 380,
+    "tests": 145683,
+    "solver_calls": 6,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.004638195037841797
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 232,
+    "tests": 1155,
+    "solver_calls": 6,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.004948616027832031
+   }
+  },
+  "RMP_B": {
+   "accel": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 3039,
+    "tests": 385,
+    "solver_calls": 40,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.46766233444213867
+   },
+   "freeq": {
+    "covered": 8,
+    "total": 10,
+    "claimed": 10,
+    "max_test_cycles": 85,
+    "tests": 505,
+    "solver_calls": 5,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.04999113082885742
+   },
+   "statepool": {
+    "covered": 9,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 1466,
+    "tests": 20510,
+    "solver_calls": 8,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 2.7024755477905273
+   },
+   "unroll": {
+    "covered": 8,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 9,
+    "tests": 1601,
+    "solver_calls": 2323,
+    "validated": 8,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.023084640502929688
+   }
+  },
+  "RMP_SOFT": {
+   "accel": {
+    "covered": 7,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 508,
+    "solver_calls": 2538,
+    "validated": 7,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.006955862045288086
+   },
+   "freeq": {
+    "covered": 7,
+    "total": 10,
+    "claimed": 9,
+    "max_test_cycles": 11,
+    "tests": 2447,
+    "solver_calls": 2195,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.015860319137573242
+   },
+   "statepool": {
+    "covered": 8,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 959,
+    "tests": 8616,
+    "solver_calls": 8617,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.017241477966308594
+   },
+   "unroll": {
+    "covered": 7,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 30,
+    "tests": 1366,
+    "solver_calls": 1807,
+    "validated": 7,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.014864683151245117
+   }
+  },
+  "RMP_W": {
+   "accel": {
+    "covered": 13,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 18,
+    "tests": 1828,
+    "solver_calls": 2854,
+    "validated": 13,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.05861234664916992
+   },
+   "freeq": {
+    "covered": 13,
+    "total": 14,
+    "claimed": 13,
+    "max_test_cycles": 10,
+    "tests": 3124,
+    "solver_calls": 2085,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.031132936477661133
+   },
+   "statepool": {
+    "covered": 13,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 372,
+    "tests": 22183,
+    "solver_calls": 9620,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.02794170379638672
+   },
+   "unroll": {
+    "covered": 13,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 10,
+    "tests": 3206,
+    "solver_calls": 3099,
+    "validated": 13,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.031352996826171875
+   }
+  },
+  "SCHEDULER": {
+   "accel": {
+    "covered": 17,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 24,
+    "solver_calls": 0,
+    "validated": 17,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0027387142181396484
+   },
+   "freeq": {
+    "covered": 17,
+    "total": 18,
+    "claimed": 17,
+    "max_test_cycles": 153,
+    "tests": 606,
+    "solver_calls": 7,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.05567669868469238
+   },
+   "statepool": {
+    "covered": 17,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 26239,
+    "tests": 26239,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.00825953483581543
+   },
+   "unroll": {
+    "covered": 17,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 400,
+    "tests": 400,
+    "solver_calls": 0,
+    "validated": 17,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0054759979248046875
+   }
+  },
+  "SEQUENCE_4": {
+   "accel": {
+    "covered": 40,
+    "total": 40,
+    "claimed": null,
+    "max_test_cycles": 126005,
+    "tests": 497,
+    "solver_calls": 710,
+    "validated": 26,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 18.496174097061157
+   },
+   "freeq": {
+    "covered": 16,
+    "total": 40,
+    "claimed": 40,
+    "max_test_cycles": 20,
+    "tests": 764,
+    "solver_calls": 354,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.026851892471313477
+   },
+   "statepool": {
+    "covered": 16,
+    "total": 40,
+    "claimed": null,
+    "max_test_cycles": 49,
+    "tests": 3913,
+    "solver_calls": 23148,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.03557157516479492
+   },
+   "unroll": {
+    "covered": 16,
+    "total": 40,
+    "claimed": null,
+    "max_test_cycles": 13,
+    "tests": 1039,
+    "solver_calls": 2917,
+    "validated": 16,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.018528461456298828
+   }
+  },
+  "SEQUENCE_8": {
+   "accel": {
+    "covered": 35,
+    "total": 72,
+    "claimed": null,
+    "max_test_cycles": 63021,
+    "tests": 362,
+    "solver_calls": 1075,
+    "validated": 29,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 8.28160572052002
+   },
+   "freeq": {
+    "covered": 20,
+    "total": 72,
+    "claimed": 49,
+    "max_test_cycles": 14,
+    "tests": 589,
+    "solver_calls": 1504,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.04883623123168945
+   },
+   "statepool": {
+    "covered": 20,
+    "total": 72,
+    "claimed": null,
+    "max_test_cycles": 38,
+    "tests": 2448,
+    "solver_calls": 24227,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.04773378372192383
+   },
+   "unroll": {
+    "covered": 20,
+    "total": 72,
+    "claimed": null,
+    "max_test_cycles": 15,
+    "tests": 674,
+    "solver_calls": 2292,
+    "validated": 20,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.031008481979370117
+   }
+  },
+  "SH_1": {
+   "accel": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 544,
+    "tests": 68,
+    "solver_calls": 1,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.004070758819580078
+   },
+   "freeq": {
+    "covered": 1,
+    "total": 2,
+    "claimed": 2,
+    "max_test_cycles": 242,
+    "tests": 484,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0005154609680175781
+   },
+   "statepool": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 30318,
+    "tests": 30318,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.04466748237609863
+   },
+   "unroll": {
+    "covered": 1,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 400,
+    "tests": 400,
+    "solver_calls": 0,
+    "validated": 1,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 7.796287536621094e-05
+   }
+  },
+  "SIGNAL": {
+   "accel": {
+    "covered": 3,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 22,
+    "tests": 2954,
+    "solver_calls": 3732,
+    "validated": 3,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.032204389572143555
+   },
+   "freeq": {
+    "covered": 3,
+    "total": 4,
+    "claimed": 3,
+    "max_test_cycles": 11,
+    "tests": 4113,
+    "solver_calls": 2868,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0023500919342041016
+   },
+   "statepool": {
+    "covered": 3,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 5594,
+    "tests": 22371,
+    "solver_calls": 11185,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.006014585494995117
+   },
+   "unroll": {
+    "covered": 3,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 12,
+    "tests": 5143,
+    "solver_calls": 4743,
+    "validated": 3,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0327756404876709
+   }
+  },
+  "TMAX": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 545,
+    "tests": 138,
+    "solver_calls": 16,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.030986547470092773
+   },
+   "freeq": {
+    "covered": 5,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 101,
+    "tests": 700,
+    "solver_calls": 8,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.013524770736694336
+   },
+   "statepool": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 117,
+    "tests": 26934,
+    "solver_calls": 20201,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.005160331726074219
+   },
+   "unroll": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 12,
+    "tests": 3379,
+    "solver_calls": 4204,
+    "validated": 5,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.010569572448730469
+   }
+  },
+  "TOF_1": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 3047,
+    "tests": 274,
+    "solver_calls": 30,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.045424461364746094
+   },
+   "freeq": {
+    "covered": 5,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 170,
+    "tests": 678,
+    "solver_calls": 3,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.004584312438964844
+   },
+   "statepool": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 373,
+    "tests": 71759,
+    "solver_calls": 1491,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.004200935363769531
+   },
+   "unroll": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 11,
+    "tests": 4162,
+    "solver_calls": 6057,
+    "validated": 5,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.002856731414794922
+   }
+  },
+  "TONOF": {
+   "accel": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 48,
+    "solver_calls": 1,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0025947093963623047
+   },
+   "freeq": {
+    "covered": 4,
+    "total": 4,
+    "claimed": 4,
+    "max_test_cycles": 199,
+    "tests": 597,
+    "solver_calls": 2,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.010137796401977539
+   },
+   "statepool": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 15002,
+    "tests": 30006,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.009051799774169922
+   },
+   "unroll": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 375,
+    "tests": 750,
+    "solver_calls": 1,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0013840198516845703
+   }
+  },
+  "TP_1D": {
+   "accel": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 15042,
+    "tests": 224,
+    "solver_calls": 15,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0249483585357666
+   },
+   "freeq": {
+    "covered": 6,
+    "total": 10,
+    "claimed": 10,
+    "max_test_cycles": 140,
+    "tests": 1253,
+    "solver_calls": 8,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.003941774368286133
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 481,
+    "tests": 117514,
+    "solver_calls": 965,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0035736560821533203
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 12,
+    "tests": 7686,
+    "solver_calls": 6957,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0022449493408203125
+   }
+  },
+  "TP_1": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 544,
+    "tests": 116,
+    "solver_calls": 10,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.012982845306396484
+   },
+   "freeq": {
+    "covered": 5,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 150,
+    "tests": 597,
+    "solver_calls": 3,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.004467964172363281
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 5689,
+    "tests": 57373,
+    "solver_calls": 1002,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 1.6803302764892578
+   },
+   "unroll": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 12,
+    "tests": 3608,
+    "solver_calls": 5064,
+    "validated": 5,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.002493143081665039
+   }
+  },
+  "TP_X": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 545,
+    "tests": 115,
+    "solver_calls": 4,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.00725245475769043
+   },
+   "freeq": {
+    "covered": 5,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 198,
+    "tests": 986,
+    "solver_calls": 4,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.004647731781005859
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 14438,
+    "tests": 57748,
+    "solver_calls": 2,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.13170647621154785
+   },
+   "unroll": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 71,
+    "tests": 2578,
+    "solver_calls": 2507,
+    "validated": 5,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0025582313537597656
+   }
+  },
+  "TUNE2": {
+   "accel": {
+    "covered": 27,
+    "total": 28,
+    "claimed": null,
+    "max_test_cycles": 3017,
+    "tests": 1483,
+    "solver_calls": 2978,
+    "validated": 27,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.8091325759887695
+   },
+   "freeq": {
+    "covered": 25,
+    "total": 28,
+    "claimed": 27,
+    "max_test_cycles": 8,
+    "tests": 2120,
+    "solver_calls": 2048,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.07972073554992676
+   },
+   "statepool": {
+    "covered": 25,
+    "total": 28,
+    "claimed": null,
+    "max_test_cycles": 29,
+    "tests": 11819,
+    "solver_calls": 8621,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.06561660766601562
+   },
+   "unroll": {
+    "covered": 25,
+    "total": 28,
+    "claimed": null,
+    "max_test_cycles": 9,
+    "tests": 1982,
+    "solver_calls": 2485,
+    "validated": 25,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.047879934310913086
+   }
+  },
+  "TUNE": {
+   "accel": {
+    "covered": 20,
+    "total": 20,
+    "claimed": null,
+    "max_test_cycles": 3048,
+    "tests": 447,
+    "solver_calls": 47,
+    "validated": 20,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.18521976470947266
+   },
+   "freeq": {
+    "covered": 17,
+    "total": 20,
+    "claimed": 19,
+    "max_test_cycles": 8,
+    "tests": 1401,
+    "solver_calls": 1238,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.055709123611450195
+   },
+   "statepool": {
+    "covered": 17,
+    "total": 20,
+    "claimed": null,
+    "max_test_cycles": 46,
+    "tests": 12943,
+    "solver_calls": 8464,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.02568960189819336
+   },
+   "unroll": {
+    "covered": 17,
+    "total": 20,
+    "claimed": null,
+    "max_test_cycles": 9,
+    "tests": 2293,
+    "solver_calls": 2437,
+    "validated": 17,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0633687973022461
+   }
+  },
+  "_RMP_B": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 12001,
+    "tests": 23,
+    "solver_calls": 10,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.7897782325744629
+   },
+   "freeq": {
+    "covered": 4,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 112,
+    "tests": 445,
+    "solver_calls": 3,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.009814739227294922
+   },
+   "statepool": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 5040,
+    "tests": 25195,
+    "solver_calls": 2,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.014132499694824219
+   },
+   "unroll": {
+    "covered": 4,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 12,
+    "tests": 2158,
+    "solver_calls": 3028,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.009766101837158203
+   }
+  },
+  "_RMP_NEXT": {
+   "accel": {
+    "covered": 23,
+    "total": 26,
+    "claimed": null,
+    "max_test_cycles": 3001,
+    "tests": 36,
+    "solver_calls": 106,
+    "validated": 23,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.5168654918670654
+   },
+   "freeq": {
+    "covered": 24,
+    "total": 26,
+    "claimed": 25,
+    "max_test_cycles": 7,
+    "tests": 1627,
+    "solver_calls": 979,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.5750210285186768
+   },
+   "statepool": {
+    "covered": 24,
+    "total": 26,
+    "claimed": null,
+    "max_test_cycles": 60,
+    "tests": 21573,
+    "solver_calls": 711,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.21689629554748535
+   },
+   "unroll": {
+    "covered": 23,
+    "total": 26,
+    "claimed": null,
+    "max_test_cycles": 14,
+    "tests": 1451,
+    "solver_calls": 2093,
+    "validated": 23,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.13291621208190918
+   }
+  },
+  "_RMP_W": {
+   "accel": {
+    "covered": 9,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 20,
+    "tests": 2417,
+    "solver_calls": 3524,
+    "validated": 9,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.016117095947265625
+   },
+   "freeq": {
+    "covered": 9,
+    "total": 10,
+    "claimed": 9,
+    "max_test_cycles": 12,
+    "tests": 3862,
+    "solver_calls": 2672,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.016922712326049805
+   },
+   "statepool": {
+    "covered": 9,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 1320,
+    "tests": 19762,
+    "solver_calls": 9224,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.012793779373168945
+   },
+   "unroll": {
+    "covered": 9,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 12,
+    "tests": 3576,
+    "solver_calls": 3431,
+    "validated": 9,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.024528980255126953
+   }
+  }
+ },
+ "lib": {
+  "CLICK_CNT": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 95,
+    "solver_calls": 7,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.03618502616882324
+   },
+   "freeq": {
+    "covered": 4,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 67,
+    "tests": 333,
+    "solver_calls": 4,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0030736923217773438
+   },
+   "statepool": {
+    "covered": 4,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 4,
+    "tests": 9,
+    "solver_calls": 2,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.003209829330444336
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 79,
+    "tests": 311,
+    "solver_calls": 7,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.04064035415649414
+   }
+  },
+  "CLICK_DEC": {
+   "accel": {
+    "covered": 14,
+    "total": 16,
+    "claimed": null,
+    "max_test_cycles": 46,
+    "tests": 380,
+    "solver_calls": 310,
+    "validated": 14,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.031007051467895508
+   },
+   "freeq": {
+    "covered": 11,
+    "total": 16,
+    "claimed": 14,
+    "max_test_cycles": 15,
+    "tests": 1045,
+    "solver_calls": 205,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.013810157775878906
+   },
+   "statepool": {
+    "covered": 11,
+    "total": 16,
+    "claimed": null,
+    "max_test_cycles": 3,
+    "tests": 7,
+    "solver_calls": 3,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.005913257598876953
+   },
+   "unroll": {
+    "covered": 14,
+    "total": 16,
+    "claimed": null,
+    "max_test_cycles": 30,
+    "tests": 570,
+    "solver_calls": 507,
+    "validated": 14,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.03170013427734375
+   }
+  },
+  "CLK_PULSE": {
+   "accel": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 48,
+    "solver_calls": 1,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0031909942626953125
+   },
+   "freeq": {
+    "covered": 4,
+    "total": 4,
+    "claimed": 4,
+    "max_test_cycles": 120,
+    "tests": 238,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.00556182861328125
+   },
+   "statepool": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 177,
+    "tests": 15710,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.004097461700439453
+   },
+   "unroll": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 123,
+    "tests": 244,
+    "solver_calls": 1,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.004488945007324219
+   }
+  },
+  "CYCLE_4": {
+   "accel": {
+    "covered": 23,
+    "total": 24,
+    "claimed": null,
+    "max_test_cycles": 16,
+    "tests": 1127,
+    "solver_calls": 2422,
+    "validated": 23,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.03462791442871094
+   },
+   "freeq": {
+    "covered": 20,
+    "total": 24,
+    "claimed": 23,
+    "max_test_cycles": 7,
+    "tests": 1547,
+    "solver_calls": 1704,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.06518054008483887
+   },
+   "statepool": {
+    "covered": 23,
+    "total": 24,
+    "claimed": null,
+    "max_test_cycles": 17359,
+    "tests": 17392,
+    "solver_calls": 14,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0321047306060791
+   },
+   "unroll": {
+    "covered": 23,
+    "total": 24,
+    "claimed": null,
+    "max_test_cycles": 7,
+    "tests": 1460,
+    "solver_calls": 1856,
+    "validated": 23,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.05822587013244629
+   }
+  },
+  "CYCLE_TIME": {
+   "accel": {
+    "covered": 13,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 8640019,
+    "tests": 1444,
+    "solver_calls": 3065,
+    "validated": 12,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.020612001419067383
+   },
+   "freeq": {
+    "covered": 11,
+    "total": 14,
+    "claimed": 14,
+    "max_test_cycles": 85,
+    "tests": 587,
+    "solver_calls": 6,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.016191720962524414
+   },
+   "statepool": {
+    "covered": 12,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 381,
+    "tests": 73118,
+    "solver_calls": 382,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0031461715698242188
+   },
+   "unroll": {
+    "covered": 12,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 12,
+    "tests": 5682,
+    "solver_calls": 5215,
+    "validated": 12,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.004677772521972656
+   }
+  },
+  "DRIVER_1": {
+   "accel": {
+    "covered": 11,
+    "total": 12,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 144,
+    "solver_calls": 10,
+    "validated": 11,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.014210700988769531
+   },
+   "freeq": {
+    "covered": 11,
+    "total": 12,
+    "claimed": 12,
+    "max_test_cycles": 92,
+    "tests": 729,
+    "solver_calls": 8,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.018704891204833984
+   },
+   "statepool": {
+    "covered": 11,
+    "total": 12,
+    "claimed": null,
+    "max_test_cycles": 2,
+    "tests": 19,
+    "solver_calls": 13,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.03726029396057129
+   },
+   "unroll": {
+    "covered": 11,
+    "total": 12,
+    "claimed": null,
+    "max_test_cycles": 124,
+    "tests": 739,
+    "solver_calls": 7,
+    "validated": 11,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.016817808151245117
+   }
+  },
+  "DT_SIMU": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 72,
+    "solver_calls": 2,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.013917207717895508
+   },
+   "freeq": {
+    "covered": 5,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 77,
+    "tests": 228,
+    "solver_calls": 2,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.007824420928955078
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 102,
+    "tests": 10270,
+    "solver_calls": 3,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0074465274810791016
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 81,
+    "tests": 239,
+    "solver_calls": 2,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.01659870147705078
+   }
+  },
+  "FILTER_DW": {
+   "accel": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 48,
+    "solver_calls": 1,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0039327144622802734
+   },
+   "freeq": {
+    "covered": 2,
+    "total": 2,
+    "claimed": 2,
+    "max_test_cycles": 131,
+    "tests": 261,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.00571441650390625
+   },
+   "statepool": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 15305,
+    "tests": 15306,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.006749629974365234
+   },
+   "unroll": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 140,
+    "tests": 278,
+    "solver_calls": 1,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.004248142242431641
+   }
+  },
+  "FILTER_I": {
+   "accel": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 48,
+    "solver_calls": 1,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.005106687545776367
+   },
+   "freeq": {
+    "covered": 2,
+    "total": 2,
+    "claimed": 2,
+    "max_test_cycles": 119,
+    "tests": 237,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.006421804428100586
+   },
+   "statepool": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 12358,
+    "tests": 12359,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.005200624465942383
+   },
+   "unroll": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 118,
+    "tests": 234,
+    "solver_calls": 1,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.004842281341552734
+   }
+  },
+  "FILTER_W": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 163,
+    "solver_calls": 11,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.0203855037689209
+   },
+   "freeq": {
+    "covered": 5,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 110,
+    "tests": 436,
+    "solver_calls": 3,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.005945920944213867
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 331,
+    "tests": 55691,
+    "solver_calls": 3,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.00805807113647461
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 145,
+    "tests": 577,
+    "solver_calls": 3,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.007927894592285156
+   }
+  },
+  "FLOW_METER": {
+   "accel": {
+    "covered": 18,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 34,
+    "tests": 368,
+    "solver_calls": 39,
+    "validated": 18,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.22330546379089355
+   },
+   "freeq": {
+    "covered": 17,
+    "total": 18,
+    "claimed": 18,
+    "max_test_cycles": 35,
+    "tests": 410,
+    "solver_calls": 11,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0464329719543457
+   },
+   "statepool": {
+    "covered": 18,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 105,
+    "tests": 7237,
+    "solver_calls": 30,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.06323862075805664
+   },
+   "unroll": {
+    "covered": 17,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 10,
+    "tests": 611,
+    "solver_calls": 940,
+    "validated": 17,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.04567718505859375
+   }
+  },
+  "FT_DERIV": {
+   "accel": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 48,
+    "solver_calls": 1,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0021860599517822266
+   },
+   "freeq": {
+    "covered": 4,
+    "total": 4,
+    "claimed": 4,
+    "max_test_cycles": 141,
+    "tests": 280,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.004749774932861328
+   },
+   "statepool": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 18467,
+    "tests": 18468,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0028057098388671875
+   },
+   "unroll": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 156,
+    "tests": 311,
+    "solver_calls": 1,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0027256011962890625
+   }
+  },
+  "FT_INT": {
+   "accel": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 144,
+    "solver_calls": 5,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.024884462356567383
+   },
+   "freeq": {
+    "covered": 10,
+    "total": 10,
+    "claimed": 10,
+    "max_test_cycles": 81,
+    "tests": 401,
+    "solver_calls": 4,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.009227991104125977
+   },
+   "statepool": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 3207,
+    "tests": 16032,
+    "solver_calls": 7,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.009025096893310547
+   },
+   "unroll": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 89,
+    "tests": 444,
+    "solver_calls": 4,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.025078535079956055
+   }
+  },
+  "FT_PDT1": {
+   "accel": {
+    "covered": 7,
+    "total": 8,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 70,
+    "solver_calls": 1018,
+    "validated": 7,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 2.0785114765167236
+   },
+   "freeq": {
+    "covered": 7,
+    "total": 8,
+    "claimed": 8,
+    "max_test_cycles": 52,
+    "tests": 303,
+    "solver_calls": 5,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.045561790466308594
+   },
+   "statepool": {
+    "covered": 7,
+    "total": 8,
+    "claimed": null,
+    "max_test_cycles": 145,
+    "tests": 11053,
+    "solver_calls": 7,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.056879520416259766
+   },
+   "unroll": {
+    "covered": 7,
+    "total": 8,
+    "claimed": null,
+    "max_test_cycles": 87,
+    "tests": 257,
+    "solver_calls": 2,
+    "validated": 7,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.026439189910888672
+   }
+  },
+  "FT_PIWL": {
+   "accel": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 120,
+    "solver_calls": 4,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.011945247650146484
+   },
+   "freeq": {
+    "covered": 9,
+    "total": 10,
+    "claimed": 10,
+    "max_test_cycles": 81,
+    "tests": 399,
+    "solver_calls": 4,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.01402902603149414
+   },
+   "statepool": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 5898,
+    "tests": 17694,
+    "solver_calls": 6,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.01711893081665039
+   },
+   "unroll": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 89,
+    "tests": 440,
+    "solver_calls": 4,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.014796972274780273
+   }
+  },
+  "FT_PROFILE": {
+   "accel": {
+    "covered": 37,
+    "total": 38,
+    "claimed": null,
+    "max_test_cycles": 8,
+    "tests": 73,
+    "solver_calls": 120,
+    "validated": 37,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 1.0796425342559814
+   },
+   "freeq": {
+    "covered": 36,
+    "total": 38,
+    "claimed": 37,
+    "max_test_cycles": 9,
+    "tests": 367,
+    "solver_calls": 424,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 4.116019010543823
+   },
+   "statepool": {
+    "covered": 31,
+    "total": 38,
+    "claimed": null,
+    "max_test_cycles": 23,
+    "tests": 2792,
+    "solver_calls": 4973,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.2721688747406006
+   },
+   "unroll": {
+    "covered": 37,
+    "total": 38,
+    "claimed": null,
+    "max_test_cycles": 9,
+    "tests": 305,
+    "solver_calls": 366,
+    "validated": 37,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 1.9723424911499023
+   }
+  },
+  "FT_PT1": {
+   "accel": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 72,
+    "solver_calls": 2,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.006091117858886719
+   },
+   "freeq": {
+    "covered": 4,
+    "total": 4,
+    "claimed": 4,
+    "max_test_cycles": 116,
+    "tests": 345,
+    "solver_calls": 2,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.4591372013092041
+   },
+   "statepool": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 8212,
+    "tests": 24633,
+    "solver_calls": 2,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.005690336227416992
+   },
+   "unroll": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 78,
+    "tests": 610,
+    "solver_calls": 8,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.1428520679473877
+   }
+  },
+  "FT_RMP": {
+   "accel": {
+    "covered": 12,
+    "total": 12,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 94,
+    "solver_calls": 25,
+    "validated": 12,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.02673196792602539
+   },
+   "freeq": {
+    "covered": 12,
+    "total": 12,
+    "claimed": 12,
+    "max_test_cycles": 71,
+    "tests": 349,
+    "solver_calls": 14,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.018500804901123047
+   },
+   "statepool": {
+    "covered": 12,
+    "total": 12,
+    "claimed": null,
+    "max_test_cycles": 115,
+    "tests": 13583,
+    "solver_calls": 14,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.015518903732299805
+   },
+   "unroll": {
+    "covered": 12,
+    "total": 12,
+    "claimed": null,
+    "max_test_cycles": 85,
+    "tests": 336,
+    "solver_calls": 14,
+    "validated": 12,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.012544631958007812
+   }
+  },
+  "FT_TN16": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 61,
+    "tests": 92,
+    "solver_calls": 3,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.016199111938476562
+   },
+   "freeq": {
+    "covered": 5,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 118,
+    "tests": 352,
+    "solver_calls": 16,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.2685208320617676
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 1372,
+    "tests": 21730,
+    "solver_calls": 9,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.03658294677734375
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 74,
+    "tests": 602,
+    "solver_calls": 65,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.42722129821777344
+   }
+  },
+  "FT_TN64": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 109,
+    "tests": 92,
+    "solver_calls": 3,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.008428096771240234
+   },
+   "freeq": {
+    "covered": 5,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 120,
+    "tests": 358,
+    "solver_calls": 64,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 3.0256118774414062
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 437,
+    "tests": 24045,
+    "solver_calls": 33,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.4507153034210205
+   },
+   "unroll": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 608,
+    "solver_calls": 507,
+    "validated": 5,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0030367374420166016
+   }
+  },
+  "FT_TN8": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 53,
+    "tests": 92,
+    "solver_calls": 3,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.006694793701171875
+   },
+   "freeq": {
+    "covered": 5,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 127,
+    "tests": 377,
+    "solver_calls": 8,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.05434417724609375
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 2864,
+    "tests": 22872,
+    "solver_calls": 5,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.01567840576171875
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 103,
+    "tests": 499,
+    "solver_calls": 17,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.07418274879455566
+   }
+  },
+  "GEN_PULSE": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 72,
+    "solver_calls": 2,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.005492210388183594
+   },
+   "freeq": {
+    "covered": 6,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 116,
+    "tests": 462,
+    "solver_calls": 3,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.00867605209350586
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 344,
+    "tests": 30311,
+    "solver_calls": 4,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.009346485137939453
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 157,
+    "tests": 469,
+    "solver_calls": 3,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.006902456283569336
+   }
+  },
+  "GEN_PW2": {
+   "accel": {
+    "covered": 12,
+    "total": 12,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 144,
+    "solver_calls": 7,
+    "validated": 12,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.016644716262817383
+   },
+   "freeq": {
+    "covered": 11,
+    "total": 12,
+    "claimed": 12,
+    "max_test_cycles": 60,
+    "tests": 652,
+    "solver_calls": 10,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.022579669952392578
+   },
+   "statepool": {
+    "covered": 12,
+    "total": 12,
+    "claimed": null,
+    "max_test_cycles": 2551,
+    "tests": 21675,
+    "solver_calls": 7,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.017706871032714844
+   },
+   "unroll": {
+    "covered": 12,
+    "total": 12,
+    "claimed": null,
+    "max_test_cycles": 63,
+    "tests": 619,
+    "solver_calls": 10,
+    "validated": 12,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.03004169464111328
+   }
+  },
+  "GEN_RMP": {
+   "accel": {
+    "covered": 16,
+    "total": 20,
+    "claimed": null,
+    "max_test_cycles": 8,
+    "tests": 35,
+    "solver_calls": 141,
+    "validated": 16,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.06573319435119629
+   },
+   "freeq": {
+    "covered": 16,
+    "total": 20,
+    "claimed": 18,
+    "max_test_cycles": 17,
+    "tests": 128,
+    "solver_calls": 731,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.45299839973449707
+   },
+   "statepool": {
+    "covered": 16,
+    "total": 20,
+    "claimed": null,
+    "max_test_cycles": 6,
+    "tests": 237,
+    "solver_calls": 723,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.24266672134399414
+   },
+   "unroll": {
+    "covered": 16,
+    "total": 20,
+    "claimed": null,
+    "max_test_cycles": 5,
+    "tests": 78,
+    "solver_calls": 195,
+    "validated": 16,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.824988842010498
+   }
+  },
+  "GEN_SQR": {
+   "accel": {
+    "covered": 21,
+    "total": 26,
+    "claimed": null,
+    "max_test_cycles": 6,
+    "tests": 20,
+    "solver_calls": 51,
+    "validated": 21,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.059058189392089844
+   },
+   "freeq": {
+    "covered": 21,
+    "total": 26,
+    "claimed": 23,
+    "max_test_cycles": 27,
+    "tests": 187,
+    "solver_calls": 1272,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.04701685905456543
+   },
+   "statepool": {
+    "covered": 23,
+    "total": 26,
+    "claimed": null,
+    "max_test_cycles": 44,
+    "tests": 1987,
+    "solver_calls": 3991,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.3052964210510254
+   },
+   "unroll": {
+    "covered": 21,
+    "total": 26,
+    "claimed": null,
+    "max_test_cycles": 3,
+    "tests": 89,
+    "solver_calls": 140,
+    "validated": 21,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.05685853958129883
+   }
+  },
+  "GEN_SQ": {
+   "accel": {
+    "covered": 3,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 24,
+    "solver_calls": 0,
+    "validated": 3,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.00021028518676757812
+   },
+   "freeq": {
+    "covered": 3,
+    "total": 4,
+    "claimed": 4,
+    "max_test_cycles": 161,
+    "tests": 321,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.001186370849609375
+   },
+   "statepool": {
+    "covered": 3,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 24054,
+    "tests": 24054,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0004565715789794922
+   },
+   "unroll": {
+    "covered": 3,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 400,
+    "tests": 400,
+    "solver_calls": 0,
+    "validated": 3,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.009789705276489258
+   }
+  },
+  "INTEGRATE": {
+   "accel": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 48,
+    "solver_calls": 1,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.002154111862182617
+   },
+   "freeq": {
+    "covered": 4,
+    "total": 4,
+    "claimed": 4,
+    "max_test_cycles": 137,
+    "tests": 272,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0042552947998046875
+   },
+   "statepool": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 16445,
+    "tests": 16446,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0031948089599609375
+   },
+   "unroll": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 150,
+    "tests": 298,
+    "solver_calls": 1,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0032444000244140625
+   }
+  },
+  "INTERLOCK_4": {
+   "accel": {
+    "covered": 5,
+    "total": 34,
+    "claimed": null,
+    "max_test_cycles": 22,
+    "tests": 1318,
+    "solver_calls": 2596,
+    "validated": 5,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.00452113151550293
+   },
+   "freeq": {
+    "covered": 5,
+    "total": 34,
+    "claimed": 5,
+    "max_test_cycles": 10,
+    "tests": 1811,
+    "solver_calls": 1889,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.004561901092529297
+   },
+   "statepool": {
+    "covered": 5,
+    "total": 34,
+    "claimed": null,
+    "max_test_cycles": 2,
+    "tests": 5,
+    "solver_calls": 6,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.004447460174560547
+   },
+   "unroll": {
+    "covered": 5,
+    "total": 34,
+    "claimed": null,
+    "max_test_cycles": 11,
+    "tests": 1977,
+    "solver_calls": 2900,
+    "validated": 5,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.004434823989868164
+   }
+  },
+  "MATRIX": {
+   "accel": {
+    "covered": 1,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 24,
+    "solver_calls": 0,
+    "validated": 1,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.00028634071350097656
+   },
+   "freeq": {
+    "covered": 1,
+    "total": 14,
+    "claimed": 1,
+    "max_test_cycles": 268,
+    "tests": 268,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0007107257843017578
+   },
+   "statepool": {
+    "covered": 1,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 5,
+    "tests": 5,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0002608299255371094
+   },
+   "unroll": {
+    "covered": 1,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 283,
+    "tests": 283,
+    "solver_calls": 0,
+    "validated": 1,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0002448558807373047
+   }
+  },
+  "M_D": {
+   "accel": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 116,
+    "solver_calls": 33,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.06346344947814941
+   },
+   "freeq": {
+    "covered": 10,
+    "total": 10,
+    "claimed": 10,
+    "max_test_cycles": 71,
+    "tests": 351,
+    "solver_calls": 20,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.04102659225463867
+   },
+   "statepool": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 1623,
+    "tests": 11349,
+    "solver_calls": 16,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.05826210975646973
+   },
+   "unroll": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 70,
+    "tests": 346,
+    "solver_calls": 20,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.04215383529663086
+   }
+  },
+  "M_TX": {
+   "accel": {
+    "covered": 18,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 46,
+    "tests": 575,
+    "solver_calls": 156,
+    "validated": 18,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.43767881393432617
+   },
+   "freeq": {
+    "covered": 17,
+    "total": 18,
+    "claimed": 18,
+    "max_test_cycles": 27,
+    "tests": 894,
+    "solver_calls": 88,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.332275390625
+   },
+   "statepool": {
+    "covered": 18,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 41,
+    "tests": 13041,
+    "solver_calls": 395,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 1.768632173538208
+   },
+   "unroll": {
+    "covered": 18,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 34,
+    "tests": 898,
+    "solver_calls": 81,
+    "validated": 18,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.3283424377441406
+   }
+  },
+  "M_T": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 72,
+    "solver_calls": 2,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.012714147567749023
+   },
+   "freeq": {
+    "covered": 6,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 113,
+    "tests": 782,
+    "solver_calls": 6,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.033222198486328125
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 300,
+    "tests": 46864,
+    "solver_calls": 7,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.05584883689880371
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 120,
+    "tests": 836,
+    "solver_calls": 8,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.04330039024353027
+   }
+  },
+  "ONTIME": {
+   "accel": {
+    "covered": 8,
+    "total": 8,
+    "claimed": null,
+    "max_test_cycles": 146,
+    "tests": 208,
+    "solver_calls": 16,
+    "validated": 8,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.02313971519470215
+   },
+   "freeq": {
+    "covered": 7,
+    "total": 8,
+    "claimed": 8,
+    "max_test_cycles": 83,
+    "tests": 655,
+    "solver_calls": 9,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.007889747619628906
+   },
+   "statepool": {
+    "covered": 7,
+    "total": 8,
+    "claimed": null,
+    "max_test_cycles": 68,
+    "tests": 8651,
+    "solver_calls": 4329,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.010019302368164062
+   },
+   "unroll": {
+    "covered": 7,
+    "total": 8,
+    "claimed": null,
+    "max_test_cycles": 8,
+    "tests": 2342,
+    "solver_calls": 2061,
+    "validated": 7,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.007338285446166992
+   }
+  },
+  "RMP_B": {
+   "accel": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 304,
+    "solver_calls": 20,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.08943867683410645
+   },
+   "freeq": {
+    "covered": 7,
+    "total": 10,
+    "claimed": 10,
+    "max_test_cycles": 66,
+    "tests": 330,
+    "solver_calls": 4,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.013659000396728516
+   },
+   "statepool": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 142,
+    "tests": 11006,
+    "solver_calls": 7,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0295867919921875
+   },
+   "unroll": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 26,
+    "tests": 755,
+    "solver_calls": 36,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.16276073455810547
+   }
+  },
+  "RMP_SOFT": {
+   "accel": {
+    "covered": 8,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 16,
+    "tests": 851,
+    "solver_calls": 1159,
+    "validated": 8,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.009738445281982422
+   },
+   "freeq": {
+    "covered": 6,
+    "total": 10,
+    "claimed": 9,
+    "max_test_cycles": 9,
+    "tests": 1109,
+    "solver_calls": 1380,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.020491600036621094
+   },
+   "statepool": {
+    "covered": 8,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 25,
+    "tests": 3744,
+    "solver_calls": 4255,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.012985467910766602
+   },
+   "unroll": {
+    "covered": 8,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 9,
+    "tests": 957,
+    "solver_calls": 1223,
+    "validated": 8,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.034104108810424805
+   }
+  },
+  "RMP_W": {
+   "accel": {
+    "covered": 14,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 120,
+    "solver_calls": 4,
+    "validated": 14,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.01555943489074707
+   },
+   "freeq": {
+    "covered": 14,
+    "total": 14,
+    "claimed": 14,
+    "max_test_cycles": 67,
+    "tests": 330,
+    "solver_calls": 4,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.01395726203918457
+   },
+   "statepool": {
+    "covered": 14,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 894,
+    "tests": 9819,
+    "solver_calls": 9,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.02570629119873047
+   },
+   "unroll": {
+    "covered": 14,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 62,
+    "tests": 307,
+    "solver_calls": 4,
+    "validated": 14,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.01209115982055664
+   }
+  },
+  "RTC_MS": {
+   "accel": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 48,
+    "solver_calls": 1,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.02135300636291504
+   },
+   "freeq": {
+    "covered": 4,
+    "total": 4,
+    "claimed": 4,
+    "max_test_cycles": 163,
+    "tests": 324,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 3.6367640495300293
+   },
+   "statepool": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 19874,
+    "tests": 19874,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.016769886016845703
+   },
+   "unroll": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 173,
+    "tests": 345,
+    "solver_calls": 1,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.018997907638549805
+   }
+  },
+  "SCHEDULER": {
+   "accel": {
+    "covered": 17,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 114,
+    "solver_calls": 10,
+    "validated": 17,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.020893096923828125
+   },
+   "freeq": {
+    "covered": 13,
+    "total": 18,
+    "claimed": 17,
+    "max_test_cycles": 85,
+    "tests": 414,
+    "solver_calls": 9,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.01493525505065918
+   },
+   "statepool": {
+    "covered": 17,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 14142,
+    "tests": 14178,
+    "solver_calls": 5,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.015057086944580078
+   },
+   "unroll": {
+    "covered": 17,
+    "total": 18,
+    "claimed": null,
+    "max_test_cycles": 86,
+    "tests": 416,
+    "solver_calls": 9,
+    "validated": 17,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.02825164794921875
+   }
+  },
+  "SEQUENCE_4": {
+   "accel": {
+    "covered": 40,
+    "total": 40,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 189,
+    "solver_calls": 77,
+    "validated": 40,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.2699851989746094
+   },
+   "freeq": {
+    "covered": 40,
+    "total": 40,
+    "claimed": 40,
+    "max_test_cycles": 31,
+    "tests": 330,
+    "solver_calls": 120,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.47035789489746094
+   },
+   "statepool": {
+    "covered": 40,
+    "total": 40,
+    "claimed": null,
+    "max_test_cycles": 214,
+    "tests": 6978,
+    "solver_calls": 245,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.41013550758361816
+   },
+   "unroll": {
+    "covered": 40,
+    "total": 40,
+    "claimed": null,
+    "max_test_cycles": 33,
+    "tests": 347,
+    "solver_calls": 120,
+    "validated": 40,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.4426233768463135
+   }
+  },
+  "SEQUENCE_8": {
+   "accel": {
+    "covered": 72,
+    "total": 72,
+    "claimed": null,
+    "max_test_cycles": 36,
+    "tests": 195,
+    "solver_calls": 359,
+    "validated": 72,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 4.578181982040405
+   },
+   "freeq": {
+    "covered": 72,
+    "total": 72,
+    "claimed": 72,
+    "max_test_cycles": 21,
+    "tests": 219,
+    "solver_calls": 590,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 8.237784624099731
+   },
+   "statepool": {
+    "covered": 72,
+    "total": 72,
+    "claimed": null,
+    "max_test_cycles": 68,
+    "tests": 3679,
+    "solver_calls": 1107,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 1.7062020301818848
+   },
+   "unroll": {
+    "covered": 72,
+    "total": 72,
+    "claimed": null,
+    "max_test_cycles": 21,
+    "tests": 216,
+    "solver_calls": 590,
+    "validated": 72,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 9.047028064727783
+   }
+  },
+  "SH_1": {
+   "accel": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 48,
+    "solver_calls": 1,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0027971267700195312
+   },
+   "freeq": {
+    "covered": 1,
+    "total": 2,
+    "claimed": 2,
+    "max_test_cycles": 187,
+    "tests": 373,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0009593963623046875
+   },
+   "statepool": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 19701,
+    "tests": 19704,
+    "solver_calls": 1,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.002971649169921875
+   },
+   "unroll": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 191,
+    "tests": 381,
+    "solver_calls": 1,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0022735595703125
+   }
+  },
+  "SIGNAL": {
+   "accel": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 72,
+    "solver_calls": 3,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.004568576812744141
+   },
+   "freeq": {
+    "covered": 4,
+    "total": 4,
+    "claimed": 4,
+    "max_test_cycles": 139,
+    "tests": 416,
+    "solver_calls": 2,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0063626766204833984
+   },
+   "statepool": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 11796,
+    "tests": 23598,
+    "solver_calls": 2,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.005645275115966797
+   },
+   "unroll": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 136,
+    "tests": 407,
+    "solver_calls": 2,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.00464940071105957
+   }
+  },
+  "TC_MS": {
+   "accel": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 24,
+    "solver_calls": 0,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.00017642974853515625
+   },
+   "freeq": {
+    "covered": 2,
+    "total": 2,
+    "claimed": 2,
+    "max_test_cycles": 400,
+    "tests": 400,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0062296390533447266
+   },
+   "statepool": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 24983,
+    "tests": 24983,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.000156402587890625
+   },
+   "unroll": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 400,
+    "tests": 400,
+    "solver_calls": 0,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.0002753734588623047
+   }
+  },
+  "TC_S": {
+   "accel": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 24,
+    "solver_calls": 0,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.00016045570373535156
+   },
+   "freeq": {
+    "covered": 2,
+    "total": 2,
+    "claimed": 2,
+    "max_test_cycles": 343,
+    "tests": 343,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0008153915405273438
+   },
+   "statepool": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 24271,
+    "tests": 24271,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.000186920166015625
+   },
+   "unroll": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 400,
+    "tests": 400,
+    "solver_calls": 0,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.00024056434631347656
+   }
+  },
+  "TC_US": {
+   "accel": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 24,
+    "solver_calls": 0,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.00012731552124023438
+   },
+   "freeq": {
+    "covered": 2,
+    "total": 2,
+    "claimed": 2,
+    "max_test_cycles": 400,
+    "tests": 400,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0010366439819335938
+   },
+   "statepool": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 24389,
+    "tests": 24389,
+    "solver_calls": 0,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0001347064971923828
+   },
+   "unroll": {
+    "covered": 2,
+    "total": 2,
+    "claimed": null,
+    "max_test_cycles": 400,
+    "tests": 400,
+    "solver_calls": 0,
+    "validated": 2,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.00012063980102539062
+   }
+  },
+  "TMAX": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 72,
+    "solver_calls": 4,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.01407003402709961
+   },
+   "freeq": {
+    "covered": 6,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 68,
+    "tests": 538,
+    "solver_calls": 8,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.032109737396240234
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 3747,
+    "tests": 26222,
+    "solver_calls": 5,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.014010190963745117
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 83,
+    "tests": 412,
+    "solver_calls": 8,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.020334482192993164
+   }
+  },
+  "TOF_1": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 96,
+    "solver_calls": 3,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.005576372146606445
+   },
+   "freeq": {
+    "covered": 5,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 119,
+    "tests": 473,
+    "solver_calls": 3,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.005851030349731445
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 232,
+    "tests": 27236,
+    "solver_calls": 6,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.015439033508300781
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 121,
+    "tests": 484,
+    "solver_calls": 3,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.010421514511108398
+   }
+  },
+  "TONOF": {
+   "accel": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 72,
+    "solver_calls": 3,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.00647425651550293
+   },
+   "freeq": {
+    "covered": 3,
+    "total": 4,
+    "claimed": 4,
+    "max_test_cycles": 131,
+    "tests": 391,
+    "solver_calls": 2,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0034160614013671875
+   },
+   "statepool": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 3,
+    "tests": 10,
+    "solver_calls": 2,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.005831480026245117
+   },
+   "unroll": {
+    "covered": 4,
+    "total": 4,
+    "claimed": null,
+    "max_test_cycles": 164,
+    "tests": 491,
+    "solver_calls": 2,
+    "validated": 4,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.005106210708618164
+   }
+  },
+  "TP_1D": {
+   "accel": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 120,
+    "solver_calls": 4,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.009168386459350586
+   },
+   "freeq": {
+    "covered": 8,
+    "total": 10,
+    "claimed": 10,
+    "max_test_cycles": 113,
+    "tests": 672,
+    "solver_calls": 5,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.010694742202758789
+   },
+   "statepool": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 5882,
+    "tests": 35301,
+    "solver_calls": 9,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.016406536102294922
+   },
+   "unroll": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 130,
+    "tests": 648,
+    "solver_calls": 5,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.010076761245727539
+   }
+  },
+  "TP_1": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 96,
+    "solver_calls": 3,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.01285409927368164
+   },
+   "freeq": {
+    "covered": 5,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 109,
+    "tests": 436,
+    "solver_calls": 3,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0066297054290771484
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 5075,
+    "tests": 30443,
+    "solver_calls": 6,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.01592087745666504
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 122,
+    "tests": 485,
+    "solver_calls": 3,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.021001338958740234
+   }
+  },
+  "TP_X": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 96,
+    "solver_calls": 4,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.015454292297363281
+   },
+   "freeq": {
+    "covered": 5,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 123,
+    "tests": 854,
+    "solver_calls": 6,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.009890556335449219
+   },
+   "statepool": {
+    "covered": 3,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 10205,
+    "tests": 40816,
+    "solver_calls": 2,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.002299070358276367
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 162,
+    "tests": 805,
+    "solver_calls": 6,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.012408733367919922
+   }
+  },
+  "TUNE2": {
+   "accel": {
+    "covered": 27,
+    "total": 28,
+    "claimed": null,
+    "max_test_cycles": 16,
+    "tests": 780,
+    "solver_calls": 1749,
+    "validated": 27,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.1578230857849121
+   },
+   "freeq": {
+    "covered": 25,
+    "total": 28,
+    "claimed": 27,
+    "max_test_cycles": 8,
+    "tests": 1183,
+    "solver_calls": 1022,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.07467174530029297
+   },
+   "statepool": {
+    "covered": 27,
+    "total": 28,
+    "claimed": null,
+    "max_test_cycles": 1106,
+    "tests": 11075,
+    "solver_calls": 37,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.07367658615112305
+   },
+   "unroll": {
+    "covered": 27,
+    "total": 28,
+    "claimed": null,
+    "max_test_cycles": 8,
+    "tests": 1021,
+    "solver_calls": 1078,
+    "validated": 27,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.058112382888793945
+   }
+  },
+  "TUNE": {
+   "accel": {
+    "covered": 20,
+    "total": 20,
+    "claimed": null,
+    "max_test_cycles": 32,
+    "tests": 652,
+    "solver_calls": 100,
+    "validated": 20,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.421356201171875
+   },
+   "freeq": {
+    "covered": 17,
+    "total": 20,
+    "claimed": 19,
+    "max_test_cycles": 7,
+    "tests": 1021,
+    "solver_calls": 797,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.05338406562805176
+   },
+   "statepool": {
+    "covered": 17,
+    "total": 20,
+    "claimed": null,
+    "max_test_cycles": 23,
+    "tests": 3408,
+    "solver_calls": 2944,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.049991607666015625
+   },
+   "unroll": {
+    "covered": 19,
+    "total": 20,
+    "claimed": null,
+    "max_test_cycles": 8,
+    "tests": 845,
+    "solver_calls": 857,
+    "validated": 19,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.16003799438476562
+   }
+  },
+  "_RMP_B": {
+   "accel": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 164,
+    "solver_calls": 19,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.044347286224365234
+   },
+   "freeq": {
+    "covered": 3,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 89,
+    "tests": 354,
+    "solver_calls": 3,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.010141372680664062
+   },
+   "statepool": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 2183,
+    "tests": 15272,
+    "solver_calls": 3,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.014075756072998047
+   },
+   "unroll": {
+    "covered": 6,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 26,
+    "tests": 943,
+    "solver_calls": 80,
+    "validated": 6,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.36588358879089355
+   }
+  },
+  "_RMP_NEXT": {
+   "accel": {
+    "covered": 26,
+    "total": 26,
+    "claimed": null,
+    "max_test_cycles": 26,
+    "tests": 459,
+    "solver_calls": 133,
+    "validated": 26,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.7053186893463135
+   },
+   "freeq": {
+    "covered": 23,
+    "total": 26,
+    "claimed": 26,
+    "max_test_cycles": 18,
+    "tests": 606,
+    "solver_calls": 49,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.2635047435760498
+   },
+   "statepool": {
+    "covered": 26,
+    "total": 26,
+    "claimed": null,
+    "max_test_cycles": 301,
+    "tests": 8396,
+    "solver_calls": 75,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.1687922477722168
+   },
+   "unroll": {
+    "covered": 26,
+    "total": 26,
+    "claimed": null,
+    "max_test_cycles": 16,
+    "tests": 771,
+    "solver_calls": 79,
+    "validated": 26,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.4220247268676758
+   }
+  },
+  "_RMP_W": {
+   "accel": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 48,
+    "tests": 96,
+    "solver_calls": 3,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.008764505386352539
+   },
+   "freeq": {
+    "covered": 9,
+    "total": 10,
+    "claimed": 10,
+    "max_test_cycles": 98,
+    "tests": 292,
+    "solver_calls": 2,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.008081436157226562
+   },
+   "statepool": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 1416,
+    "tests": 12730,
+    "solver_calls": 5,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.011306285858154297
+   },
+   "unroll": {
+    "covered": 10,
+    "total": 10,
+    "claimed": null,
+    "max_test_cycles": 81,
+    "tests": 319,
+    "solver_calls": 3,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": false,
+    "t_last": 0.009327888488769531
+   }
+  }
+ },
+ "own": {
+  "batch_counter": {
+   "accel": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 40,
+    "tests": 770,
+    "solver_calls": 1864,
+    "validated": 5,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.3368716239929199
+   },
+   "freeq": {
+    "covered": 5,
+    "total": 6,
+    "claimed": 6,
+    "max_test_cycles": 32,
+    "tests": 1423,
+    "solver_calls": 392,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.16284561157226562
+   },
+   "statepool": {
+    "covered": 4,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 3,
+    "tests": 8,
+    "solver_calls": 13,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.0052297115325927734
+   },
+   "unroll": {
+    "covered": 5,
+    "total": 6,
+    "claimed": null,
+    "max_test_cycles": 24,
+    "tests": 677,
+    "solver_calls": 470,
+    "validated": 5,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.14855670928955078
+   }
+  },
+  "conveyor": {
+   "accel": {
+    "covered": 14,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 13002,
+    "tests": 324,
+    "solver_calls": 351,
+    "validated": 14,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 3.0637176036834717
+   },
+   "freeq": {
+    "covered": 11,
+    "total": 14,
+    "claimed": 14,
+    "max_test_cycles": 75,
+    "tests": 518,
+    "solver_calls": 132,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 7.291336297988892
+   },
+   "statepool": {
+    "covered": 12,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 302,
+    "tests": 724,
+    "solver_calls": 2179,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 1.7347817420959473
+   },
+   "unroll": {
+    "covered": 11,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 25,
+    "tests": 94,
+    "solver_calls": 549,
+    "validated": 11,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 8.803136825561523
+   }
+  },
+  "garage_door": {
+   "accel": {
+    "covered": 34,
+    "total": 36,
+    "claimed": null,
+    "max_test_cycles": 62521,
+    "tests": 1105,
+    "solver_calls": 1500,
+    "validated": 34,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 19.678378105163574
+   },
+   "freeq": {
+    "covered": 28,
+    "total": 36,
+    "claimed": 35,
+    "max_test_cycles": 11,
+    "tests": 2553,
+    "solver_calls": 2065,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 3.250786781311035
+   },
+   "statepool": {
+    "covered": 33,
+    "total": 36,
+    "claimed": null,
+    "max_test_cycles": 4645,
+    "tests": 77140,
+    "solver_calls": 18,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 17.549084424972534
+   },
+   "unroll": {
+    "covered": 28,
+    "total": 36,
+    "claimed": null,
+    "max_test_cycles": 15,
+    "tests": 1444,
+    "solver_calls": 4078,
+    "validated": 28,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.45186734199523926
+   }
+  },
+  "ped_crossing": {
+   "accel": {
+    "covered": 29,
+    "total": 30,
+    "claimed": null,
+    "max_test_cycles": 6072,
+    "tests": 298,
+    "solver_calls": 641,
+    "validated": 29,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 27.538989067077637
+   },
+   "freeq": {
+    "covered": 16,
+    "total": 30,
+    "claimed": 29,
+    "max_test_cycles": 9,
+    "tests": 2083,
+    "solver_calls": 1606,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.09787392616271973
+   },
+   "statepool": {
+    "covered": 29,
+    "total": 30,
+    "claimed": null,
+    "max_test_cycles": 5299,
+    "tests": 52679,
+    "solver_calls": 24704,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 19.851948499679565
+   },
+   "unroll": {
+    "covered": 16,
+    "total": 30,
+    "claimed": null,
+    "max_test_cycles": 18,
+    "tests": 1535,
+    "solver_calls": 3279,
+    "validated": 16,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.04500746726989746
+   }
+  },
+  "pump_alt": {
+   "accel": {
+    "covered": 14,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 61254,
+    "tests": 555,
+    "solver_calls": 52,
+    "validated": 14,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 1.1937005519866943
+   },
+   "freeq": {
+    "covered": 10,
+    "total": 14,
+    "claimed": 14,
+    "max_test_cycles": 83,
+    "tests": 498,
+    "solver_calls": 5,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.01552724838256836
+   },
+   "statepool": {
+    "covered": 11,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 802,
+    "tests": 1906,
+    "solver_calls": 7024,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 4.506890773773193
+   },
+   "unroll": {
+    "covered": 10,
+    "total": 14,
+    "claimed": null,
+    "max_test_cycles": 23,
+    "tests": 69,
+    "solver_calls": 530,
+    "validated": 10,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.004443645477294922
+   }
+  },
+  "star_delta": {
+   "accel": {
+    "covered": 26,
+    "total": 28,
+    "claimed": null,
+    "max_test_cycles": 9016,
+    "tests": 1116,
+    "solver_calls": 1452,
+    "validated": 26,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 1.4010210037231445
+   },
+   "freeq": {
+    "covered": 15,
+    "total": 28,
+    "claimed": 26,
+    "max_test_cycles": 9,
+    "tests": 2169,
+    "solver_calls": 1887,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.04319477081298828
+   },
+   "statepool": {
+    "covered": 26,
+    "total": 28,
+    "claimed": null,
+    "max_test_cycles": 11145,
+    "tests": 28308,
+    "solver_calls": 28726,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 35.203590631484985
+   },
+   "unroll": {
+    "covered": 15,
+    "total": 28,
+    "claimed": null,
+    "max_test_cycles": 11,
+    "tests": 756,
+    "solver_calls": 1287,
+    "validated": 15,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.016347408294677734
+   }
+  },
+  "tank_fill": {
+   "accel": {
+    "covered": 27,
+    "total": 28,
+    "claimed": null,
+    "max_test_cycles": 18015,
+    "tests": 2215,
+    "solver_calls": 2956,
+    "validated": 27,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.7191259860992432
+   },
+   "freeq": {
+    "covered": 13,
+    "total": 28,
+    "claimed": 27,
+    "max_test_cycles": 10,
+    "tests": 3467,
+    "solver_calls": 2774,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 0.04468512535095215
+   },
+   "statepool": {
+    "covered": 27,
+    "total": 28,
+    "claimed": null,
+    "max_test_cycles": 7140,
+    "tests": 38840,
+    "solver_calls": 52861,
+    "validated": null,
+    "validation_failures": null,
+    "monotone": null,
+    "t_last": 31.899781465530396
+   },
+   "unroll": {
+    "covered": 13,
+    "total": 28,
+    "claimed": null,
+    "max_test_cycles": 12,
+    "tests": 2701,
+    "solver_calls": 5884,
+    "validated": 13,
+    "validation_failures": [],
+    "monotone": true,
+    "t_last": 0.044774532318115234
+   }
+  }
+ }
+}

@@ -24,8 +24,9 @@ from collections import deque
 
 import z3
 
+from .cval import ADD, MUL
 from .fblib import FB_TYPES
-from .interp import Interp, State
+from .interp import Interp, State, NOW
 
 
 class Budget:
@@ -60,9 +61,15 @@ class EngineBase:
         self.witness = {}            # (bid, outcome) -> first test covering it
 
     # ---- shared helpers
-    def note_cov(self, path, budget):
+    def note_cov(self, path, budget, test=None):
+        """Record coverage; `test` (segment form [(inputs, repeat)]) becomes the witness of
+        every outcome it covers first. The witness set is the engine's reduced test suite."""
         new = False
         for b in path:
+            if test is not None and b not in self.witness:
+                if callable(test):
+                    test = test()
+                self.witness[b] = test
             if b not in self.covered:
                 self.covered[b] = budget.elapsed()
                 new = True
@@ -130,7 +137,17 @@ class EngineBase:
             "cycles_executed": self.n_cycles,
             "max_test_cycles": self.max_depth_cycles,
             "covered_set": sorted(self.covered),
+            "suite": self.suite(),
         }
+
+    def suite(self):
+        """Distinct witness tests in segment form [(inputs, repeat), ...]."""
+        out, seen = [], set()
+        for t in self.witness.values():
+            if id(t) not in seen:
+                seen.add(id(t))
+                out.append([[dict(i), r] for i, r in t])
+        return out
 
 
 class RoundRobin:
@@ -165,6 +182,10 @@ def _mval(model, sym, default):
         return False
     if z3.is_int_value(v):
         return v.as_long()
+    if z3.is_rational_value(v):
+        return float(v.as_fraction())
+    if z3.is_algebraic_value(v):
+        return float(v.approx(10).as_fraction())
     return default
 
 
@@ -184,32 +205,69 @@ class SegmentConcolic(EngineBase):
         self.max_total_cycles = 10**7
         self.fast_forward = self.compress
         self.rr_ratio = int(os.environ.get("RR_RATIO", 8))
-        self.validate_max = 3_000_000
+        self.validate_max = 400_000      # per witness test (cycle-by-cycle replay)
+        self.validate_seconds = 60
         self.max_segments = max_segments
         self.max_cycles = max_cycles
         self.seen = set()
+        from .monotone import check
+        self.monotone, self.mono_reasons = check(prog)   # guards concrete fast-forward
+        self.use_splits = True
 
     # ---- execution
-    def _advance_all(self, st, kpair):
+    @staticmethod
+    def _is_int(c):
+        return isinstance(c, int) and not isinstance(c, bool)
+
+    def signature(self, prev, st, path):
+        """Stutter signature of one cycle: path, non-integer state, the per-cycle *delta* of
+        every integer variable (affine evolution, e.g. the clock or `cnt := cnt + 1`), and the
+        discrete (non-ET) fields of standard FBs. Equal signatures on consecutive cycles mean
+        the cycles are identical up to affine growth of integers and timer ET."""
+        nonnum, delta = [], []
+        pv = prev.v
+        for k, p in st.v.items():
+            c = p[0]
+            if self._is_int(c) and k in pv and self._is_int(pv[k][0]):
+                delta.append((k, c - pv[k][0]))
+            else:
+                nonnum.append((k, c))
+        nonnum.sort()
+        delta.sort()
+        fbd = []
+        for inst in sorted(st.fb):
+            t, f = st.fb[inst]
+            skip = FB_TYPES[t].TIME_FIELDS
+            fbd.append(tuple((n, p[0]) for n, p in sorted(f.items()) if n not in skip))
+        return (path, tuple(nonnum), tuple(delta), tuple(fbd))
+
+    def _advance_all(self, st, kpair, delta):
+        """State after k more stutter cycles: FB timers via advance(), integers affinely."""
         for _, (t, f) in st.fb.items():
             FB_TYPES[t].advance(f, kpair, self.it.dt)
+        if kpair[1] is None and kpair[0] == 0:
+            return
+        for k, d in delta:
+            if d != 0 and k in st.v:
+                st.v[k] = ADD(st.v[k], MUL(kpair, (d, None)))
 
-    def _fast_forward(self, st, cin, path, disc, remaining):
+    def _fast_forward(self, st, cin, sig, remaining):
         """Concrete time acceleration. `st` is the state after a confirmed stutter cycle.
-        Find the largest j <= remaining such that the j-th next cycle still has the same path
-        and discrete state; by monotonicity of timer predicates in elapsed time, all cycles in
-        between then stutter too. Gallop + binary search: O(log j) executed cycles."""
+        Find the largest j <= remaining such that the j-th next cycle still has the same
+        signature; by monotonicity of the (affine / min-saturated) time predicates, all cycles
+        in between then stutter too. Gallop + binary search: O(log j) executed cycles."""
         it = self.it
+        delta = sig[2]
 
         def probe(j):
             s = st.copy()
-            self._advance_all(s, (j - 1, None))
+            self._advance_all(s, (j - 1, None), delta)
             start = s.copy()
             rec = []
             it.cycle(s, cin, rec)
             self.n_cycles += 1
-            ok = tuple((b, o) for b, o, *_ in rec) == path and s.key(exclude_time=True) == disc
-            return ok, start, s
+            path = tuple((b, o) for b, o, *_ in rec)
+            return self.signature(start, s, path) == sig, start, s
 
         lo, best, hi, j = 0, None, None, 1
         while True:
@@ -234,8 +292,9 @@ class SegmentConcolic(EngineBase):
     def execute(self, test, budget):
         it = self.it
         st = it.init_state()
-        groups = []  # [seg, first_start_state, last_start_state, pathsig, end_disc_key, length]
+        groups = []  # [seg, first_start_state, last_start_state, signature, length]
         cov = set()
+        ff_ok = self.fast_forward and self.monotone
         for k, (inp, rep) in enumerate(test):
             cin = {n: (v, None) for n, v in inp.items()}
             r = 0
@@ -247,27 +306,25 @@ class SegmentConcolic(EngineBase):
                 r += 1
                 path = tuple((b, o) for b, o, *_ in rec)
                 cov.update(path)
-                disc = st.key(exclude_time=True) if self.compress else None
+                sig = self.signature(start, st, path) if self.compress else None
                 g = groups[-1] if groups else None
-                if self.compress and g and g[0] == k and g[3] == path and g[4] == disc:
+                if self.compress and g and g[0] == k and g[3] == sig:
                     g[2] = start
-                    g[5] += 1
-                    if self.fast_forward and r < rep:
-                        res = self._fast_forward(st, cin, path, disc, rep - r)
+                    g[4] += 1
+                    if ff_ok and r < rep:
+                        res = self._fast_forward(st, cin, sig, rep - r)
                         if res is not None:
                             j, lstart, end = res
                             g[2] = lstart
-                            g[5] += j
+                            g[4] += j
                             st = end
                             r += j
                 else:
-                    groups.append([k, start, start, path, disc, 1])
+                    groups.append([k, start, start, sig, 1])
         total = sum(r for _, r in test)
         self.max_depth_cycles = max(self.max_depth_cycles, total)
         self.tests.append(test)
-        new = self.note_cov(cov, budget)
-        for b in cov:
-            self.witness.setdefault(b, test)
+        new = self.note_cov(cov, budget, test)
 
         # symbolic pass: first cycle of every group, plus last cycle of runs with symbolic length
         insyms = {}
@@ -279,7 +336,7 @@ class SegmentConcolic(EngineBase):
                 trace.append(("A", c))
         runvars = {}
         sym = it.init_state()
-        for gi, (k, first, last, _, _, m) in enumerate(groups):
+        for gi, (k, first, last, sig, m) in enumerate(groups):
             inp = {n: (test[k][0][n], insyms[k][n]) for n in test[k][0]}
             s_state = sym.merge_concrete(first)
             rec = []
@@ -289,14 +346,73 @@ class SegmentConcolic(EngineBase):
                 L = z3.Int(f"L{gi}")
                 runvars[gi] = L
                 trace.append(("A", z3.And(L >= 2, L <= self.max_run)))
-                self._advance_all(s_state, (m - 2, L - 2))
+                self._advance_all(s_state, (m - 2, L - 2), sig[2])
                 s_state = s_state.merge_concrete(last)
                 rec = []
                 it.cycle(s_state, inp, rec)
                 trace += [("B", b, o, e, gi, soft) for b, o, e, soft in rec if e is not None]
             sym = s_state
-        return dict(test=test, trace=trace, groups=[(g[0], g[5]) for g in groups],
+        return dict(test=test, trace=trace, groups=[(g[0], g[4]) for g in groups],
                     insyms=insyms, runvars=runvars, new=new)
+
+    def trace_outputs(self, test, max_cycles=None):
+        """Outputs (VAR_OUTPUT values) at every *executed* cycle of a test, keyed by cycle
+        index; uses fast-forward when the program passes the monotonicity check (skipped
+        cycles are stutter cycles). The last cycle of every segment is always executed."""
+        it = self.it
+        keys = it.output_keys
+        st = it.init_state()
+        out = {}
+        idx = 0
+        ff_ok = self.fast_forward and self.monotone
+        n0 = self.n_cycles
+        for k, (inp, rep) in enumerate(test):
+            cin = {n: (v, None) for n, v in inp.items()}
+            r = 0
+            prev_sig = None
+            while r < rep:
+                start = st.copy()
+                rec = []
+                it.cycle(st, cin, rec)
+                r += 1
+                idx += 1
+                out[idx] = tuple(st.v[x][0] for x in keys)
+                if max_cycles and self.n_cycles - n0 >= max_cycles:
+                    return out
+                self.n_cycles += 1
+                if ff_ok and r < rep:
+                    sig = self.signature(start, st, tuple((b, o) for b, o, *_ in rec))
+                    if sig == prev_sig:
+                        res = self._fast_forward(st, cin, sig, rep - r)
+                        if res is not None:
+                            j, _, end = res
+                            st = end
+                            r += j
+                            idx += j
+                            out[idx] = tuple(st.v[x][0] for x in keys)
+                    prev_sig = sig
+        return out
+
+    def splits(self, ex):
+        """Exploration move: split a segment inside one of its runs so that inputs can change
+        in the middle of a waiting phase (the new boundary's position is itself symbolic,
+        because both halves become runs with their own length variables)."""
+        out = []
+        test, groups = ex["test"], ex["groups"]
+        if len(test) + 2 > self.max_segments:
+            return out
+        offset = {}
+        for gi, (k, m) in enumerate(groups):
+            before = offset.get(k, 0)
+            offset[k] = before + m
+            if m >= 6:
+                # three-way split: lets the solver both *release* and *re-press* an input
+                # inside the waiting phase (e.g. a new rising edge on a held button)
+                c1, c2 = before + m // 3, before + (2 * m) // 3
+                inp, rep = test[k]
+                out.append(test[:k] + [(dict(inp), c1), (dict(inp), c2 - c1), (dict(inp), rep - c2)]
+                           + test[k + 1:])
+        return out
 
     def rebuild(self, ex, model):
         test, groups = ex["test"], ex["groups"]
@@ -346,6 +462,9 @@ class SegmentConcolic(EngineBase):
             ext = self.extend(test)
             if ext is not None:
                 pq.push("ext", len(test), ext)
+            if self.compress and self.use_splits and ex["new"]:
+                for child in self.splits(ex):
+                    pq.push("ext", 0, child)   # splits first among exploration moves
 
         submit(init, 0)
         while pq and not budget.out():
@@ -375,15 +494,18 @@ class SegmentConcolic(EngineBase):
         self.log.append((budget.elapsed(), len(self.covered)))
         r = self.result()
         r.update(self.validate(self.validate_max))
+        r["monotone"] = self.monotone
+        r["mono_reasons"] = self.mono_reasons
         return r
 
     def validate(self, max_cycles=3_000_000):
         """Ground-truth check: replay every witness test cycle-by-cycle WITHOUT fast-forward
         and confirm it covers the branch outcome it was credited for."""
         bad, skipped, cache = [], 0, {}
+        t0 = time.time()
         for b, test in self.witness.items():
             n = sum(r for _, r in test)
-            if n > max_cycles:
+            if n > max_cycles or time.time() - t0 > self.validate_seconds:
                 skipped += 1
                 continue
             k = id(test)
@@ -417,7 +539,7 @@ class StatePool(EngineBase):
         it = self.it
         init = it.init_state()
         pool = deque([(init, [])])
-        seen = {init.key()}
+        seen = {init.key(exclude=(NOW,))}
         while pool and not budget.out():
             st0, prefix = pool.popleft()
             work = [it.default_inputs()]
@@ -438,9 +560,9 @@ class StatePool(EngineBase):
                 test = prefix + [inp]
                 self.tests.append(test)
                 self.max_depth_cycles = max(self.max_depth_cycles, len(test))
-                self.note_cov([(b, o) for b, o, *_ in rec], budget)
+                self.note_cov([(b, o) for b, o, *_ in rec], budget, lambda: [(i, 1) for i in test])
                 stc = st.concrete()
-                h = stc.key()
+                h = stc.key(exclude=(NOW,))   # the PLC clock is not a program variable
                 if h not in seen:
                     seen.add(h)
                     pool.append((stc, test))
@@ -483,9 +605,18 @@ class FreeQ(EngineBase):
         for c, (inp, choice) in enumerate(test):
             insym = {d.name: it.input_sym(d.name, f"c{c}") for d in it.inputs}
             qs = {t: (z3.Bool(f"q@{c}@{t}"), z3.Int(f"et@{c}@{t}")) for t in it.timer_insts}
-            syms.append((insym, qs))
+            syms.append((insym, qs, z3.Int(f"now@{c}")))
             for con in self.input_constraints(insym):
                 trace.append(("A", con))
+
+            now_sym = z3.Int(f"now@{c}")
+            trace.append(("A", now_sym >= 0))
+            cur = {}
+
+            def clock(now, c=c, choice=choice, now_sym=now_sym, cur=cur):
+                return (choice.get("__CLOCK__", now[0]), now_sym)
+
+            it.clock_hook = clock
 
             def hook(inst, typ, fields, c=c, choice=choice, qs=qs):
                 if inst in qs:
@@ -496,6 +627,7 @@ class FreeQ(EngineBase):
 
             rec = []
             it.cycle(st, {n: (inp[n], insym[n]) for n in inp}, rec, hook=hook)
+            it.clock_hook = None
             abs_cov.update((b, o) for b, o, *_ in rec)
             trace += [("B", b, o, e, c, soft) for b, o, e, soft in rec if e is not None]
         self.n_cycles += len(test)
@@ -506,7 +638,7 @@ class FreeQ(EngineBase):
         real_cov, _ = self.concrete_run([inp for inp, _ in test])
         if not abs_cov <= real_cov:
             self.infeasible += 1
-        self.note_cov(real_cov, budget)
+        self.note_cov(real_cov, budget, [(inp, 1) for inp, _ in test])
         return dict(test=test, trace=trace, syms=syms)
 
     def run(self):
@@ -549,10 +681,13 @@ class FreeQ(EngineBase):
                 continue
             child = []
             for c, (inp, choice) in enumerate(ex["test"]):
-                insym, qs = ex["syms"][c]
+                insym, qs, nsym = ex["syms"][c]
                 ninp = {n: _mval(m, insym[n], v) for n, v in inp.items()}
                 nch = {t: (_mval(m, qs[t][0], choice.get(t, (False, 0))[0]),
                            _mval(m, qs[t][1], choice.get(t, (False, 0))[1])) for t in qs}
+                nv = _mval(m, nsym, None)
+                if nv is not None:
+                    nch["__CLOCK__"] = nv
                 child.append((ninp, nch))
             submit(child)
         self.log.append((budget.elapsed(), len(self.covered)))

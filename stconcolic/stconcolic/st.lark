@@ -1,31 +1,48 @@
-// Subset of IEC 61131-3 Structured Text sufficient for typical PLC control programs.
+// Subset of IEC 61131-3 Structured Text (PROGRAM / FUNCTION_BLOCK / FUNCTION).
 start: pou+
 
-pou: POU_KIND NAME var_block* stmt_list END_POU
-POU_KIND.3: /\b(PROGRAM|FUNCTION_BLOCK)\b/i
-END_POU.3: /\b(END_PROGRAM|END_FUNCTION_BLOCK)\b/i
+pou: POU_KIND NAME (":" type_spec)? var_block* stmt_list END_POU
+POU_KIND.3: /\b(PROGRAM|FUNCTION_BLOCK|FUNCTION)\b/i
+END_POU.3: /\b(END_PROGRAM|END_FUNCTION_BLOCK|END_FUNCTION)\b/i
 
-var_block: VAR_KIND var_decl* END_VAR
-VAR_KIND.3: /\b(VAR_INPUT|VAR_OUTPUT|VAR_IN_OUT|VAR_TEMP|VAR_GLOBAL|VAR)\b/i
+var_block: VAR_KIND VAR_QUAL? var_decl* END_VAR
+VAR_KIND.3: /\b(VAR_INPUT|VAR_OUTPUT|VAR_IN_OUT|VAR_TEMP|VAR_GLOBAL|VAR_EXTERNAL|VAR)\b/i
+VAR_QUAL.3: /\b(CONSTANT|RETAIN|PERSISTENT|NON_RETAIN)\b/i
 END_VAR.3: /\bEND_VAR\b/i
-var_decl: NAME ("," NAME)* ":" NAME (":=" expr)? ";"
+var_decl: NAME ("," NAME)* ":" type_spec (":=" init)? ";"
+?init: expr | "[" expr ("," expr)* "]" -> array_init
+type_spec: NAME                                            -> t_simple
+         | ARRAY "[" sint ".." sint "]" OF NAME             -> t_array
+         | NAME "[" SIGNED_INT "]"                          -> t_string
+sint: SIGNED_INT       -> sint_pos
+    | "-" SIGNED_INT   -> sint_neg
 
 stmt_list: stmt*
-?stmt: assign | fbcall | if_stmt | case_stmt | for_stmt | empty
+?stmt: assign | callstmt | if_stmt | case_stmt | for_stmt | while_stmt | repeat_stmt
+     | return_stmt | exit_stmt | empty
 empty: ";"
 assign: lvalue ":=" expr ";"
-lvalue: NAME ("." NAME)*
-fbcall: NAME "(" [arg ("," arg)*] ")" ";"
-arg: NAME ":=" expr
+lvalue: NAME selector*
+?selector: "." NAME            -> sel_field
+         | "." SIGNED_INT      -> sel_bit
+         | "[" expr "]"        -> sel_index
+callstmt: lvalue "(" [arg ("," arg)*] ")" ";"
+arg: NAME ":=" expr            -> arg_in
+   | NAME "=>" lvalue          -> arg_out
+   | expr                      -> arg_pos
 
-if_stmt: IF expr THEN stmt_list elsif* else_part? END_IF ";"
+if_stmt: IF expr THEN stmt_list elsif* else_part? END_IF ";"?
 elsif: ELSIF expr THEN stmt_list
 else_part: ELSE stmt_list
-case_stmt: CASE expr OF case_arm+ else_part? END_CASE ";"
+case_stmt: CASE expr OF case_arm+ else_part? END_CASE ";"?
 case_arm: case_label ("," case_label)* ":" stmt_list
-case_label: SIGNED_INT                     -> label_single
-          | SIGNED_INT ".." SIGNED_INT     -> label_range
-for_stmt: FOR NAME ":=" expr TO expr (BY expr)? DO stmt_list END_FOR ";"
+case_label: sint                   -> label_single
+          | sint ".." sint         -> label_range
+for_stmt: FOR NAME ":=" expr TO expr (BY expr)? DO stmt_list END_FOR ";"?
+while_stmt: WHILE expr DO stmt_list END_WHILE ";"?
+repeat_stmt: REPEAT stmt_list UNTIL expr END_REPEAT ";"?
+return_stmt: RETURN ";"
+exit_stmt: EXIT ";"
 
 ?expr: or_e
 ?or_e: xor_e | or_e OR xor_e            -> or_
@@ -36,11 +53,15 @@ for_stmt: FOR NAME ":=" expr TO expr (BY expr)? DO stmt_list END_FOR ";"
 ?mul: unary | mul MULOP unary           -> arith
 ?unary: atom | NOT unary                -> not_
       | "-" unary                       -> neg
+      | "+" unary
 ?atom: SIGNED_INT                       -> num
+     | BASED_INT                        -> based
+     | REAL_LIT                         -> real
      | TIME_LIT                         -> time
+     | TYPED_LIT                        -> typed
      | TRUE                             -> true
      | FALSE                            -> false
-     | NAME "(" [expr ("," expr)*] ")"  -> call
+     | NAME "(" [arg ("," arg)*] ")"    -> call
      | lvalue                           -> ref
      | "(" expr ")"
 
@@ -57,20 +78,31 @@ TO.3: /\bTO\b/i
 BY.3: /\bBY\b/i
 DO.3: /\bDO\b/i
 END_FOR.3: /\bEND_FOR\b/i
+WHILE.3: /\bWHILE\b/i
+END_WHILE.3: /\bEND_WHILE\b/i
+REPEAT.3: /\bREPEAT\b/i
+UNTIL.3: /\bUNTIL\b/i
+END_REPEAT.3: /\bEND_REPEAT\b/i
+RETURN.3: /\bRETURN\b/i
+EXIT.3: /\bEXIT\b/i
+ARRAY.3: /\bARRAY\b/i
 OR.3: /\bOR\b/i
 XOR.3: /\bXOR\b/i
 AND.3: /\bAND\b/i
 NOT.3: /\bNOT\b/i
 TRUE.3: /\bTRUE\b/i
 FALSE.3: /\bFALSE\b/i
-MULOP.2: /\bMOD\b/i | "*" | "/"
+MULOP.2: /\bMOD\b/i | "**" | "*" | "/"
 ADDOP: "+" | "-"
 CMPOP: "<=" | ">=" | "<>" | "=" | "<" | ">"
-TIME_LIT.4: /\b(T|TIME)#[0-9a-zA-Z_.]+/i
-SIGNED_INT: /\d+/
+TIME_LIT.5: /\b(T|TIME|LTIME|LT)#-?[0-9a-zA-Z_.]+/i
+TYPED_LIT.4: /\b[A-Za-z_]+#-?[0-9A-Za-z_.]+/
+BASED_INT.4: /\b(2|8|16)#[0-9A-Fa-f_]+/
+REAL_LIT.3: /\d[\d_]*\.\d[\d_]*([eE][+-]?\d+)?|\d[\d_]*[eE][+-]?\d+/
+SIGNED_INT: /\d[\d_]*/
 NAME: /[A-Za-z_][A-Za-z0-9_]*/
 
-COMMENT: /\(\*(.|\n)*?\*\)/ | /\/\/[^\n]*/
+COMMENT: /\(\*(.|\n)*?\*\)/ | /\/\/[^\n]*/ | /\{[^}]*\}/
 %import common.WS
 %ignore WS
 %ignore COMMENT

@@ -1,8 +1,13 @@
 """Concolic values: pairs (concrete, symbolic) where symbolic is a z3 expr or None.
 
 None means "this value does not depend on any symbolic input", which keeps pure concrete
-execution fast (no z3 objects are created at all).
+execution fast (no z3 objects are created at all). Operations z3 cannot express well
+(bitwise ops on integers, shifts, transcendental functions) are *concretized*: the result
+keeps its concrete value and drops the symbolic part (sound for concolic testing, only
+incomplete).
 """
+import math
+
 import z3
 
 
@@ -16,6 +21,8 @@ def lift(v):
         return s
     if isinstance(c, bool):
         return z3.BoolVal(c)
+    if isinstance(c, float):
+        return z3.RealVal(c)
     return z3.IntVal(c)
 
 
@@ -27,8 +34,10 @@ def _both_none(*vs):
 
 
 def _trunc_div(a, b):
+    if isinstance(a, float) or isinstance(b, float):
+        return a / b if b != 0 else 0.0
     if b == 0:
-        return 0  # runtime error in a real PLC; treated as 0 here (flagged elsewhere)
+        return 0  # runtime error in a real PLC; treated as 0 here
     q = abs(a) // abs(b)
     return q if (a >= 0) == (b >= 0) else -q
 
@@ -36,18 +45,29 @@ def _trunc_div(a, b):
 def _trunc_mod(a, b):
     if b == 0:
         return 0
+    if isinstance(a, float) or isinstance(b, float):
+        return math.fmod(a, b)
     return a - b * _trunc_div(a, b)
 
 
-def _z3_trunc_div(a, b):
-    q = z3.If(a >= 0, a / b, -((-a) / b))  # correct for b > 0 (the common case)
+def _z3_div(a, b):
+    if a.is_real() or b.is_real():
+        return z3.If(b == 0, z3.RealVal(0), a / b)
+    q = z3.If(a >= 0, a / b, -((-a) / b))  # truncation toward zero for b > 0
     return z3.If(b == 0, 0, z3.If(b > 0, q, -q))
 
 
+def _bitop(op):
+    def f(a, b):
+        if isinstance(a, bool) and isinstance(b, bool):
+            return {"AND": a and b, "OR": a or b, "XOR": a != b}[op]
+        a, b = int(a), int(b)
+        return {"AND": a & b, "OR": a | b, "XOR": a ^ b}[op]
+    return f
+
+
 _PY = {
-    "AND": lambda a, b: a and b if isinstance(a, bool) else a & b,
-    "OR": lambda a, b: a or b if isinstance(a, bool) else a | b,
-    "XOR": lambda a, b: a != b if isinstance(a, bool) else a ^ b,
+    "AND": _bitop("AND"), "OR": _bitop("OR"), "XOR": _bitop("XOR"),
     "=": lambda a, b: a == b,
     "<>": lambda a, b: a != b,
     "<": lambda a, b: a < b,
@@ -59,6 +79,7 @@ _PY = {
     "*": lambda a, b: a * b,
     "/": _trunc_div,
     "MOD": _trunc_mod,
+    "**": lambda a, b: float(a) ** float(b),
 }
 
 _Z3 = {
@@ -74,14 +95,27 @@ _Z3 = {
     "+": lambda a, b: a + b,
     "-": lambda a, b: a - b,
     "*": lambda a, b: a * b,
-    "/": _z3_trunc_div,
-    "MOD": lambda a, b: a - b * _z3_trunc_div(a, b),
+    "/": _z3_div,
+    "MOD": lambda a, b: a - b * _z3_div(a, b),
 }
 
 
+def _is_bool(v):
+    return isinstance(v[0], bool)
+
+
 def binop(op, a, b):
+    # bool/int mixing (e.g. BOOL compared with 0/1): coerce bools to ints
+    if op not in ("AND", "OR", "XOR") and _is_bool(a) != _is_bool(b):
+        a, b = to_int(a) if _is_bool(a) else a, to_int(b) if _is_bool(b) else b
+    if op in ("AND", "OR", "XOR") and _is_bool(a) != _is_bool(b):
+        a, b = to_int(a) if _is_bool(a) else a, to_int(b) if _is_bool(b) else b
     c = _PY[op](a[0], b[0])
     if a[1] is None and b[1] is None:
+        return (c, None)
+    if op in ("AND", "OR", "XOR") and not isinstance(c, bool):
+        return (c, None)  # bitwise on integers: concretize
+    if op == "**":
         return (c, None)
     # constant folding for boolean connectives with one concrete operand (keeps terms small)
     if isinstance(c, bool) and op in ("AND", "OR"):
@@ -93,7 +127,36 @@ def binop(op, a, b):
     return (c, _Z3[op](lift(a), lift(b)))
 
 
+def to_int(v):
+    c, s = v
+    if isinstance(c, bool):
+        return (int(c), None if s is None else z3.If(s, z3.IntVal(1), z3.IntVal(0)))
+    if isinstance(c, float):
+        ci = int(c)  # truncation
+        if s is None:
+            return (ci, None)
+        return (ci, z3.If(s >= 0, z3.ToInt(s), -z3.ToInt(-s)))
+    return v
+
+
+def to_real(v):
+    c, s = v
+    if isinstance(c, bool):
+        v = to_int(v)
+        c, s = v
+    return (float(c), None if s is None else (s if s.is_real() else z3.ToReal(s)))
+
+
+def to_bool(v):
+    c, s = v
+    if isinstance(c, bool):
+        return v
+    return (c != 0, None if s is None else s != 0)
+
+
 def NOT(a):
+    if not isinstance(a[0], bool):
+        return (~int(a[0]), None)
     return (not a[0], None if a[1] is None else z3.Not(a[1]))
 
 
@@ -126,6 +189,10 @@ def LT(a, b):
 
 
 def ITE(c, a, b):
+    if _is_bool(a) != _is_bool(b):
+        a, b = to_int(a), to_int(b)
+    if isinstance(a[0], float) != isinstance(b[0], float):
+        a, b = to_real(a), to_real(b)
     cc = a[0] if c[0] else b[0]
     if _both_none(c, a, b):
         return (cc, None)

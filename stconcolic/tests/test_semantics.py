@@ -115,8 +115,76 @@ def test_interp_case_and_if():
     it = Interp(p, DT)
     st = it.init_state()
     for i in range(10):
-        it.cycle(st, {"x": (9, None)}, [])
-    assert st.v["s"][0] == 2
+        it.cycle(st, {"X": (9, None)}, [])
+    assert st.v["S"][0] == 2
+
+
+def test_user_fb_function_clock_bits():
+    src = """
+    FUNCTION TWICE : INT
+    VAR_INPUT a : INT; END_VAR
+    TWICE := a * 2;
+    END_FUNCTION
+    FUNCTION_BLOCK DELAY
+    VAR_INPUT in : BOOL; pt : TIME; END_VAR
+    VAR_OUTPUT q : BOOL; END_VAR
+    VAR start : TIME; edge : BOOL; END_VAR
+    IF in AND NOT edge THEN start := T_PLC_MS(); END_IF;
+    q := in AND (T_PLC_MS() - start >= pt);
+    edge := in;
+    END_FUNCTION_BLOCK
+    PROGRAM P
+    VAR_INPUT x : BOOL; w : WORD; END_VAR
+    VAR_OUTPUT y : BOOL; z : INT; b : BOOL; END_VAR
+    VAR d : DELAY; END_VAR
+    d(in := x, pt := T#100ms);
+    y := d.q;
+    z := TWICE(21);
+    b := w.3;
+    END_PROGRAM
+    """
+    p = parse_program(src)
+    it = Interp(p, DT)
+    st = it.init_state()
+    qs = []
+    for i in range(15):
+        it.cycle(st, {"X": (True, None), "W": (8, None)}, [])
+        qs.append(st.v["Y"][0])
+    assert qs.index(True) == 10          # 100 ms after the rising edge at 10 ms cycles
+    assert st.v["Z"][0] == 42 and st.v["B"][0] is True
+
+
+def test_monotone_check():
+    from stconcolic.monotone import check
+    ok = parse_program("""PROGRAM P VAR_INPUT x : BOOL; END_VAR VAR t : TON; c : BOOL; END_VAR
+        t(IN := x, PT := T#1s); IF t.ET > T#200ms AND x THEN c := TRUE; END_IF; END_PROGRAM""")
+    bad = parse_program("""PROGRAM P VAR_INPUT x : BOOL; END_VAR VAR t : TON; c : BOOL; END_VAR
+        t(IN := x, PT := T#1s); IF t.ET MOD 100 < 50 THEN c := TRUE; END_IF; END_PROGRAM""")
+    assert check(ok)[0] and not check(bad)[0]
+
+
+def test_fast_forward_matches_naive():
+    """Accelerated execution covers exactly what naive cycle-by-cycle execution covers."""
+    from stconcolic.engines import SegmentConcolic, Budget
+    p = parse_program(open(os.path.join(os.path.dirname(__file__), "..", "bench",
+                                        "tank_fill.st")).read())
+    test = [({"START": True, "STOP": False, "LEVEL": 950}, 2),
+            ({"START": False, "STOP": False, "LEVEL": 960}, 3500),
+            ({"START": False, "STOP": False, "LEVEL": 10}, 2500)]
+    e = SegmentConcolic(p, seconds=10)
+    e.execute(test, Budget(10))
+    executed = e.n_cycles
+    naive, _ = e.concrete_run([i for i, r in test for _ in range(r)])
+    assert set(e.covered) == naive
+    assert executed < 1000            # 6002 cycles executed in far fewer steps
+
+
+def test_mutants_generated():
+    from stconcolic.mutate import mutants
+    p = parse_program(open(os.path.join(os.path.dirname(__file__), "..", "bench",
+                                        "tank_fill.st")).read())
+    ms = mutants(p, limit=20)
+    assert len(ms) == 20 and len({op for op, _ in ms}) >= 3
 
 
 if __name__ == "__main__":

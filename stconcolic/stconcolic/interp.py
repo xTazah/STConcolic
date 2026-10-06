@@ -1,5 +1,13 @@
-"""Concolic interpreter for one PLC scan cycle of an ST program."""
+"""Concolic interpreter for one PLC scan cycle of an ST POU (PROGRAM or FUNCTION_BLOCK).
+
+State layout (flat): every scalar of the unit under test and of nested *user* FB instances
+lives in State.v under a dotted key ("X.Y.START", "A[3]"); standard FB instances (TON, ...)
+live in State.fb under their dotted key. "__NOW" is the PLC clock in ms (advanced by dt at
+the start of every cycle; read by TIME(), T_PLC_MS(), T_PLC_US()).
+"""
 from __future__ import annotations
+
+import math
 
 import z3
 
@@ -11,17 +19,30 @@ INT_RANGES = {
     "SINT": (-128, 127), "USINT": (0, 255), "BYTE": (0, 255),
     "INT": (-32768, 32767), "UINT": (0, 65535), "WORD": (0, 65535),
     "DINT": (-2**31, 2**31 - 1), "UDINT": (0, 2**32 - 1), "DWORD": (0, 2**32 - 1),
-    "TIME": (0, 2**31 - 1), "REAL": (-2**31, 2**31 - 1), "LREAL": (-2**31, 2**31 - 1),
+    "LINT": (-2**63, 2**63 - 1), "ULINT": (0, 2**64 - 1), "LWORD": (0, 2**64 - 1),
+    "TIME": (0, 2**31 - 1), "LTIME": (0, 2**63 - 1), "TOD": (0, 86_400_000 - 1),
+    "DT": (0, 2**32 - 1), "DATE": (0, 2**32 - 1),
 }
+REAL_TYPES = ("REAL", "LREAL")
+NOW = "__NOW"
+CLOCK_FUNCS = ("TIME", "T_PLC_MS", "T_PLC_US")
+
+
+class _Return(Exception):
+    pass
+
+
+class _Exit(Exception):
+    pass
 
 
 class State:
-    """Program state = user variables + FB instance fields. Values are concolic pairs."""
+    """Program state. Values are concolic pairs."""
     __slots__ = ("v", "fb")
 
     def __init__(self, v, fb):
         self.v = v
-        self.fb = fb  # inst -> (type_name, {field: pair})
+        self.fb = fb  # key -> (type_name, {field: pair})
 
     def copy(self):
         return State(dict(self.v), {k: (t, dict(f)) for k, (t, f) in self.fb.items()})
@@ -30,9 +51,9 @@ class State:
         return State({k: (p[0], None) for k, p in self.v.items()},
                      {k: (t, {n: (p[0], None) for n, p in f.items()}) for k, (t, f) in self.fb.items()})
 
-    def key(self, exclude_time=False):
-        """Hashable concrete snapshot. exclude_time drops timer ET (used for stutter detection)."""
-        parts = [tuple(sorted((k, p[0]) for k, p in self.v.items()))]
+    def key(self, exclude_time=False, exclude=()):
+        """Hashable concrete snapshot. exclude_time drops timer ET fields."""
+        parts = [tuple(sorted((k, p[0]) for k, p in self.v.items() if k not in exclude))]
         for inst in sorted(self.fb):
             t, f = self.fb[inst]
             skip = FB_TYPES[t].TIME_FIELDS if exclude_time else ()
@@ -52,72 +73,225 @@ class State:
 class Interp:
     def __init__(self, prog, dt_ms=10, merge=True):
         self.prog = prog
+        self.lib = prog.library or {prog.name: prog}
+        self.dt = dt_ms
         self.merge = merge          # MultiSE-style value summaries for assignment-only IF/CASE
         self._mergeable_cache = {}
         self._sym = False
-        self.dt = dt_ms
-        self.inputs = [v for v in prog.vars if v.kind == "VAR_INPUT"]
+        self._hook = None
+        self.clock_hook = None
+        self.inputs = prog.inputs()
+        self.in_types = {d.name: d.type for d in self.inputs}
         self.temps = [v for v in prog.vars if v.kind == "VAR_TEMP"]
-        self.fb_insts = {v.name: v.type for v in prog.vars if v.type in FB_TYPES}
-        self.timer_insts = [n for n, t in self.fb_insts.items() if t in TIMER_TYPES]
+        self.types = {}             # flat key -> declared type
+        self.user_insts = {}        # flat key prefix -> Pou
+        self._fn_depth = 0
+        self._res_cache = {}
+        self._inp = {}
+        self._prefix = ""
+        self._init = self._build_init()
+        self.fb_insts = {k: t for k, (t, _) in self._init.fb.items()}
+        self.timer_insts = [k for k, t in self.fb_insts.items() if t in TIMER_TYPES]
+        self.output_keys = [d.name for d in prog.outputs() if d.name in self._init.v]
 
     # ------------------------------------------------------------------ state
-    def default_value(self, typ):
-        return False if typ == "BOOL" else 0
+    @staticmethod
+    def default_value(typ):
+        if typ == "BOOL":
+            return False
+        if typ in REAL_TYPES:
+            return 0.0
+        return 0
+
+    def _coerce(self, val, typ):
+        if typ is None:
+            return val
+        if typ == "BOOL":
+            return cval.to_bool(val)
+        if typ in REAL_TYPES:
+            return val if isinstance(val[0], float) else cval.to_real(val)
+        if isinstance(val[0], (bool, float)):
+            return cval.to_int(val)
+        return val
+
+    def _instantiate(self, pou, prefix, st, is_uut):
+        for d in pou.vars:
+            if is_uut and d.kind in ("VAR_INPUT", "VAR_IN_OUT"):
+                continue
+            key = prefix + d.name
+            if d.dims:
+                lo, hi = d.dims
+                inits = d.init[1] if isinstance(d.init, tuple) and d.init[0] == "array" else None
+                for i in range(lo, hi + 1):
+                    k = f"{key}[{i}]"
+                    val = C(self.default_value(d.type))
+                    if inits and i - lo < len(inits):
+                        val = self._coerce(self._const_eval(inits[i - lo], st, prefix), d.type)
+                    st.v[k] = val
+                    self.types[k] = d.type
+            elif d.type in FB_TYPES:
+                st.fb[key] = (d.type, FB_TYPES[d.type].init())
+            elif d.type in self.lib and self.lib[d.type].kind == "FUNCTION_BLOCK":
+                self.user_insts[key] = self.lib[d.type]
+                self._instantiate(self.lib[d.type], key + ".", st, False)
+            else:
+                val = C(self.default_value(d.type))
+                if d.init is not None:
+                    val = self._coerce(self._const_eval(d.init, st, prefix), d.type)
+                st.v[key] = val
+                self.types[key] = d.type
+
+    def _const_eval(self, e, st, prefix):
+        try:
+            old = self._prefix
+        except AttributeError:
+            old = ""
+        self._prefix = prefix
+        try:
+            return self.eval(e, st, {}, [])
+        except Exception:
+            return C(0)
+        finally:
+            self._prefix = old
+
+    def _build_init(self):
+        st = State({NOW: C(0)}, {})
+        self.types[NOW] = "TIME"
+        self._prefix = ""
+        self._instantiate(self.prog, "", st, True)
+        return st
 
     def init_state(self) -> State:
-        v, fb = {}, {}
-        for d in self.prog.vars:
-            if d.kind == "VAR_INPUT":
-                continue
-            if d.type in FB_TYPES:
-                fb[d.name] = (d.type, FB_TYPES[d.type].init())
-            else:
-                val = self.default_value(d.type)
-                if d.init is not None:
-                    val = self.eval(d.init, State({}, {}), {}, None)[0]
-                v[d.name] = C(val)
-        return State(v, fb)
+        return self._init.copy()
 
     def default_inputs(self):
         out = {}
         for d in self.inputs:
             val = self.default_value(d.type)
             if d.init is not None:
-                val = self.eval(d.init, State({}, {}), {}, None)[0]
+                val = self._coerce(self._const_eval(d.init, State({}, {}), ""), d.type)[0]
             out[d.name] = val
         return out
 
     def input_domain(self, name, sym):
-        typ = next(d.type for d in self.inputs if d.name == name)
-        if typ == "BOOL":
-            return []
+        typ = self.in_types[name]
+        if typ == "BOOL" or typ in REAL_TYPES:
+            return [] if typ == "BOOL" else [sym >= -1e9, sym <= 1e9]
         lo, hi = INT_RANGES.get(typ, (-2**31, 2**31 - 1))
         return [sym >= lo, sym <= hi]
 
     def input_sym(self, name, tag):
-        typ = next(d.type for d in self.inputs if d.name == name)
-        return z3.Bool(f"{name}@{tag}") if typ == "BOOL" else z3.Int(f"{name}@{tag}")
+        typ = self.in_types[name]
+        if typ == "BOOL":
+            return z3.Bool(f"{name}@{tag}")
+        if typ in REAL_TYPES:
+            return z3.Real(f"{name}@{tag}")
+        return z3.Int(f"{name}@{tag}")
 
     # ------------------------------------------------------------------ cycle
     def cycle(self, st: State, inputs: dict, rec: list, hook=None):
         """Execute one scan cycle in place. inputs: name -> pair. rec collects
-        (bid, outcome, taken_expr_or_None)."""
+        (bid, outcome, taken_expr_or_None, soft)."""
+        st.v[NOW] = cval.ADD(st.v[NOW], C(self.dt))
         for d in self.temps:
             st.v[d.name] = C(self.default_value(d.type))
         self._hook = hook
-        self._sym = any(p[1] is not None for p in inputs.values())
-        self.exec_block(self.prog.body, st, inputs, rec)
+        self._sym = any(p[1] is not None for p in inputs.values()) or any(
+            p[1] is not None for p in st.v.values())
+        self._prefix = ""
+        self._inp = inputs
+        try:
+            self.exec_block(self.prog.body, st, rec)
+        except _Return:
+            pass
 
-    def exec_block(self, stmts, st, inp, rec):
+    def exec_block(self, stmts, st, rec):
         for s in stmts:
-            self.exec_stmt(s, st, inp, rec)
+            self.exec_stmt(s, st, rec)
 
     def _branch(self, bid, cond, rec, soft=False):
+        cond = cval.to_bool(cond)
         c, s = cond
         c = bool(c)
         rec.append((bid, c, None if s is None else (s if c else z3.Not(s)), soft))
         return c
+
+    # ---- name resolution
+    def resolve(self, lval, st, rec):
+        """lvalue -> ('in', name) | ('v', key) | ('fb', inst, FIELD) | ('fbinst', key) | ('uinst', key)"""
+        has_idx = any(isinstance(p, tuple) for p in lval)
+        ck = (self._prefix, lval)
+        if not has_idx and ck in self._res_cache:
+            return self._res_cache[ck]
+        head = lval[0]
+        if self._prefix == "" and head in self._inp and len(lval) == 1:
+            r = ("in", head)
+        elif self._prefix == "" and head in self._inp and len(lval) == 2 and \
+                isinstance(lval[1], tuple) and lval[1][0] == "bit":
+            r = ("bit", head, lval[1][1])
+        else:
+            key = self._prefix + head
+            if key not in st.v and key not in st.fb and key not in self.user_insts and \
+                    not any(k.startswith(key + "[") for k in st.v) and head in st.v:
+                key = head  # global (e.g. __NOW)
+            bit = None
+            for p in lval[1:]:
+                if isinstance(p, tuple) and p[0] == "bit":
+                    bit = p[1]
+                elif isinstance(p, tuple):
+                    idx = self.eval(p[1], st, rec)[0]
+                    key = f"{key}[{int(idx)}]"
+                else:
+                    key = f"{key}.{p}"
+            if bit is not None:
+                r = ("bit", key, bit)
+            elif key in st.v:
+                r = ("v", key)
+            elif key in st.fb:
+                r = ("fbinst", key)
+            elif key in self.user_insts:
+                r = ("uinst", key)
+            else:
+                inst, _, fld = key.rpartition(".")
+                if inst in st.fb:
+                    r = ("fb", inst, fld)
+                else:
+                    raise KeyError(f"unknown variable {key}")
+        if not has_idx:
+            self._res_cache[ck] = r
+        return r
+
+    def read(self, lval, st, rec):
+        r = self.resolve(lval, st, rec)
+        if r[0] == "in":
+            return self._inp[r[1]]
+        if r[0] == "v":
+            return st.v[r[1]]
+        if r[0] == "fb":
+            return st.fb[r[1]][1][r[2]]
+        if r[0] == "bit":
+            c, s = st.v[r[1]] if r[1] in st.v else self._inp[r[1]]
+            c = int(c)
+            val = bool((c >> r[2]) & 1)
+            if s is None:
+                return (val, None)
+            return (val, ((s / (2 ** r[2])) % 2) == 1)   # exact for non-negative integers
+        raise TypeError(f"cannot read {lval}")
+
+    def write(self, lval, val, st, rec):
+        r = self.resolve(lval, st, rec)
+        if r[0] == "v":
+            st.v[r[1]] = self._coerce(val, self.types.get(r[1]))
+        elif r[0] == "fb":
+            st.fb[r[1]][1][r[2]] = val
+        elif r[0] == "in":
+            self._inp[r[1]] = val
+        elif r[0] == "bit":
+            old = int(st.v[r[1]][0])
+            b = bool(val[0])
+            st.v[r[1]] = ((old | (1 << r[2])) if b else (old & ~(1 << r[2])), None)  # concretized
+        else:
+            raise TypeError(f"cannot assign {lval}")
 
     # ---- value summaries (state merging) for branches whose arms only assign variables
     def _mergeable(self, s):
@@ -127,96 +301,33 @@ class Interp:
                 bodies = [b for _, _, b in s[1]] + [s[2] or []]
             else:
                 bodies = [b for _, _, b in s[2]] + [s[3] or []]
-            self._mergeable_cache[key] = all(x[0] == "assign" for b in bodies for x in b)
+            self._mergeable_cache[key] = all(
+                x[0] == "assign" and not any(isinstance(p, tuple) for p in x[1])
+                for b in bodies for x in b)
         return self._mergeable_cache[key]
 
-    def _get(self, st, tgt):
-        return st.v[tgt[0]] if len(tgt) == 1 else st.fb[tgt[0]][1][tgt[1]]
-
-    def _set(self, st, tgt, val):
-        if len(tgt) == 1:
-            st.v[tgt[0]] = val
-        else:
-            st.fb[tgt[0]][1][tgt[1]] = val
-
-    def _exec_merged(self, arms, els, st, inp, rec):
-        """arms: list of (bid, cond_pair, body). Executes concretely-correct, but assigned
-        variables become ITE value summaries over all arms; branch records are 'soft'
-        (negatable, but not added to later path conditions)."""
-        conds = [c for _, c, _ in arms]
-        # coverage / negation records for the conditions evaluated by concrete semantics
-        for bid, c, _ in arms:
+    def _exec_merged(self, arms, els, st, rec):
+        """arms: list of (bid, cond_pair, body). Concretely exact; assigned variables become
+        ITE value summaries over all arms; branch records are 'soft' (negatable, but not added
+        to later path conditions)."""
+        conds = [cval.to_bool(c) for _, c, _ in arms]
+        for (bid, _, _), c in zip(arms, conds):
             self._branch(bid, c, rec, soft=True)
             if c[0]:
                 break
-        outs = []
-        targets = []
+        outs, targets = [], []
         for body in [b for _, _, b in arms] + [els or []]:
             tmp = st.copy()
             for x in body:
-                self._set(tmp, x[1], self.eval(x[2], tmp, inp, rec))
-                if tuple(x[1]) not in targets:
-                    targets.append(tuple(x[1]))
+                self.write(x[1], self.eval(x[2], tmp, rec), tmp, rec)
+                if x[1] not in targets:
+                    targets.append(x[1])
             outs.append(tmp)
         for tgt in targets:
-            val = self._get(outs[-1], tgt)
+            val = self.read(tgt, outs[-1], rec)
             for k in range(len(arms) - 1, -1, -1):
-                val = ITE(conds[k], self._get(outs[k], tgt), val)
-            self._set(st, tgt, val)
-
-    def exec_stmt(self, s, st, inp, rec):
-        kind = s[0]
-        if kind == "assign":
-            val = self.eval(s[2], st, inp, rec)
-            tgt = s[1]
-            if len(tgt) == 1:
-                st.v[tgt[0]] = val
-            else:
-                st.fb[tgt[0]][1][tgt[1]] = val
-        elif kind == "fbcall":
-            inst = s[1]
-            typ, fields = st.fb[inst]
-            for pname, e in s[2]:
-                fields[pname.upper()] = self.eval(e, st, inp, rec)
-            FB_TYPES[typ].step(fields, self.dt)
-            if self._hook is not None:
-                self._hook(inst, typ, fields)
-        elif kind == "if":
-            if self.merge and self._sym and self._mergeable(s):
-                arms = [(bid, self.eval(c, st, inp, rec), body) for bid, c, body in s[1]]
-                self._exec_merged(arms, s[2], st, inp, rec)
-                return
-            for bid, cond, body in s[1]:
-                if self._branch(bid, self.eval(cond, st, inp, rec), rec):
-                    self.exec_block(body, st, inp, rec)
-                    return
-            if s[2] is not None:
-                self.exec_block(s[2], st, inp, rec)
-        elif kind == "case":
-            sel = self.eval(s[1], st, inp, rec)
-            arms = [(bid, self._case_cond(sel, labels), body) for bid, labels, body in s[2]]
-            if self.merge and self._sym and self._mergeable(s):
-                self._exec_merged(arms, s[3], st, inp, rec)
-                return
-            for bid, cond, body in arms:
-                if self._branch(bid, cond, rec):
-                    self.exec_block(body, st, inp, rec)
-                    return
-            if s[3] is not None:
-                self.exec_block(s[3], st, inp, rec)
-        elif kind == "for":
-            _, var, lo, hi, step, body = s
-            i = self.eval(lo, st, inp, rec)[0]
-            h = self.eval(hi, st, inp, rec)[0]
-            stp = 1 if step is None else self.eval(step, st, inp, rec)[0]
-            n = 0
-            while (i <= h if stp > 0 else i >= h) and n < 10000:
-                st.v[var] = C(i)  # loop bounds are concretized
-                self.exec_block(body, st, inp, rec)
-                i += stp
-                n += 1
-        else:
-            raise NotImplementedError(kind)
+                val = ITE(conds[k], self.read(tgt, outs[k], rec), val)
+            self.write(tgt, val, st, rec)
 
     def _case_cond(self, sel, labels):
         cond = None
@@ -228,51 +339,255 @@ class Interp:
             cond = c if cond is None else cval.OR(cond, c)
         return cond
 
+    # ---- statements
+    def exec_stmt(self, s, st, rec):
+        kind = s[0]
+        if kind == "assign":
+            self.write(s[1], self.eval(s[2], st, rec), st, rec)
+        elif kind == "call":
+            self._call_stmt(s[1], s[2], st, rec)
+        elif kind == "if":
+            if self.merge and self._sym and self._mergeable(s):
+                arms = [(bid, self.eval(c, st, rec), body) for bid, c, body in s[1]]
+                self._exec_merged(arms, s[2], st, rec)
+                return
+            for bid, cond, body in s[1]:
+                if self._branch(bid, self.eval(cond, st, rec), rec):
+                    self.exec_block(body, st, rec)
+                    return
+            if s[2] is not None:
+                self.exec_block(s[2], st, rec)
+        elif kind == "case":
+            sel = self.eval(s[1], st, rec)
+            arms = [(bid, self._case_cond(sel, labels), body) for bid, labels, body in s[2]]
+            if self.merge and self._sym and self._mergeable(s):
+                self._exec_merged(arms, s[3], st, rec)
+                return
+            for bid, cond, body in arms:
+                if self._branch(bid, cond, rec):
+                    self.exec_block(body, st, rec)
+                    return
+            if s[3] is not None:
+                self.exec_block(s[3], st, rec)
+        elif kind == "for":
+            _, var, lo, hi, step, body = s
+            i = int(self.eval(lo, st, rec)[0])
+            h = int(self.eval(hi, st, rec)[0])
+            stp = 1 if step is None else int(self.eval(step, st, rec)[0])
+            n = 0
+            try:
+                while (i <= h if stp > 0 else i >= h) and n < 10000:
+                    self.write((var,), C(i), st, rec)   # loop bounds are concretized
+                    self.exec_block(body, st, rec)
+                    i += stp
+                    n += 1
+            except _Exit:
+                pass
+        elif kind == "while":
+            n = 0
+            try:
+                while n < 10000 and self._branch(s[1], self.eval(s[2], st, rec), rec):
+                    self.exec_block(s[3], st, rec)
+                    n += 1
+            except _Exit:
+                pass
+        elif kind == "repeat":
+            n = 0
+            try:
+                while True:
+                    self.exec_block(s[2], st, rec)
+                    n += 1
+                    if n >= 10000 or self._branch(s[1], self.eval(s[3], st, rec), rec):
+                        break
+            except _Exit:
+                pass
+        elif kind == "return":
+            raise _Return()
+        elif kind == "exit":
+            raise _Exit()
+        else:
+            raise NotImplementedError(kind)
+
+    def _call_stmt(self, lval, args, st, rec):
+        if len(lval) == 1 and lval[0] not in st.fb and (self._prefix + lval[0]) not in st.fb \
+                and (self._prefix + lval[0]) not in self.user_insts:
+            self.call(lval[0], args, st, rec)   # function called as a statement
+            return
+        r = self.resolve(lval, st, rec)
+        if r[0] == "fbinst":
+            typ, fields = st.fb[r[1]]
+            for a in args:
+                if a[0] == "in":
+                    fields[a[1]] = self.eval(a[2], st, rec)
+            FB_TYPES[typ].step(fields, self.dt)
+            if self._hook is not None:
+                self._hook(r[1], typ, fields)
+            for a in args:
+                if a[0] == "out":
+                    self.write(a[2], fields[a[1]], st, rec)
+        elif r[0] == "uinst":
+            key = r[1]
+            pou = self.user_insts[key]
+            for a in args:
+                if a[0] == "in":
+                    k = f"{key}.{a[1]}"
+                    st.v[k] = self._coerce(self.eval(a[2], st, rec), self.types.get(k))
+            old = self._prefix
+            self._prefix = key + "."
+            try:
+                self.exec_block(pou.body, st, rec)
+            except _Return:
+                pass
+            finally:
+                self._prefix = old
+            for a in args:
+                if a[0] == "out":
+                    self.write(a[2], st.v[f"{key}.{a[1]}"], st, rec)
+        else:
+            raise TypeError(f"not callable: {lval}")
+
     # ------------------------------------------------------------------ expressions
-    def eval(self, e, st, inp, rec):
+    def eval(self, e, st, rec, _unused=None):
         k = e[0]
-        if k == "num" or k == "bool":
+        if k == "num":
             return C(e[1])
         if k == "ref":
-            names = e[1]
-            if len(names) == 1:
-                n = names[0]
-                if n in inp:
-                    return inp[n]
-                if n in st.v:
-                    return st.v[n]
-                raise KeyError(f"unknown variable {n}")
-            return st.fb[names[0]][1][names[1].upper()]
+            return self.read(e[1], st, rec)
         if k == "not":
-            a = self.eval(e[1], st, inp, rec)
-            if isinstance(a[0], bool):
-                return cval.NOT(a)
-            return (~a[0], None if a[1] is None else -a[1] - 1)
+            return cval.NOT(self.eval(e[1], st, rec))
         if k == "neg":
-            return cval.NEG(self.eval(e[1], st, inp, rec))
+            return cval.NEG(self.eval(e[1], st, rec))
         if k == "bin":
-            return cval.binop(e[1], self.eval(e[2], st, inp, rec), self.eval(e[3], st, inp, rec))
+            return cval.binop(e[1], self.eval(e[2], st, rec), self.eval(e[3], st, rec))
         if k == "call":
-            args = [self.eval(a, st, inp, rec) for a in e[2]]
-            return self.call(e[1], args)
+            return self.call(e[1], e[2], st, rec)
         raise NotImplementedError(k)
 
-    def call(self, f, a):
-        if f == "ABS":
-            return ITE(cval.binop("<", a[0], C(0)), cval.NEG(a[0]), a[0])
-        if f == "MIN":
-            return cval.MIN(a[0], a[1])
-        if f == "MAX":
-            return cval.MAX(a[0], a[1])
-        if f == "LIMIT":
-            return cval.MIN(cval.MAX(a[1], a[0]), a[2])
-        if f == "SEL":
-            return ITE(a[0], a[2], a[1])
-        if "_TO_" in f:
-            src = a[0]
-            if isinstance(src[0], bool) and not f.endswith("_TO_BOOL"):
-                return ITE(src, C(1), C(0))
-            if f.endswith("_TO_BOOL") and not isinstance(src[0], bool):
-                return cval.binop("<>", src, C(0))
-            return src
-        raise NotImplementedError(f"function {f}")
+    def call(self, f, args, st, rec):
+        if f in CLOCK_FUNCS:
+            now = st.v[NOW]
+            if self.clock_hook is not None:
+                now = self.clock_hook(now)
+            return cval.MUL(now, C(1000)) if f == "T_PLC_US" else now
+        if f in self.lib and self.lib[f].kind == "FUNCTION" and f not in _BUILTIN_OVERRIDES:
+            return self._call_user_function(self.lib[f], args, st, rec)
+        a = [self.eval(x[-1], st, rec) for x in args if x[0] != "out"]
+        return _builtin(f, a)
+
+    def _call_user_function(self, pou, args, st, rec):
+        self._fn_depth += 1
+        if self._fn_depth > 50:
+            raise RecursionError(pou.name)
+        prefix = f"__F{self._fn_depth}."
+        ins = [d for d in pou.vars if d.kind in ("VAR_INPUT", "VAR_IN_OUT")]
+        vals = {}
+        pos = 0
+        for a in args:
+            if a[0] == "in":
+                vals[a[1]] = self.eval(a[2], st, rec)
+            elif a[0] == "pos":
+                if pos < len(ins):
+                    vals[ins[pos].name] = self.eval(a[1], st, rec)
+                pos += 1
+        created = []
+        for d in pou.vars:
+            if d.type in FB_TYPES or d.dims:
+                if d.dims:
+                    lo, hi = d.dims
+                    inits = d.init[1] if isinstance(d.init, tuple) and d.init[0] == "array" else None
+                    for i in range(lo, hi + 1):
+                        k = f"{prefix}{d.name}[{i}]"
+                        st.v[k] = C(self.default_value(d.type))
+                        if inits and i - lo < len(inits):
+                            st.v[k] = self._coerce(self.eval(inits[i - lo], st, rec), d.type)
+                        self.types[k] = d.type
+                        created.append(k)
+                continue
+            k = prefix + d.name
+            self.types[k] = d.type
+            if d.name in vals:
+                st.v[k] = self._coerce(vals[d.name], d.type)
+            elif d.init is not None:
+                st.v[k] = self._coerce(self.eval(d.init, st, rec), d.type)
+            else:
+                st.v[k] = C(self.default_value(d.type))
+            created.append(k)
+        rk = prefix + pou.name
+        st.v[rk] = C(self.default_value(pou.rettype))
+        self.types[rk] = pou.rettype
+        created.append(rk)
+        old, oldinp = self._prefix, self._inp
+        self._prefix = prefix
+        self._inp = {}
+        try:
+            self.exec_block(pou.body, st, rec)
+        except _Return:
+            pass
+        finally:
+            self._prefix, self._inp = old, oldinp
+            self._fn_depth -= 1
+        res = st.v[rk]
+        for k in created:
+            st.v.pop(k, None)
+        return res
+
+
+_BUILTIN_OVERRIDES = set(CLOCK_FUNCS)
+
+
+def _builtin(f, a):
+    if f == "ABS":
+        return ITE(cval.binop("<", a[0], C(0)), cval.NEG(a[0]), a[0])
+    if f == "MIN":
+        r = a[0]
+        for x in a[1:]:
+            r = cval.MIN(r, x)
+        return r
+    if f == "MAX":
+        r = a[0]
+        for x in a[1:]:
+            r = cval.MAX(r, x)
+        return r
+    if f == "LIMIT":
+        return cval.MIN(cval.MAX(a[1], a[0]), a[2])
+    if f == "SEL":
+        return ITE(cval.to_bool(a[0]), a[2], a[1])
+    if f == "MUX":
+        k = int(a[0][0])
+        return a[1 + k] if 0 <= k < len(a) - 1 else a[-1]
+    if f == "MOVE":
+        return a[0]
+    if f in ("SHL", "SHR", "ROL", "ROR"):
+        x, n = int(a[0][0]), int(a[1][0])
+        return C(x << n if f in ("SHL", "ROL") else x >> n)
+    if f == "TRUNC" or f.endswith("_TRUNC_INT") or f == "TRUNC_INT":
+        return cval.to_int(a[0])
+    if f in ("SQRT", "EXP", "LN", "LOG", "SIN", "COS", "TAN", "ASIN", "ACOS", "ATAN"):
+        fn = {"SQRT": math.sqrt, "EXP": math.exp, "LN": math.log, "LOG": math.log10,
+              "SIN": math.sin, "COS": math.cos, "TAN": math.tan, "ASIN": math.asin,
+              "ACOS": math.acos, "ATAN": math.atan}[f]
+        try:
+            return C(fn(float(a[0][0])))
+        except (ValueError, OverflowError):
+            return C(0.0)
+    if f == "EXPT":
+        try:
+            return C(float(a[0][0]) ** float(a[1][0]))
+        except (OverflowError, ZeroDivisionError):
+            return C(0.0)
+    if "_TO_" in f:
+        dst = f.split("_TO_")[1]
+        if dst == "BOOL":
+            return cval.to_bool(a[0])
+        if dst in REAL_TYPES:
+            return cval.to_real(a[0])
+        if isinstance(a[0][0], float):
+            c, s = a[0]  # REAL_TO_INT rounds
+            ci = int(math.floor(c + 0.5)) if c >= 0 else -int(math.floor(-c + 0.5))
+            if s is None:
+                return C(ci)
+            return (ci, z3.If(s >= 0, z3.ToInt(s + 0.5), -z3.ToInt(-s + 0.5)))
+        if isinstance(a[0][0], bool):
+            return cval.to_int(a[0])
+        return a[0]
+    raise NotImplementedError(f"function {f}")

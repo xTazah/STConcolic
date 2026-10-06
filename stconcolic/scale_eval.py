@@ -31,7 +31,7 @@ def job(a):
         e.validate_max = 300_000
     t = time.time()
     r = e.run()
-    r.update(bench=bench, factor=factor, variant=variant, wall=time.time() - t)
+    r.update(bench=bench, factor=factor, variant=variant, wall=time.time() - t, seconds=seconds)
     name = f"{bench}__x{factor}__{engine}{'_' + variant if variant else ''}.json"
     json.dump(r, open(os.path.join(OUT, name), "w"), default=str)
     t_last = r["log"][-2][0] if len(r["log"]) > 1 else 0

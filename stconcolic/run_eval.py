@@ -1,7 +1,14 @@
 """Run engines on benchmarks. One JSON per (benchmark, engine) in results/raw/, resumable.
 
-usage: python run_eval.py [--seconds 40] [--bench a b] [--engines accel unroll] [--jobs 2] [--force]
-       python run_eval.py --summary
+Benchmark sets:
+  own   bench/*.st                     hand-written timer-heavy programs
+  app   external/oscat_app/*.st        OSCAT FBs wrapped with fixed realistic TIME parameters
+  lib   external/oscat/*.st            OSCAT FBs with TIME parameters as free inputs
+(run tools/fetch_oscat.py first for app/lib)
+
+usage: python run_eval.py --set own [--seconds 40] [--bench a b] [--engines accel unroll]
+                          [--jobs 2] [--force] [--limit N] [--offset K]
+       python run_eval.py --summary [--set own]
 """
 import argparse
 import glob
@@ -17,61 +24,95 @@ from stconcolic.parser import parse_file  # noqa: E402
 from stconcolic.engines import ENGINES  # noqa: E402
 
 RAW = os.path.join(HERE, "results", "raw")
+SETS = {"own": os.path.join(HERE, "bench"),
+        "app": os.path.join(HERE, "external", "oscat_app"),
+        "lib": os.path.join(HERE, "external", "oscat")}
+
+
+def bench_files(setname):
+    return sorted(glob.glob(os.path.join(SETS[setname], "*.st")))
+
+
+def bench_path(setname, name):
+    return os.path.join(SETS[setname], name + ".st")
 
 
 def run_pair(args):
-    bench, engine, seconds, tag = args
-    prog = parse_file(os.path.join(HERE, "bench", bench + ".st"))
+    setname, bench, engine, seconds = args
+    prog = parse_file(bench_path(setname, bench))
     t = time.time()
-    r = ENGINES[engine](prog, seconds=seconds).run()
+    try:
+        e = ENGINES[engine](prog, seconds=seconds)
+        if hasattr(e, "validate_seconds"):
+            e.validate_seconds = 20
+        r = e.run()
+    except Exception as ex:   # unsupported construct reached during search
+        r = {"engine": engine, "error": f"{type(ex).__name__}: {ex}", "covered": 0,
+             "total": prog.n_branch_outcomes, "tests": 0, "max_test_cycles": 0, "log": [],
+             "claimed": 0}
     r["wall"] = time.time() - t
     r["seconds"] = seconds
     r["bench"] = bench
-    with open(os.path.join(RAW, f"{bench}__{engine}{tag}.json"), "w") as f:
+    r["set"] = setname
+    with open(os.path.join(RAW, f"{setname}__{bench}__{engine}.json"), "w") as f:
         json.dump(r, f, default=str)
-    return f"{bench:14s} {engine:10s} cov={r['covered']:3d}/{r['total']:3d} tests={r['tests']:5d} " \
-           f"solver={r['solver_calls']:5d} maxcyc={r['max_test_cycles']:6d} wall={r['wall']:.0f}s"
+    extra = f" claimed={r['claimed']}" if engine == "freeq" else ""
+    return f"{setname}:{bench:14s} {engine:10s} cov={r['covered']:3d}/{r['total']:3d} tests={r['tests']:5d} " \
+           f"maxcyc={r['max_test_cycles']:8d} wall={r['wall']:.0f}s{extra}"
 
 
-def summary(tag=""):
+def load(setname=None):
     rows = {}
-    for f in sorted(glob.glob(os.path.join(RAW, f"*{tag}.json"))):
+    for f in sorted(glob.glob(os.path.join(RAW, "*.json"))):
         r = json.load(open(f))
-        rows.setdefault(r["bench"], {})[r["engine"]] = r
+        if setname and r.get("set") != setname:
+            continue
+        if "error" in r:
+            continue
+        rows.setdefault((r.get("set"), r["bench"]), {})[r["engine"]] = r
+    return rows
+
+
+def summary(setname=None):
+    rows = load(setname)
     engines = list(ENGINES)
-    print(f"{'benchmark':14s} " + " ".join(f"{e:>16s}" for e in engines))
-    for b, d in rows.items():
+    print(f"{'benchmark':22s} " + " ".join(f"{e:>17s}" for e in engines))
+    for (s, b), d in rows.items():
         cells = []
         for e in engines:
             if e not in d:
-                cells.append(f"{'-':>16s}")
+                cells.append(f"{'-':>17s}")
                 continue
             r = d[e]
             t_last = r["log"][-2][0] if len(r["log"]) > 1 else 0.0
             extra = f"[{r['claimed']}]" if e == "freeq" else ""
-            cells.append(f"{r['covered']:>3d}/{r['total']:<3d}{extra} @{t_last:5.1f}s".rjust(16))
-        print(f"{b:14s} " + " ".join(cells))
+            cells.append(f"{r['covered']:>3d}/{r['total']:<3d}{extra} @{t_last:5.1f}s".rjust(17))
+        print(f"{s + ':' + b:22s} " + " ".join(cells))
 
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--set", default="own", choices=list(SETS))
     ap.add_argument("--seconds", type=float, default=40)
     ap.add_argument("--bench", nargs="*")
     ap.add_argument("--engines", nargs="*", default=list(ENGINES))
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--force", action="store_true")
-    ap.add_argument("--tag", default="")
     ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--limit", type=int, default=0, help="max number of pairs to run now")
     args = ap.parse_args()
     os.makedirs(RAW, exist_ok=True)
     if args.summary:
-        summary(args.tag)
+        summary(args.set)
         return
-    benches = sorted(os.path.basename(f)[:-3] for f in glob.glob(os.path.join(HERE, "bench", "*.st")))
+    benches = [os.path.basename(f)[:-3] for f in bench_files(args.set)]
     if args.bench:
         benches = [b for b in benches if b in args.bench]
-    todo = [(b, e, args.seconds, args.tag) for b in benches for e in args.engines
-            if args.force or not os.path.exists(os.path.join(RAW, f"{b}__{e}{args.tag}.json"))]
+    todo = [(args.set, b, e, args.seconds) for b in benches for e in args.engines
+            if args.force or not os.path.exists(os.path.join(RAW, f"{args.set}__{b}__{e}.json"))]
+    if args.limit:
+        todo = todo[:args.limit]
+    print(f"{len(todo)} runs", flush=True)
     with Pool(args.jobs) as pool:
         for line in pool.imap_unordered(run_pair, todo):
             print(line, flush=True)
