@@ -18,12 +18,13 @@ from multiprocessing import Pool
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from stconcolic.parser import parse_file  # noqa: E402
-from stconcolic.engines import SegmentConcolic, ENGINES  # noqa: E402
+from stconcolic.engines import SegmentConcolic  # noqa: E402
+ENGINES = ["accel", "unroll", "statepool", "freeq", "afl_seg", "afl_cyc"]
 from stconcolic.mutate import mutants  # noqa: E402
 from run_eval import bench_path, bench_files, RAW  # noqa: E402
 
 OUT = os.path.join(HERE, "results", "mutation")
-MAX_CYCLES = 200_000   # executed (not skipped) cycles per test run
+MAX_CYCLES = 30_000   # executed (not skipped) cycles per test run
 
 
 def _key(test):
@@ -95,10 +96,12 @@ def summary():
 
 
 def main():
+    global MAX_CYCLES
     ap = argparse.ArgumentParser()
     ap.add_argument("--set", default="own")
     ap.add_argument("--bench", nargs="*")
     ap.add_argument("--mutants", type=int, default=40)
+    ap.add_argument("--max-cycles", type=int, default=MAX_CYCLES, help="executed cycles per test run")
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--summary", action="store_true")
@@ -109,6 +112,7 @@ def main():
     benches = [os.path.basename(f)[:-3] for f in bench_files(a.set)]
     if a.bench:
         benches = [b for b in benches if b in a.bench]
+    MAX_CYCLES = a.max_cycles
     todo = [(a.set, b, a.mutants) for b in benches
             if a.force or not os.path.exists(os.path.join(OUT, f"{a.set}__{b}.json"))]
     with Pool(a.jobs) as p:

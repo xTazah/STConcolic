@@ -8,6 +8,7 @@ the start of every cycle; read by TIME(), T_PLC_MS(), T_PLC_US()).
 from __future__ import annotations
 
 import math
+import struct
 
 import z3
 
@@ -31,6 +32,19 @@ WRAP_EXPR = {"DINT", "UDINT", "DWORD", "TIME", "LINT", "ULINT", "LWORD", "LTIME"
 FB_FIELD_TYPES = {"ET": "TIME", "PT": "TIME", "CV": "INT", "PV": "INT"}
 NOW = "__NOW"
 CLOCK_FUNCS = ("TIME", "T_PLC_MS", "T_PLC_US")
+
+
+def f32(x):
+    """Round a Python float to IEC REAL (IEEE single precision), as the PLC stores it."""
+    try:
+        return struct.unpack("<f", struct.pack("<f", x))[0]
+    except OverflowError:
+        return math.copysign(math.inf, x)
+
+
+def r32(val):
+    c, s = val
+    return (f32(c), s) if isinstance(c, float) else val
 
 
 class _StructRef:
@@ -101,6 +115,9 @@ class Interp:
         self.clock_hook = None
         self.wrap = True            # modular integer semantics (always exact concretely)
         self.hunt_overflows = False # True: symbolic wrap everywhere + overflow checks as targets
+        self.div0 = False           # set when the current cycle divided by zero (PLC exception)
+        self.oob = False            # set when the current cycle indexed an array out of bounds
+        self.array_bounds = {}
         self._line = 0
         self._etypes = {}
         self.tt = prog.types or TypeTable()
@@ -152,7 +169,8 @@ class Interp:
         if typ == "BOOL":
             return cval.to_bool(val)
         if typ in REAL_TYPES:
-            return val if isinstance(val[0], float) else cval.to_real(val)
+            val = val if isinstance(val[0], float) else cval.to_real(val)
+            return r32(val) if self.base_type(typ) == "REAL" else val
         if isinstance(val[0], (bool, float)):
             val = cval.to_int(val)
         if self.wrap:
@@ -170,7 +188,15 @@ class Interp:
             return val   # lazy (concolic) wrap: model the modulo only where it happened
         m = hi - lo + 1
         cw = (c - lo) % m + lo
-        return (cw, None if s is None else (s - lo) % m + lo)
+        if s is None:
+            return (cw, None)
+        if self.hunt_overflows:
+            # concolic wrap: keep the concrete wrap count (linear term instead of a modulo);
+            # leaving the range is a separate soft target (_ov_check), so overflows are
+            # still reachable, while the formulas stay in linear arithmetic
+            w = (c - lo) // m
+            return (cw, s - w * m if w else s)
+        return (cw, (s - lo) % m + lo)
 
     def _ov_check(self, val, typ, rec, where, op="store"):
         """Record an overflow check as a soft branch ('OV', 'line:kind'). kind is 'signed'
@@ -190,6 +216,40 @@ class Interp:
         where = f"{where}:{kind}"
         inr = None if s is None else z3.And(s >= lo, s <= hi)
         rec.append((("OV", where), over, None if inr is None else (z3.Not(inr) if over else inr), True))
+
+    def _bounds_check(self, arr, idx, rec):
+        """Array index check. Out of bounds is a runtime fault on the PLC (or silent memory
+        corruption without CheckBounds); recorded as ('OV', 'line:oob') and chased in hunting
+        mode. Execution continues with the clamped index (TwinCAT CheckBounds semantics)."""
+        c, s = idx
+        c = int(c)
+        b = self.array_bounds.get(arr)
+        if b is None:
+            return c
+        lo, hi = b
+        out = not (lo <= c <= hi)
+        if out or (s is not None and self.hunt_overflows):
+            expr = None
+            if s is not None and self.hunt_overflows:
+                si = z3.ToInt(s) if z3.is_real(s) else s
+                inb = z3.And(si >= lo, si <= hi)
+                expr = z3.Not(inb) if out else inb
+            rec.append((("OV", f"{self._line}:oob"), out, expr, True))
+            self.oob = self.oob or out
+        return min(max(c, lo), hi)
+
+    def _div_check(self, b, rec):
+        """Division by zero raises a runtime exception on the PLC (the task stops). It is
+        recorded like an overflow: ('OV', 'line:div0'), and chased in hunting mode."""
+        c, s = b
+        zero = (c == 0)
+        if not zero and (s is None or not self.hunt_overflows):
+            return
+        self.div0 = self.div0 or zero
+        expr = None
+        if s is not None and self.hunt_overflows:
+            expr = (s == 0) if zero else (s != 0)
+        rec.append((("OV", f"{self._line}:div0"), zero, expr, True))
 
     def etype(self, e, st):
         """Static IEC type of an expression (None = untyped literal / unknown)."""
@@ -250,6 +310,7 @@ class Interp:
             if d.dims:
                 lo, hi = d.dims
                 inits = d.init[1] if isinstance(d.init, tuple) and d.init[0] == "array" else None
+                self.array_bounds[key] = (lo, hi)
                 for i in range(lo, hi + 1):
                     k = f"{key}[{i}]"
                     if not self._instantiate_one(k, d.type, None, st, prefix):
@@ -439,10 +500,16 @@ class Interp:
     def cycle(self, st: State, inputs: dict, rec: list, hook=None):
         """Execute one scan cycle in place. inputs: name -> pair. rec collects
         (bid, outcome, taken_expr_or_None, soft)."""
+        inputs = dict(inputs)     # the program may write its inputs; the driver re-applies them
         st.v[NOW] = cval.ADD(st.v[NOW], C(self.dt))
         for d in self.temps:
             st.v[d.name] = C(self.default_value(d.type))
         self._hook = hook
+        self.div0 = False
+        self.oob = False
+        for n, p in list(inputs.items()):
+            if isinstance(p[0], float) and self.in_types.get(n) == "REAL":
+                inputs[n] = r32(p)
         self._sym = any(p[1] is not None for p in inputs.values()) or any(
             p[1] is not None for p in st.v.values())
         self._prefix = ""
@@ -501,8 +568,8 @@ class Interp:
                 if isinstance(p, tuple) and p[0] == "bit":
                     bit = p[1]
                 elif isinstance(p, tuple):
-                    idx = self.eval(p[1], st, rec)[0]
-                    key = f"{key}[{int(idx)}]"
+                    idx = self._bounds_check(key, self.eval(p[1], st, rec), rec)
+                    key = f"{key}[{idx}]"
                 else:
                     key = f"{key}.{p}"
             if bit is not None:
@@ -593,13 +660,40 @@ class Interp:
             if c[0]:
                 break
         outs, targets = [], []
-        for body in [b for _, _, b in arms] + [els or []]:
+        taken = next((i for i, c in enumerate(conds) if c[0]), len(arms))
+        flags0 = (self.div0, self.oob)
+        flags = flags0
+        for i, body in enumerate([b for _, _, b in arms] + [els or []]):
             tmp = st.copy()
+            arec = []
+            self.div0, self.oob = flags0
             for x in body:
-                self.write(x[1], self.eval(x[2], tmp, rec), tmp, rec)
+                if len(x) > 3:
+                    self._line = x[3]
+                self.write(x[1], self.eval(x[2], tmp, arec), tmp, arec)
                 if x[1] not in targets:
                     targets.append(x[1])
             outs.append(tmp)
+            if i == taken:
+                rec.extend(arec)
+                flags = (self.div0, self.oob)
+                continue
+            # arm not taken concretely: its overflow checks become targets guarded by the
+            # arm condition (outcome False concretely)
+            if i < len(arms):
+                g = conds[i][1]
+            else:
+                syms = [c[1] for c in conds]
+                g = None if any(x is None for x in syms) else z3.Not(z3.Or(*syms)) if syms else None
+            if g is None:
+                continue
+            for key, _over, expr, soft in arec:
+                if isinstance(key, tuple) and expr is not None:
+                    # expr describes the (hypothetical) arm execution; the event is reachable
+                    # only together with the arm condition
+                    ev = expr if _over else z3.Not(expr)
+                    rec.append((key, False, z3.Not(z3.And(g, ev)), soft))
+        self.div0, self.oob = flags
         for tgt in targets:
             val = self.read(tgt, outs[-1], rec)
             for k in range(len(arms) - 1, -1, -1):
@@ -704,7 +798,7 @@ class Interp:
             for a in args:
                 if a[0] == "in":
                     fields[a[1]] = self.eval(a[2], st, rec)
-            FB_TYPES[typ].step(fields, self.dt)
+            FB_TYPES[typ].step(fields, self.dt, st.v[NOW])
             if self._hook is not None:
                 self._hook(r[1], typ, fields)
             for a in args:
@@ -725,9 +819,13 @@ class Interp:
                 pass
             finally:
                 self._prefix = old
+            inouts = {d.name for d in pou.vars if d.kind == "VAR_IN_OUT"}
             for a in args:
                 if a[0] == "out":
                     self.write(a[2], st.v[f"{key}.{a[1]}"], st, rec)
+                elif a[0] == "in" and a[1] in inouts and a[2][0] == "ref":
+                    # VAR_IN_OUT is by reference: copy the callee's value back (copy-in/out)
+                    self.write(a[2][1], st.v[f"{key}.{a[1]}"], st, rec)
         else:
             raise TypeError(f"not callable: {lval}")
 
@@ -743,7 +841,12 @@ class Interp:
         if k == "neg":
             return cval.NEG(self.eval(e[1], st, rec))
         if k == "bin":
-            r = cval.binop(e[1], self.eval(e[2], st, rec), self.eval(e[3], st, rec))
+            a, b = self.eval(e[2], st, rec), self.eval(e[3], st, rec)
+            if e[1] in ("/", "MOD"):
+                self._div_check(b, rec)
+            r = cval.binop(e[1], a, b)
+            if isinstance(r[0], float) and self.etype(e, st) == "REAL":
+                r = r32(r)      # REAL arithmetic is single precision on the PLC
             if self.wrap and e[1] in ("+", "-", "*") and type(r[0]) is int:
                 t = self.etype(e, st)
                 if t in WRAP_EXPR:
@@ -787,6 +890,7 @@ class Interp:
                 if d.dims:
                     lo, hi = d.dims
                     inits = d.init[1] if isinstance(d.init, tuple) and d.init[0] == "array" else None
+                    self.array_bounds[f"{prefix}{d.name}"] = (lo, hi)
                     for i in range(lo, hi + 1):
                         k = f"{prefix}{d.name}[{i}]"
                         st.v[k] = C(self.default_value(d.type))
@@ -873,11 +977,13 @@ def _builtin(f, a):
         dst = f.split("_TO_")[1]
         if dst == "BOOL":
             return cval.to_bool(a[0])
+        if dst == "REAL":
+            return r32(cval.to_real(a[0]))
         if dst in REAL_TYPES:
             return cval.to_real(a[0])
         if isinstance(a[0][0], float):
-            c, s = a[0]  # REAL_TO_INT rounds
-            ci = int(math.floor(c + 0.5)) if c >= 0 else -int(math.floor(-c + 0.5))
+            c, s = a[0]  # REAL_TO_INT rounds to nearest, ties to even (x86 cvtsd2si, as on TwinCAT)
+            ci = int(round(c)) if math.isfinite(c) else 0
             if s is None:
                 return C(ci)
             return (ci, z3.If(s >= 0, z3.ToInt(s + 0.5), -z3.ToInt(-s + 0.5)))

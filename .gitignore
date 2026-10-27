@@ -27,6 +27,9 @@ stconcolic/results/**/*.log
 stconcolic/results/**/*.json
 !stconcolic/results/summary/*.json
 
+# --- Generated TwinCAT validation project and runtime logs (python tools/tcexport.py)
+stconcolic/validation/
+
 # --- External benchmark checkouts (downloaded, not ours)
 stconcolic/external/
 

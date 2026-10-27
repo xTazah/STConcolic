@@ -11,24 +11,33 @@ Each FB type provides
                              k is a concolic int (concrete, symbolic) >= 0
 TIME_FIELDS lists fields that are allowed to change during a stutter run.
 """
-from .cval import C, ITE, MIN, ADD, MUL, AND, OR, NOT, GE, LT
+from .cval import C, ITE, MIN, ADD, MUL, AND, OR, NOT, GE, LT, binop
+
+
+def SUB(a, b):
+    return binop("-", a, b)
 
 FALSE, TRUE, ZERO = C(False), C(True), C(0)
 
 
 class TON:
+    """Time-based like the real runtime: ET = now - start (start latched on the rising edge),
+    so several calls within one scan cycle do not advance time (found by the TwinCAT
+    differential validation: lcls FB_FlutterDetection calls its TON three times per cycle)."""
     INPUTS = ("IN", "PT")
     TIME_FIELDS = ("ET",)
 
     @staticmethod
     def init():
-        return {"IN": FALSE, "PT": ZERO, "Q": FALSE, "ET": ZERO, "_prev": FALSE}
+        return {"IN": FALSE, "PT": ZERO, "Q": FALSE, "ET": ZERO, "_prev": FALSE, "_start": ZERO}
 
     @staticmethod
-    def step(st, dt):
-        IN, PT, prev, et = st["IN"], st["PT"], st["_prev"], st["ET"]
-        running = MIN(ADD(et, C(dt)), PT)
-        new_et = ITE(IN, ITE(prev, running, ZERO), ZERO)
+    def step(st, dt, now=ZERO):
+        IN, PT, prev = st["IN"], st["PT"], st["_prev"]
+        rise = AND(IN, NOT(prev))
+        start = ITE(rise, now, st["_start"])
+        new_et = ITE(IN, MIN(SUB(now, start), PT), ZERO)
+        st["_start"] = start
         st["ET"] = new_et
         st["Q"] = AND(IN, GE(new_et, PT))
         st["_prev"] = IN
@@ -47,13 +56,17 @@ class TOF:
 
     @staticmethod
     def init():
-        return {"IN": FALSE, "PT": ZERO, "Q": FALSE, "ET": ZERO, "_prev": FALSE}
+        return {"IN": FALSE, "PT": ZERO, "Q": FALSE, "ET": ZERO, "_prev": FALSE, "_start": ZERO}
 
     @staticmethod
-    def step(st, dt):
+    def step(st, dt, now=ZERO):
         IN, PT, prev, et, q_old = st["IN"], st["PT"], st["_prev"], st["ET"], st["Q"]
-        et_off = ITE(prev, ZERO, ITE(q_old, MIN(ADD(et, C(dt)), PT), et))
-        q_off = AND(OR(prev, q_old), LT(et_off, PT))
+        fall = AND(NOT(IN), prev)
+        start = ITE(fall, now, st["_start"])
+        counting = OR(fall, q_old)
+        et_off = ITE(counting, MIN(SUB(now, start), PT), et)
+        q_off = AND(counting, LT(et_off, PT))
+        st["_start"] = start
         st["ET"] = ITE(IN, ZERO, et_off)
         st["Q"] = ITE(IN, TRUE, q_off)
         st["_prev"] = IN
@@ -73,13 +86,15 @@ class TP:
 
     @staticmethod
     def init():
-        return {"IN": FALSE, "PT": ZERO, "Q": FALSE, "ET": ZERO, "_prev": FALSE}
+        return {"IN": FALSE, "PT": ZERO, "Q": FALSE, "ET": ZERO, "_prev": FALSE, "_start": ZERO}
 
     @staticmethod
-    def step(st, dt):
+    def step(st, dt, now=ZERO):
         IN, PT, prev, et, q_old = st["IN"], st["PT"], st["_prev"], st["ET"], st["Q"]
         rise = AND(IN, NOT(prev))
-        et_run = MIN(ADD(et, C(dt)), PT)
+        start = ITE(AND(NOT(q_old), rise), now, st["_start"])
+        et_run = MIN(SUB(now, start), PT)
+        st["_start"] = start
         st["ET"] = ITE(q_old, et_run, ITE(rise, ZERO, ITE(IN, et, ZERO)))
         st["Q"] = ITE(q_old, LT(et_run, PT), ITE(rise, LT(ZERO, PT), FALSE))
         st["_prev"] = IN
@@ -101,7 +116,7 @@ class R_TRIG:
         return {"CLK": FALSE, "Q": FALSE, "_m": FALSE}
 
     @staticmethod
-    def step(st, dt):
+    def step(st, dt, now=None):
         st["Q"] = AND(st["CLK"], NOT(st["_m"]))
         st["_m"] = st["CLK"]
 
@@ -119,7 +134,7 @@ class F_TRIG:
         return {"CLK": FALSE, "Q": FALSE, "_m": FALSE}
 
     @staticmethod
-    def step(st, dt):
+    def step(st, dt, now=None):
         st["Q"] = AND(NOT(st["CLK"]), st["_m"])
         st["_m"] = st["CLK"]
 
@@ -137,7 +152,7 @@ class CTU:
         return {"CU": FALSE, "RESET": FALSE, "PV": ZERO, "Q": FALSE, "CV": ZERO, "_prev": FALSE}
 
     @staticmethod
-    def step(st, dt):
+    def step(st, dt, now=None):
         rise = AND(st["CU"], NOT(st["_prev"]))
         cv = ITE(st["RESET"], ZERO, ITE(rise, ADD(st["CV"], C(1)), st["CV"]))
         st["CV"] = cv
@@ -158,7 +173,7 @@ class SR:
         return {"SET1": FALSE, "RESET": FALSE, "Q1": FALSE}
 
     @staticmethod
-    def step(st, dt):
+    def step(st, dt, now=None):
         st["Q1"] = OR(st["SET1"], AND(st["Q1"], NOT(st["RESET"])))
 
     @staticmethod
@@ -175,7 +190,7 @@ class RS:
         return {"SET": FALSE, "RESET1": FALSE, "Q1": FALSE}
 
     @staticmethod
-    def step(st, dt):
+    def step(st, dt, now=None):
         st["Q1"] = AND(NOT(st["RESET1"]), OR(st["SET"], st["Q1"]))
 
     @staticmethod

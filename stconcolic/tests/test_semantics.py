@@ -17,9 +17,9 @@ DT = 10
 def run_fb(fb, ins, pt):
     st = fb.init()
     out = []
-    for x in ins:
+    for c, x in enumerate(ins):
         st["IN"], st["PT"] = (x, None), (pt, None)
-        fb.step(st, DT)
+        fb.step(st, DT, ((c + 1) * DT, None))
         out.append((st["Q"][0], st["ET"][0]))
     return out
 
@@ -69,19 +69,23 @@ def test_advance_matches_steps():
             hold = pre[-1]
             k = rnd.randint(0, 200)
             st = fb.init()
+            now = 0
             for x in pre:
+                now += DT
                 st["IN"], st["PT"] = (x, None), (pt, None)
-                fb.step(st, DT)
+                fb.step(st, DT, (now, None))
             # reference: k + 1 more steps with constant input
             ref = dict(st)
+            n2 = now
             for _ in range(k + 1):
+                n2 += DT
                 ref["IN"], ref["PT"] = (hold, None), (pt, None)
-                fb.step(ref, DT)
-            # accelerated: one step, then advance(k) ... compare after one more cycle's state
+                fb.step(ref, DT, (n2, None))
+            # accelerated: advance(k), then the (k+1)-th cycle at the advanced clock
             acc = dict(st)
             acc["IN"], acc["PT"] = (hold, None), (pt, None)
             fb.advance(acc, (k, None), DT)
-            fb.step(acc, DT)
+            fb.step(acc, DT, (now + (k + 1) * DT, None))
             assert (acc["Q"][0], acc["ET"][0]) == (ref["Q"][0], ref["ET"][0]), (fb.__name__, pt, pre, k)
 
 
@@ -89,7 +93,7 @@ def test_symbolic_advance():
     """advance with a symbolic k: solver finds the exact cycle count where TON fires."""
     st = TON.init()
     st["IN"], st["PT"] = (True, None), (30_000, None)
-    TON.step(st, DT)
+    TON.step(st, DT, (DT, None))
     k = z3.Int("k")
     TON.advance(st, (0, k), DT)
     s = z3.Optimize()

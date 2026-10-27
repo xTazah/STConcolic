@@ -18,8 +18,8 @@ sys.path.insert(0, HERE)
 from run_eval import load_all, bench_path  # noqa: E402
 from stats import compare  # noqa: E402
 
-ENG = ["accel", "unroll", "statepool", "freeq"]
-BASE = ["unroll", "statepool", "freeq"]
+ENG = ["accel", "accel_nolasso", "unroll", "statepool", "freeq", "afl_seg", "afl_cyc"]
+BASE = ["accel_nolasso", "unroll", "statepool", "freeq", "afl_seg", "afl_cyc"]
 
 
 def t_reach(r, n):
@@ -108,6 +108,9 @@ def uptime_table():
         cells = []
         for e in ENG:
             runs = d.get(e, [])
+            if not runs:
+                cells.append("-")
+                continue
             hits = sum(1 for r in runs if [bug_bid, True] in r["covered_set"])
             times = []
             for r in runs:
@@ -136,7 +139,10 @@ def mutation_table(setname):
             if e in r["engines"]:
                 tot[e] += len(r["engines"][e]["killed"])
     out = [f"mutation ({len(files)} programs, {n} mutants, {anyk} killed by some suite; seed-0 suites):"]
-    for e in ENG:
+    seen = set()
+    for f in files:
+        seen |= set(json.load(open(f))["engines"])
+    for e in [x for x in ENG if x in seen]:
         out.append(f"  {e:10s} killed {tot[e]:4d}  score {tot[e] / max(n, 1):6.1%}  "
                    f"relative {tot[e] / max(anyk, 1):6.1%}")
     return "\n".join(out)

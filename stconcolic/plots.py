@@ -8,10 +8,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from analysis import t_reach  # noqa: E402
 R = os.path.join(HERE, "results")
-ENG = ["accel", "unroll", "statepool", "freeq"]
-COL = {"accel": "tab:green", "unroll": "tab:gray", "statepool": "tab:blue", "freeq": "tab:red"}
+ENG = ["accel", "unroll", "statepool", "freeq", "afl_seg", "afl_cyc"]
+COL = {"accel": "tab:green", "unroll": "tab:gray", "statepool": "tab:blue", "freeq": "tab:red",
+       "afl_seg": "tab:orange", "afl_cyc": "tab:brown"}
 LBL = {"accel": "accel (ours)", "unroll": "unroll", "statepool": "statepool (STAutoTester-like)",
-       "freeq": "freeq (SymPLC-like)"}
+       "freeq": "freeq (SymPLC-like)", "afl_seg": "AFL, segment encoding", "afl_cyc": "AFL, per-cycle encoding"}
 
 raw_all = [json.load(open(f)) for f in glob.glob(os.path.join(R, "raw", "*.json"))]
 raw_all = [r for r in raw_all if "error" not in r]
@@ -27,6 +28,8 @@ fig, axes = plt.subplots(2, (len(benches) + 1) // 2, figsize=(16, 7))
 for ax, b in zip(axes.flat, benches):
     for e in ENG:
         r = rows[b].get(e)
+        if r is not None and not r.get("log"):
+            continue
         if not r:
             continue
         xs, ys = [0], [0]
@@ -72,7 +75,7 @@ sets = ["own", "app", "tc"]
 cov = {s: {e: [0, 0] for e in ENG} for s in sets}
 for r in raw_all:                                            # all seeds: mean coverage
     s = r.get("set")
-    if s in cov:
+    if s in cov and r["engine"] in cov[s]:
         cov[s][r["engine"]][0] += r["covered"]
         cov[s][r["engine"]][1] += r["total"]
 mut = {s: {e: [0, 0] for e in ENG} for s in sets}
@@ -86,13 +89,13 @@ for f in glob.glob(os.path.join(R, "mutation", "*.json")):
             mut[r["set"]][e][1] += r["n_mutants"]
 fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
 names = {"own": "own (7)", "app": "OSCAT configured (41)", "tc": "TwinCAT projects (4)"}
-w = 0.2
+w = 0.13
 for ai, (title, data) in enumerate([("branch coverage", cov), ("mutation score", mut)]):
     ax = axes[ai]
     ss = [s for s in sets if any(data[s][e][1] for e in ENG)]
     for i, e in enumerate(ENG):
         vals = [data[s][e][0] / data[s][e][1] if data[s][e][1] else 0 for s in ss]
-        ax.bar([x + (i - 1.5) * w for x in range(len(ss))], vals, w, label=LBL[e], color=COL[e])
+        ax.bar([x + (i - 2.5) * w for x in range(len(ss))], vals, w, label=LBL[e], color=COL[e])
     ax.set_xticks(range(len(ss)))
     ax.set_xticklabels([names[s] for s in ss], fontsize=8)
     ax.set_ylim(0, 1)

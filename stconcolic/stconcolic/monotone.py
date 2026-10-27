@@ -9,11 +9,16 @@ Abstract domain per expression (flow-insensitive, inter-procedural over user FBs
     None   not time-dependent
     'num'  time-dependent number, monotone in elapsed time
     'mono' boolean that is a monotone function of time (threshold), closed under NOT
-    'conv' boolean whose truth set is an interval (e.g. '=' or a conjunction)
+    'conv' boolean whose truth set is an interval (e.g. '=' or a conjunction). Its *false*
+           set is not convex, so a stutter run that observes it FALSE could jump over the
+           point where it holds: 'conv' branch conditions are therefore rejected as well
     'bad'  possibly non-convex (MOD, '<>', OR of two time predicates, NOT of an interval,
            bit ops, products of two time values, trig, CASE on a time selector, passing
            time values to a user FUNCTION, ...)
-Any branch condition of kind 'bad' disables fast-forward for the program. Conservative:
+Variables that change affinely within a run without a data dependence on time (counters
+`cnt := cnt + 1` incremented every cycle) are passed in as `extra` (leaf names whose
+per-cycle delta is non-zero in the run being accelerated) and seeded as 'num'.
+Any branch condition of kind 'bad' or 'conv' disables fast-forward for the program. Conservative:
 false alarms only cost speed (symbolic compression is unaffected).
 """
 from __future__ import annotations
@@ -54,9 +59,14 @@ def _stmts(body):
 
 
 class _Analysis:
-    def __init__(self, prog):
+    def __init__(self, prog, extra=()):
         self.lib = prog.library or {prog.name: prog}
         self.K = {}           # (pou, var) -> kind
+        self.extra = set(extra)
+        for p in self.lib.values():
+            for d in p.vars:
+                if d.name in self.extra:
+                    self.K[(p.name, d.name)] = "num"
         self.types = {p.name: {d.name: d.type for d in p.vars} for p in self.lib.values()}
 
     def var(self, pou, name):
@@ -69,6 +79,8 @@ class _Analysis:
         if k == "ref":
             lv = e[1]
             if len(lv) >= 2 and lv[-1] == "ET":
+                return "num"
+            if len(lv) >= 2 and isinstance(lv[-1], str) and lv[-1] in self.extra:
                 return "num"
             if any(isinstance(p, tuple) and p[0] == "bit" for p in lv):
                 return "bad" if self.var(pou, lv[0]) else None
@@ -172,8 +184,11 @@ class _Analysis:
                 elif s[0] == "case" and self.kind(s[1], pou) is not None:
                     reasons.append(f"{pou.name}: CASE on a time-dependent selector")
                 for c in conds:
-                    if self.kind(c, pou) == "bad":
+                    kc = self.kind(c, pou)
+                    if kc == "bad":
                         reasons.append(f"{pou.name}: possibly non-convex time condition {_show(c)}")
+                    elif kc == "conv":
+                        reasons.append(f"{pou.name}: interval condition (false side non-convex) {_show(c)}")
         return (not reasons), sorted(set(reasons))
 
 
@@ -194,6 +209,7 @@ def _show(e, depth=0):
     return k
 
 
-def check(prog):
-    """Returns (fast_forward_safe: bool, reasons: list[str])."""
-    return _Analysis(prog).run()
+def check(prog, extra=()):
+    """Returns (fast_forward_safe: bool, reasons: list[str]). `extra`: variable names that
+    additionally evolve affinely in the run (seeded as time-dependent numbers)."""
+    return _Analysis(prog, extra).run()

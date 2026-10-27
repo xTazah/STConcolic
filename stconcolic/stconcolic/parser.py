@@ -556,3 +556,42 @@ def parse_program(src: str, name: str | None = None) -> Pou:
 def parse_file(path: str, name: str | None = None) -> Pou:
     with open(path, encoding="utf-8", errors="replace") as f:
         return parse_program(f.read(), name)
+
+
+def split_source(src: str):
+    """Top-level items with their exact source text: [(kind, name, text, decl, impl)], kind
+    in POU kinds | 'TYPE' | 'GVL'. For POUs, decl is header + VAR blocks and impl the body
+    (without END_xxx). Uses parser positions, so comments inside items are kept."""
+    tree = _PARSER.parse(src)
+    out = []
+    for ch in tree.children:
+        text = src[ch.meta.start_pos:ch.meta.end_pos]
+        if ch.data == "pou":
+            kind = str(ch.children[0]).upper()
+            name = str(ch.children[1]).upper()
+            # declaration/implementation boundary: start of the statement list
+            body = next((c for c in ch.children if hasattr(c, "data") and c.data == "stmt_list"), None)
+            end_tok = ch.children[-1]
+            impl_end = end_tok.start_pos
+            if body is not None and body.children and not getattr(body.meta, "empty", True):
+                impl_start = body.meta.start_pos
+            else:
+                impl_start = impl_end
+            # the declaration ends after the last END_VAR before the body
+            decl = src[ch.meta.start_pos:impl_start]
+            last_endvar = max((m.end() for m in re.finditer(r"(?i)\bEND_VAR\b", decl)), default=None)
+            if last_endvar is not None:
+                impl_start = ch.meta.start_pos + last_endvar
+            else:   # no VAR blocks: header line only
+                hdr = re.match(r"(?is)\s*(PROGRAM|FUNCTION_BLOCK|FUNCTION)\s+\w+(\s*:\s*\w+)?", decl)
+                impl_start = ch.meta.start_pos + hdr.end()
+            out.append((kind, name, text, src[ch.meta.start_pos:impl_start], src[impl_start:impl_end]))
+            continue
+        elif ch.data == "gvl":
+            kind, name = "GVL", str(ch.children[1]).upper()
+        else:
+            kind = "TYPE"
+            name = ",".join(str(td.children[0]).upper() for td in ch.children
+                            if hasattr(td, "children") and td.children)
+        out.append((kind, name, text, text, ""))
+    return out

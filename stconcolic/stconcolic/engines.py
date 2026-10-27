@@ -17,6 +17,7 @@ replayed concretely with exact timer semantics and only that replay counts for c
 from __future__ import annotations
 
 import heapq
+import re
 import random
 import os
 import itertools
@@ -126,7 +127,15 @@ class EngineBase:
         r = s.check()
         if r == z3.sat:
             return s.model()
-        if target is not None:
+        if r == z3.unknown and minimize is not None:
+            # optimisation timed out: any model is better than none
+            s = z3.Solver()
+            s.set("timeout", self.solver_timeout)
+            s.set("random_seed", self.seed)
+            s.add(*constraints)
+            if s.check() == z3.sat:
+                return s.model()
+        if target is not None and r == z3.unsat:
             self.unsat[target] = self.unsat.get(target, 0) + 1
         return None
 
@@ -188,6 +197,10 @@ class EngineBase:
                 seen.add(id(t))
                 out.append([[dict(i), r] for i, r in t])
         return out
+
+
+class _Budget(Exception):
+    """A lasso probe exceeded its executed-cycle budget."""
 
 
 class RoundRobin:
@@ -254,7 +267,20 @@ class SegmentConcolic(EngineBase):
         self.seen = set()
         from .monotone import check
         self.monotone, self.mono_reasons = check(prog)   # guards concrete fast-forward
+        self._ff_cache = {}
+        self.ff_reject_reasons = set()
+        if not self.monotone:
+            # without fast-forward every cycle is executed: keep generated tests tractable
+            self.max_run = min(self.max_run, 200_000)
+            self.max_total_cycles = min(self.max_total_cycles, 2_000_000)
         self.use_splits = True
+        self.deep_hold = (20_000,)
+        self.max_sym_groups = 200     # symbolic pass covers at most this many groups
+        self.lasso = True             # periodic (lasso) acceleration
+        self.lasso_max_period = 20
+        self.max_exec_per_test = 400_000   # executed (non-skipped) cycles per test
+        self.skipped_tests = 0
+        self.lasso_probe_cycles = 5_000   # executed-cycle budget of one lasso probe
 
     # ---- execution
     @staticmethod
@@ -325,6 +351,34 @@ class SegmentConcolic(EngineBase):
             cap = c if cap is None else min(cap, c)
         return cap
 
+    def _ff_safe(self, delta, lasso_state=None, path=None):
+        """Run-specific convexity check (rates.py): seeded with the per-step deltas of the
+        run, so counters and same-rate differences are handled precisely. `delta`: pairs
+        (flat key, per-step delta); for lasso, `lasso_state` lists all integer keys (absent
+        ones are constant per period) and FB fields are part of the delta."""
+        nz = tuple(sorted((k, d) for k, d in delta if d != 0))
+        key = (lasso_state is not None, nz, path)
+        r = self._ff_cache.get(key)
+        if r is None:
+            from .rates import check_run
+            deltas = {}
+            if lasso_state is not None:
+                for k, p in lasso_state.v.items():
+                    if self._is_int(p[0]):
+                        deltas[k] = 0
+                for inst, (t, f) in lasso_state.fb.items():
+                    for n, p in f.items():
+                        if self._is_int(p[0]):
+                            deltas[f"{inst}.{n}"] = 0
+            deltas.update(dict(delta))
+            clock = deltas.get(NOW, 0)
+            ok, why = check_run(self.it, deltas, clock, fb_in_delta=lasso_state is not None,
+                                path=path)
+            r = self._ff_cache[key] = ok
+            if not ok:
+                self.ff_reject_reasons.update(why[:3])
+        return r
+
     def _fast_forward(self, st, cin, sig, remaining):
         """Concrete time acceleration. `st` is the state after a confirmed stutter cycle.
         Find the largest j <= remaining such that the j-th next cycle still has the same
@@ -332,6 +386,8 @@ class SegmentConcolic(EngineBase):
         in between then stutter too. Gallop + binary search: O(log j) executed cycles."""
         it = self.it
         delta = sig[2]
+        if not self._ff_safe(delta, path=frozenset(sig[0])):
+            return None
         if it.wrap:
             cap = self._wrap_cap(st, delta)
             if cap is not None:
@@ -369,38 +425,166 @@ class SegmentConcolic(EngineBase):
                 hi = mid
         return best
 
+    # ---- lasso (periodic) acceleration
+    def _state_diff(self, a, b):
+        """Integer delta b - a over variables and FB fields, or None if a non-integer part
+        differs (then b is not an affine successor of a)."""
+        d = []
+        for k, p in b.v.items():
+            c0, c1 = a.v[k][0], p[0]
+            if self._is_int(c1) and self._is_int(c0):
+                if c1 != c0:
+                    d.append(("v", k, c1 - c0))
+            elif c0 != c1:
+                return None
+        for inst, (t, f) in b.fb.items():
+            fa = a.fb[inst][1]
+            for n, p in f.items():
+                c0, c1 = fa[n][0], p[0]
+                if self._is_int(c1) and self._is_int(c0):
+                    if c1 != c0:
+                        d.append(("f", (inst, n), c1 - c0))
+                elif c0 != c1:
+                    return None
+        return tuple(d)
+
+    def _apply_delta(self, st, delta, kpair):
+        types = self.it.types
+        for kind, key, d in delta:
+            if kind == "v":
+                v = ADD(st.v[key], MUL(kpair, (d, None)))
+                if self.it.wrap and key in types:
+                    v = self.it.wrap_to(v, self.it.base_type(types[key]))
+                st.v[key] = v
+            else:
+                inst, n = key
+                st.fb[inst][1][n] = ADD(st.fb[inst][1][n], MUL(kpair, (d, None)))
+
+    def _try_lasso(self, groups, seg_first, cin, k, remaining, cov):
+        """groups[-1] just started with state S_c. If the P groups before it repeat the P
+        groups before those (same signatures and lengths) and the period-start states differ
+        by the same integer delta D, skip whole periods: probe J periods ahead (state
+        S_c + (J-1)·D, then one concrete period) and accept the largest J whose probe period
+        has the same shape and delta (gallop + binary search, as for stutter runs)."""
+        gs = groups
+        n = len(gs) - 1 - seg_first          # closed groups of this segment
+        Sc = gs[-1][1]
+        for P in range(1, min(self.lasso_max_period, n // 2) + 1):
+            if gs[-1 - P][3] != gs[-1][3] or gs[-1 - 2 * P][3] != gs[-1][3]:
+                continue                     # cheap filter: period must start alike
+            per = gs[-1 - P:-1]
+            prev = gs[-1 - 2 * P:-1 - P]
+            if any(isinstance(g[3], tuple) and g[3] and g[3][0] == "LASSO" for g in per + prev):
+                continue
+            if [(g[3], g[4]) for g in per] != [(g[3], g[4]) for g in prev]:
+                continue
+            if gs[-1][3] != per[0][3]:
+                continue
+            Sa, Sb = prev[0][1], per[0][1]
+            d1, d2 = self._state_diff(Sa, Sb), self._state_diff(Sb, Sc)
+            if d1 is None or d1 != d2 or not d1:
+                continue
+            if not self._ff_safe(tuple((k if kind == "v" else f"{k[0]}.{k[1]}", d)
+                                       for kind, k, d in d1), lasso_state=Sb,
+                                 path=frozenset(p for g in per if isinstance(g[3][0], tuple)
+                                                for p in g[3][0])):
+                continue
+            Lp = sum(g[4] for g in per)
+            jmax = remaining // Lp
+            if jmax < 2:
+                return None
+            shape = [(g[3], g[4]) for g in per]
+
+            def probe(j):
+                s = Sc.copy()
+                self._apply_delta(s, d1, (j - 1, None))
+                start = s.copy()
+                tg, tc = [], set()
+                try:
+                    end = self._run_cycles(s, cin, k, Lp, tg, tc, 0, lasso=False,
+                                           max_exec=self.lasso_probe_cycles)
+                except (KeyError, IndexError, ZeroDivisionError, RecursionError, _Budget):
+                    return False, None, None, None   # unreachable or too expensive to probe
+                ok = [(g[3], g[4]) for g in tg] == shape and self._state_diff(start, end) == d1
+                return ok, tg, tc, end
+
+            lo, best, hi, j = 1, None, None, 2
+            while True:
+                j = min(j, jmax)
+                ok, tg, tc, end = probe(j)
+                if not ok:
+                    hi = j
+                    break
+                lo, best = j, (j, tg, tc, end)
+                if j == jmax:
+                    break
+                j *= 2
+            while hi is not None and hi - lo > 1:
+                mid = (lo + hi) // 2
+                ok, tg, tc, end = probe(mid)
+                if ok:
+                    lo, best = mid, (mid, tg, tc, end)
+                else:
+                    hi = mid
+            if best is None:
+                return None
+            j, tg, tc, end = best
+            gs.pop()                                     # S_c group is re-created by the probe
+            gs.append([k, Sc, None, ("LASSO", d1, Lp), (j - 1) * Lp])
+            gs.extend(tg)
+            cov.update(tc)
+            return end, j * Lp
+        return None
+
+    def _run_cycles(self, st, cin, k, n, groups, cov, seg_first, lasso=True, max_exec=None):
+        """Execute n cycles with constant inputs (segment k), grouping stutter runs (with
+        fast-forward) and, if enabled, skipping repeated periods (lasso acceleration)."""
+        it = self.it
+        ff_ok = self.fast_forward
+        r = 0
+        n0 = self.n_cycles
+        while r < n:
+            if max_exec is not None and self.n_cycles - n0 > max_exec:
+                raise _Budget()
+            start = st.copy()
+            rec = []
+            it.cycle(st, cin, rec)
+            self.n_cycles += 1
+            r += 1
+            path = tuple((b, o) for b, o, *_ in rec)
+            cov.update(path)
+            sig = self.signature(start, st, path) if self.compress else None
+            g = groups[-1] if groups else None
+            if self.compress and g and g[0] == k and g[3] == sig:
+                g[2] = start
+                g[4] += 1
+                if ff_ok and r < n:
+                    res = self._fast_forward(st, cin, sig, n - r)
+                    if res is not None:
+                        j, lstart, end = res
+                        g[2] = lstart
+                        g[4] += j
+                        st = end
+                        r += j
+            else:
+                groups.append([k, start, start, sig, 1])
+                if lasso and self.lasso and ff_ok and n - r + 1 >= 4:
+                    res = self._try_lasso(groups, seg_first, cin, k, n - r + 1, cov)
+                    if res is not None:
+                        st, used = res
+                        r += used - 1
+        return st
+
     def execute(self, test, budget):
         it = self.it
         st = it.init_state()
         groups = []  # [seg, first_start_state, last_start_state, signature, length]
         cov = set()
-        ff_ok = self.fast_forward and self.monotone
+        n_exec0 = self.n_cycles
         for k, (inp, rep) in enumerate(test):
             cin = {n: (v, None) for n, v in inp.items()}
-            r = 0
-            while r < rep:
-                start = st.copy()
-                rec = []
-                it.cycle(st, cin, rec)
-                self.n_cycles += 1
-                r += 1
-                path = tuple((b, o) for b, o, *_ in rec)
-                cov.update(path)
-                sig = self.signature(start, st, path) if self.compress else None
-                g = groups[-1] if groups else None
-                if self.compress and g and g[0] == k and g[3] == sig:
-                    g[2] = start
-                    g[4] += 1
-                    if ff_ok and r < rep:
-                        res = self._fast_forward(st, cin, sig, rep - r)
-                        if res is not None:
-                            j, lstart, end = res
-                            g[2] = lstart
-                            g[4] += j
-                            st = end
-                            r += j
-                else:
-                    groups.append([k, start, start, sig, 1])
+            st = self._run_cycles(st, cin, k, rep, groups, cov, len(groups),
+                                  max_exec=self.max_exec_per_test - (self.n_cycles - n_exec0))
         total = sum(r for _, r in test)
         self.max_depth_cycles = max(self.max_depth_cycles, total)
         self.tests.append(test)
@@ -416,7 +600,21 @@ class SegmentConcolic(EngineBase):
                 trace.append(("A", c))
         runvars = {}
         sym = it.init_state()
+        lasso = {}
         for gi, (k, first, last, sig, m) in enumerate(groups):
+            if gi >= self.max_sym_groups:
+                break
+            if isinstance(sig, tuple) and sig and sig[0] == "LASSO":
+                # (m / Lp) skipped periods; the period count is a solver variable
+                _, delta, Lp = sig
+                K = z3.Int(f"K{gi}")
+                runvars[gi] = K
+                lasso[gi] = Lp
+                trace.append(("A", z3.And(K >= 0, K <= self.max_run // max(Lp, 1))))
+                s_state = sym.merge_concrete(first)
+                self._apply_delta(s_state, delta, (m // Lp, K))
+                sym = s_state
+                continue
             inp = {n: (test[k][0][n], insyms[k][n]) for n in test[k][0]}
             s_state = sym.merge_concrete(first)
             rec = []
@@ -433,7 +631,39 @@ class SegmentConcolic(EngineBase):
                 trace += [("B", b, o, e, gi, soft) for b, o, e, soft in rec if e is not None]
             sym = s_state
         return dict(test=test, trace=trace, groups=[(g[0], g[4]) for g in groups],
-                    insyms=insyms, runvars=runvars, new=new)
+                    insyms=insyms, runvars=runvars, new=new, lasso=lasso)
+
+    def concrete_coverage(self, test, max_executed=None):
+        """Branch outcomes covered by a test (fast-forwarded concrete execution only)."""
+        it = self.it
+        st = it.init_state()
+        cov = set()
+        ff_ok = self.fast_forward
+        n0 = self.n_cycles
+        for k, (inp, rep) in enumerate(test):
+            cin = {n: (v, None) for n, v in inp.items()}
+            r = 0
+            prev_sig = None
+            while r < rep:
+                start = st.copy()
+                rec = []
+                it.cycle(st, cin, rec)
+                self.n_cycles += 1
+                r += 1
+                path = tuple((b, o) for b, o, *_ in rec)
+                cov.update(p for p in path if not isinstance(p[0], tuple))
+                if max_executed and self.n_cycles - n0 >= max_executed:
+                    return cov
+                if ff_ok and r < rep:
+                    sig = self.signature(start, st, path)
+                    if sig == prev_sig:
+                        res = self._fast_forward(st, cin, sig, rep - r)
+                        if res is not None:
+                            j, _, end = res
+                            st = end
+                            r += j
+                    prev_sig = sig
+        return cov
 
     def trace_outputs(self, test, max_cycles=None):
         """Outputs (VAR_OUTPUT values) at every *executed* cycle of a test, keyed by cycle
@@ -444,7 +674,7 @@ class SegmentConcolic(EngineBase):
         st = it.init_state()
         out = {}
         idx = 0
-        ff_ok = self.fast_forward and self.monotone
+        ff_ok = self.fast_forward
         n0 = self.n_cycles
         for k, (inp, rep) in enumerate(test):
             cin = {n: (v, None) for n, v in inp.items()}
@@ -503,7 +733,9 @@ class SegmentConcolic(EngineBase):
             for gi, (gk, m) in enumerate(groups):
                 if gk != k:
                     continue
-                if gi in ex["runvars"]:
+                if gi in ex.get("lasso", {}):
+                    rep += max(0, _mval(model, ex["runvars"][gi], m // ex["lasso"][gi])) * ex["lasso"][gi]
+                elif gi in ex["runvars"]:
                     rep += max(2, _mval(model, ex["runvars"][gi], m))
                 else:
                     rep += m
@@ -532,10 +764,20 @@ class SegmentConcolic(EngineBase):
             if k in self.seen:
                 return
             self.seen.add(k)
-            ex = self.execute(test, budget)
+            try:
+                ex = self.execute(test, budget)
+            except _Budget:
+                self.skipped_tests += 1       # concrete execution too expensive: drop test
+                return
             items = ex["trace"]
+            last_ov = {}
+            for i in range(bound, len(items)):
+                if items[i][0] == "B" and isinstance(items[i][1], tuple):
+                    last_ov[items[i][1]] = i
             for i in range(bound, len(items)):
                 if items[i][0] == "B":
+                    if isinstance(items[i][1], tuple) and last_ov[items[i][1]] != i:
+                        continue   # overflow targets: only the last occurrence (after all runs)
                     target = (items[i][1], not items[i][2])
                     if self.worth(*target):
                         pq.push("neg", len(test), (ex, i))
@@ -545,6 +787,12 @@ class SegmentConcolic(EngineBase):
             if self.compress and self.use_splits and ex["new"]:
                 for child in self.splits(ex):
                     pq.push("ext", 0, child)   # splits first among exploration moves
+            if self.compress and self.deep_hold and ex["new"] and len(test) < self.max_segments:
+                # deep hold: keep the last inputs for a long time, to traverse *periodic*
+                # behaviour (sampling FBs, pulse generators) that stutter compression
+                # cannot collapse
+                for h in self.deep_hold:
+                    pq.push("ext", len(test) + 1, test + [(dict(test[-1][0]), h)])
 
         submit(init, 0)
         while pq and not budget.out():
@@ -780,5 +1028,15 @@ class FreeQ(EngineBase):
         return r
 
 
-ENGINES = {"accel": SegmentConcolic, "unroll": UnrollConcolic,
+class AccelNoLasso(SegmentConcolic):
+    """Ablation: stutter compression only (no lasso acceleration, no deep-hold moves)."""
+    name = "accel_nolasso"
+
+    def __init__(self, prog, **kw):
+        super().__init__(prog, **kw)
+        self.lasso = False
+        self.deep_hold = ()
+
+
+ENGINES = {"accel": SegmentConcolic, "accel_nolasso": AccelNoLasso, "unroll": UnrollConcolic,
            "statepool": StatePool, "freeq": FreeQ}
