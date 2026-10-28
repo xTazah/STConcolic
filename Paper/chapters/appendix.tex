@@ -1,0 +1,16 @@
+\chapter{Reproducing the Results}
+\label{app:repro}
+
+All commands are run in the \texttt{stconcolic} directory. \texttt{tools/RUN\_LOCAL.md}
+describes the setup (WSL is needed for AFL).
+\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
+pip install -r requirements.txt && python tests/test_semantics.py
+python tools/run_all.py --afl --jobs 6      # all engines, AFL, mutation, bug hunt, tables
+python scale_eval.py --bench tank_fill --scales 0.1 1 10 100 1000 --seconds 60  # RQ3
+python tools/ff_check.py --set lib --tests 10    # acceleration vs. naive execution
+python tools/cgen_check.py external/oscat_app/*.st
+python tools/tcexport.py   # + validation_README.md: replay on a TwinCAT 3 runtime
+\end{lstlisting}
+Tables are written to \texttt{results/summary/tables.txt}, bug-hunt findings to
+\texttt{results/bughunt/}.
+\draftnote{Add a link to a public repository / artifact (Zenodo) before submission.}

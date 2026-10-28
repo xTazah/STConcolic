@@ -1,0 +1,268 @@
+\chapter{Evaluation}
+\label{ch:eval}
+
+We answer five research questions:
+\begin{description}
+\item[RQ1] Does making time symbolic increase branch coverage over state-of-the-art
+  approaches under the same budget?
+\item[RQ2] Are the generated tests better at detecting faults (mutation score)?
+\item[RQ3] How does the approach scale with the length of timers?
+\item[RQ4] Does it find long-uptime bugs, in benchmarks and in real code?
+\item[RQ5] Are the semantics and the acceleration faithful (TwinCAT runtime, differential
+  checks)? What does lasso acceleration contribute?
+\end{description}
+
+\section{Setup}
+
+\paragraph{Benchmarks.} \Cref{tab:bench} summarizes the 55 programs (plus 56 library
+blocks used for bug hunting):
+\begin{itemize}
+\item \textbf{own}: seven machine controllers we wrote, in the style of typical PLC code:
+  a garage door, a pedestrian crossing, a star--delta starter, a tank filling sequence, a
+  pump alternation, a conveyor, and a batch counter.
+\item \textbf{app}: 41 OSCAT~\cite{oscat} function blocks that use timers or the clock
+  (signal generators, filters, ramps, debouncers, sequencers), each wrapped in a small
+  program that fixes realistic TIME parameters (5\,s to 10\,min).
+\item \textbf{tc}: four UUTs from public TwinCAT~3 projects on GitHub.
+\item \textbf{uptime}: three programs with known long-uptime bugs.
+\item \textbf{lib}: the OSCAT blocks with all parameters as free inputs (bug hunt only).
+\end{itemize}
+\draftnote{Give the GitHub sources of the tc projects (conveyor\_cell, lcls-twincat-general)
+with commit hashes, and explain why the uptime programs are not ``planted for us'': they
+are textbook anti-patterns.}
+
+\begin{table}[t]
+\centering
+\caption{Benchmarks. Branch outcomes are counted over all POUs reachable from the UUT.}
+\label{tab:bench}
+\begin{tabular}{lrrrr}
+\toprule
+set & programs & branch outcomes (total) & median per program & median LOC \\
+\midrule
+own    & 7  & 156 & 28 & 54 \\
+app    & 41 & 550 & 10 & 65 \\
+tc     & 4  & 84  & 17 & --\textsuperscript{a} \\
+uptime & 3  & 32  & 10 & 36 \\
+lib    & 56 & 684 & 8  & 49 \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize \textsuperscript{a}The tc files contain whole libraries (about 1{,}100
+lines each); only the reachable part is tested.}
+\end{table}
+
+\paragraph{Protocol.} Each engine runs 5 times (seeds 0--4) per program. The CPU-time
+budget is 30\,s for own, tc and uptime, and 8\,s per app program. We measure CPU time
+because jobs run in parallel. Branch coverage is always measured by \emph{concrete replay}
+of the generated tests in the same interpreter, never by what an engine claims. We compare
+engines per program with the exact two-sided Mann--Whitney U test ($p<0.05$) and the
+Vargha--Delaney $\hat A_{12}$ effect size~\cite{arcuri2011practical}. All runs were
+executed on \draftnote{(machine: CPU, cores, OS of the local run)}.
+
+\section{RQ1: Branch coverage}
+\label{sec:rq1}
+
+\begin{table}[t]
+\centering
+\caption{Mean branch coverage over 5 seeds, the per-program comparison of \tool{}
+(accel) against each baseline (significantly better / tie / worse), and the mutation score
+of the seed-0 suites.}
+\label{tab:coverage}
+\small
+\begin{tabular}{llrrrrrr}
+\toprule
+set & metric & \textbf{accel} & unroll & statepool & freeq & afl\_seg & afl\_cyc \\
+\midrule
+\multirow{3}{*}{own (7)} & coverage & \textbf{94.4} & 62.8 & 65.4 & 63.2 & 76.9 & 62.2 \\
+ & better/tie/worse & & 6/1/0 & 7/0/0 & 6/1/0 & 7/0/0 & 7/0/0 \\
+ & mutation score & \textbf{65.7} & 31.0 & 39.0 & 32.5 & 44.0 & 29.2 \\
+\midrule
+\multirow{3}{*}{app (41)} & coverage & \textbf{89.6} & 73.9 & 74.3 & 73.4 & 68.7 & 68.7 \\
+ & better/tie/worse & & 23/18/0 & 22/18/1 & 23/17/1 & 15/23/3 & 24/16/1 \\
+ & mutation score & \textbf{51.0} & 33.6 & 38.3 & 33.7 & 37.5 & 46.3 \\
+\midrule
+\multirow{3}{*}{tc (4)} & coverage & \textbf{95.2} & 79.5 & 82.6 & 79.5 & 77.1 & 79.8 \\
+ & better/tie/worse & & 3/1/0 & 3/1/0 & 3/1/0 & 2/2/0 & 4/0/0 \\
+ & mutation score & \textbf{66.4} & 40.3 & 62.2 & 40.3 & 47.1 & 42.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:coverage} shows the results. \tool{} has the highest mean coverage on all three
+sets, by 11--18 percentage points over the best baseline. Per program it is significantly
+better than every baseline on most programs and worse on at most three. All 698 witness
+tests of \tool{} (one per covered branch outcome) were replayed cycle by cycle without
+acceleration, with no failure.
+
+The baselines fail for the reasons sketched in \cref{ch:intro}:
+\begin{itemize}
+\item \textbf{unroll} reaches only the first few hundred cycles.
+\item \textbf{statepool} keeps advancing timers one cycle at a time. Its result depends
+  heavily on its initial inputs: on own, 89.7\% with default inputs and 68.4\% with
+  random ones. \draftnote{re-check these two numbers with the new runs}
+\item \textbf{freeq} \emph{claims} high coverage (e.g. 35 of 36 outcomes on
+  \texttt{garage\_door}), but its tests reach far less on replay, because the abstraction
+  lets timers expire instantly.
+\item \textbf{AFL with repeat counts} (afl\_seg) is the strongest baseline. Random long
+  holds reach many timer branches, but not the combinations that need a specific duration
+  \emph{and} specific inputs.
+\end{itemize}
+
+\paragraph{Losses.} \tool{} is significantly worse than afl\_seg on three OSCAT programs.
+\texttt{FT\_TN16} and \texttt{FT\_TN64} are delay lines that store a sample every
+$T/16$ ($T/64$) into an array and compare the moving index with its maximum. Our
+convexity check rightly refuses to skip these periods (moving index, equality test), so the
+search has to solve for 16 or 64 run lengths at once. Random holds of the right magnitude
+just hit the branch. \texttt{GEN\_RMP} is a ramp generator whose branches depend on REAL
+arithmetic over long runs. A hybrid that seeds the concolic search with random long holds,
+in the spirit of Driller~\cite{stephens2016driller}, is the obvious remedy.
+\draftcomment{If the hybrid gets implemented, add it here.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/summary_by_set.png}
+\caption{Mean branch coverage per benchmark set and engine (5 seeds).}
+\label{fig:summary}
+\end{figure}
+\draftnote{Regenerate the figure in a paper style (vector PDF, larger fonts), and possibly
+add the coverage-over-time plot (figures/coverage\_over\_time.png).}
+
+\section{RQ2: Fault detection}
+\label{sec:rq2}
+
+We generated up to 40 first-order mutants per program with the operators ROR, LCR, AOR,
+NEG, CRP and SDL~\cite{jia2011mutation}. That gives 277 mutants (own), 1{,}170 (app) and
+119 (tc). A mutant is killed by a suite if any output differs in any cycle of any test.
+Each test run executes at most 30{,}000 cycles; runs are fast-forwarded where exact. The
+seed-0 suites of all engines are used. \tool{} has the highest mutation score on all three
+sets (\cref{tab:coverage}, last row of each set): 65.7\% vs.\ 44.0\% on own and 51.0\% vs.\
+46.3\% on app. Relative to the mutants killed by \emph{any} suite, it kills 96\%, 76\% and
+94\%. Coverage translates into fault detection, but on app the gap is smaller than the
+coverage gap: the long cyclic AFL inputs observe many output changes.
+\draftnote{Discuss equivalent mutants; maybe report the score relative to killable
+mutants only.}
+
+\section{RQ3: Scaling with timer length}
+\label{sec:rq3}
+
+We scaled all timer presets of \texttt{tank\_fill} by factors $0.1$ to $1000$ (6\,s to
+16.7 hours).
+\begin{itemize}
+\item \tool{} reached 27 of 28 outcomes at every scale, in 0.8--1.4\,s. Run lengths are
+  solver variables, so the timer length only changes a constant.
+\item The state-pool search reached 27 outcomes at scale $0.1$ (1.9\,s) and at scale $1$
+  (14.3\,s).
+\item From scale $10$ on, the state-pool search stalled at 13 outcomes within the budget.
+\end{itemize}
+\draftnote{Numbers are from the run before the semantic fixes; rerun
+\texttt{scale\_eval.py} and regenerate figures/scaling\_tank\_fill.png. Ideally scale a
+second program (garage\_door).}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\textwidth]{figures/scaling_tank_fill.png}
+\caption{Time to final coverage on \texttt{tank\_fill} with timers scaled by 0.1--1000.}
+\label{fig:scaling}
+\end{figure}
+
+\section{RQ4: Long-uptime bugs}
+\label{sec:rq4}
+
+\paragraph{Benchmarks.} \Cref{tab:uptime} lists the three uptime programs.
+\begin{itemize}
+\item \texttt{deadline\_timeout} is \cref{lst:deadline}.
+\item \texttt{run\_hours} accumulates operating time in milliseconds in a \texttt{DINT}
+  that overflows after 24.8 days.
+\item \texttt{idle\_counter} counts idle cycles in an \texttt{INT}, which overflows after
+  5.5 minutes.
+\end{itemize}
+\tool{} reaches every bug branch in 5 of 5 seeds, and finds the overflow in a median of at
+most 0.1\,s, with tests of up to $4.3\cdot 10^8$ cycles. afl\_seg finds only the
+minute-scale bug, since its repeat counts cover at most $10^6$ cycles per execution. The
+other baselines find none.
+
+\begin{table}[t]
+\centering
+\caption{Long-uptime bugs: seeds (of 5) whose tests reach the bug on replay.}
+\label{tab:uptime}
+\begin{tabular}{lrrrr}
+\toprule
+program & uptime needed & \textbf{accel} & afl\_seg & others \\
+\midrule
+deadline\_timeout & 49.7 days & \textbf{5/5} (0.1\,s) & 0/5 & 0/5 \\
+run\_hours        & 24.8 days & \textbf{5/5} ($<$0.1\,s) & 0/5 & 0/5 \\
+idle\_counter     & 5.5 min   & \textbf{5/5} ($<$0.1\,s) & 5/5 & 0/5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Bug hunt on real code.}
+We ran hunting mode (\cref{sec:hunting}) on all 101 OSCAT and TwinCAT UUTs, with 10--20\,s
+each. It reported 30 confirmed events in 19 programs, which we triaged by hand:
+\begin{itemize}
+\item \textbf{A latent counter overflow.} In OSCAT's \texttt{CLK\_PULSE}, the pulse
+  counter \texttt{CNT} is an \texttt{INT}. In the endless mode ($N=0$) it overflows after
+  32{,}767 pulses and becomes negative. With the period of our app harness this happens
+  after 273\,h; with \texttt{PT := T\#1s}, after 9.1\,h. The witness holds the inputs for
+  $3.3\cdot 10^6$ cycles. Lasso acceleration executes it in 0.05\,s, and the solver chooses
+  the number of periods directly.
+\item \textbf{Benign wraps.} The TwinCAT \texttt{conveyor\_cell} increments a
+  \texttt{UDINT} cycle counter that wraps after 497 days; it is diagnostic only. In
+  \texttt{FT\_RMP}, \texttt{GEN\_PULSE}, \texttt{GEN\_SQ} and \texttt{GEN\_SQR}, DWORD
+  millisecond timestamps wrap after 49.7 days. They are only used in differences, so this
+  is intended modular arithmetic. Our tool flags them as needing a review and finds them
+  in seconds.
+\item \textbf{Input-induced.} Conversions such as \texttt{REAL\_TO\_INT} or
+  \texttt{REAL\_TO\_DWORD} of out-of-range values (\texttt{FLOW\_METER},
+  \texttt{FT\_PROFILE}, \texttt{FILTER\_*}, \texttt{DT\_SIMU}), and VAR\_IN\_OUT counters
+  initialised near their maximum (\texttt{ONTIME}). These are robustness issues for
+  unusual parameters.
+\end{itemize}
+\draftnote{Decide whether to report CLK\_PULSE to the OSCAT maintainers (and say so). Check
+whether TwinCAT's own Tc2\_Utilities has a similar block.}
+
+\section{RQ5: Fidelity of semantics and acceleration}
+\label{sec:rq5}
+
+\paragraph{Real TwinCAT runtime.}
+We exported the generated tests of all engines to TwinCAT~3 and replayed them on a
+user-mode runtime with a 10\,ms task. Outputs were logged per cycle. Of the first 133
+tests, 125 (94\%) matched the interpreter exactly in every cycle, and 3 matched up to a
+shift of one or two cycles.
+\draftnote{Old number, before the input-reapplication fix and the relative-clock fix of
+the drivers. Re-export, rerun all 309 tests and report the final match rate. Explain the
+remaining divergences (FT\_PROFILE with extreme REAL inputs, FILTER\_W shift).}
+The validation found two real semantic bugs in our model. Both are fixed, and both are
+worth knowing for anyone building PLC analysis tools:
+\begin{itemize}
+\item cycle-count timers advance twice when an instance is called twice per cycle;
+\item an absolute clock is not reset by the driver.
+\end{itemize}
+
+\paragraph{Differential checks.}
+\texttt{ff\_check} runs random multi-segment tests (up to 20{,}000 cycles per segment) once
+with acceleration and once naively. It compares the complete state at every segment end
+and the covered branches, on all 111 programs. Before the input fix of
+\cref{sec:semantics} it reported 22 mismatches in 5 OSCAT programs that write to their own
+inputs, plus two NaN-comparison artifacts of the checker. Afterwards it reports none. The C backend agrees with the
+interpreter on all programs.
+
+\paragraph{Ablation: lasso acceleration.}
+Without lasso acceleration and deep holds (accel\_nolasso), mean coverage is 95.0\%, 89.0\%
+and 97.1\% (own, app, tc). Per program, it is significantly worse on two app programs
+(\texttt{FT\_TN8}, \texttt{SEQUENCE\_8}) and never significantly better. Within these
+budgets, lasso acceleration thus matters little for coverage. It matters for depth: it
+is what makes the \texttt{CLK\_PULSE} overflow (32{,}767 periods) reachable.
+
+\section{Threats to validity}
+\begin{itemize}
+\item \textbf{Internal.} statepool and freeq are our re-implementations of published
+  approaches, not the original tools, which are not publicly available. They share our
+  interpreter, so semantic differences cannot explain the gaps. AFL runs on our C
+  translation; we validated it against the interpreter.
+\item \textbf{External.} The own and uptime programs are ours. The tc set is small. OSCAT
+  is widely used, but library blocks are smaller than application code.
+\item \textbf{Construct.} Branch coverage and mutation score are proxies. Budgets of
+  8--30\,s are short; longer budgets may shrink the gaps for afl\_seg and statepool.
+\end{itemize}
+\draftnote{Access to industrial projects (via Beckhoff colleagues) would address the
+external threat; mention if it works out.}

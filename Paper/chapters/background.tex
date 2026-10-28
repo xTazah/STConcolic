@@ -1,0 +1,69 @@
+\chapter{Background and Motivating Example}
+\label{ch:background}
+
+\section{Scan-cycle execution}
+
+An ST program is a set of program organisation units (POUs): programs, function blocks and
+functions. A function block instance owns its variables across invocations. The
+\emph{unit under test} (UUT) is a program or FB with input variables $I$, output
+variables $O$ and internal state $S$ (its own variables, all nested FB instances, and
+global variables). The runtime executes the UUT in a loop with period $\Delta$ (we use
+$\Delta = 10$\,ms):
+\[
+  s_{k+1} = \mathit{step}(s_k, i_k, t_k), \qquad t_k = k\cdot\Delta ,
+\]
+where $i_k$ are the input values the environment presents in cycle $k$ and $t_k$ is the
+system clock. A \emph{test} is a finite input sequence $i_0 i_1 \dots i_{n-1}$. Following
+practice in PLC unit testing, we write tests as \emph{segments} $(\vec v_1, r_1)\dots
+(\vec v_m, r_m)$: input vector $\vec v_j$ held for $r_j$ cycles.
+
+\paragraph{Timers.}
+The standard FBs \texttt{TON}, \texttt{TOF} and \texttt{TP} are the main source of time
+dependence. For an on-delay timer \texttt{TON(IN, PT)}, the output \texttt{Q} becomes true
+once \texttt{IN} has been true for at least \texttt{PT}, and the elapsed time
+\texttt{ET} $= \min(t - t_\mathit{start}, \mathtt{PT})$ is a \emph{saturating} function of
+time. Library code such as OSCAT~\cite{oscat} reads the clock directly
+(\texttt{T\_PLC\_MS()}) and maintains its own millisecond timestamps in \texttt{DWORD}
+variables. These wrap modulo $2^{32}$, \ie every 49.7 days.
+
+\section{Concolic testing}
+
+Concolic testing~\cite{godefroid2005dart,sen2005cute} executes the program concretely and
+symbolically at the same time. It collects the path condition $\pi = c_1\wedge\dots\wedge
+c_n$ over symbolic inputs, negates a branch condition $c_j$, and asks an SMT
+solver~\cite{demoura2008z3} for inputs satisfying $c_1 \wedge\dots\wedge c_{j-1}
+\wedge\neg c_j$. Applied to a PLC, the symbolic inputs are the segment values $\vec v_j$.
+The path condition, however, ranges over all executed cycles. For a test that waits
+6{,}000 cycles for a timer, $\pi$ contains 6{,}000 copies of the same conditions, and the
+\emph{length} of the wait, the quantity that actually matters, is not a variable at all.
+
+\section{Motivating example}
+
+\Cref{lst:deadline} shows a request supervision with an absolute deadline, a common
+anti-pattern. When a request arrives within 5\,s before the 32-bit millisecond clock wraps
+(after $2^{32}$\,ms $\approx$ 49.7 days), \texttt{now + 5000} wraps around. The deadline
+then lies in the ``past'', and the alarm fires immediately (line~\ref{l:bug}).
+
+\begin{lstlisting}[caption={Deadline supervision with an uptime-dependent bug
+(\texttt{deadline\_timeout}, abbreviated).},label={lst:deadline},escapechar=|]
+now := T_PLC_MS();
+CASE state OF
+0:  IF req THEN start := now; deadline := now + 5000; state := 1; END_IF;
+1:  IF done THEN state := 0;
+    ELSIF now >= deadline THEN
+        timeout_alarm := TRUE;
+        IF now - start < 5000 THEN spurious := TRUE; END_IF;   |\label{l:bug}|
+        state := 2;
+    END_IF;
+2:  IF NOT req THEN timeout_alarm := FALSE; state := 0; END_IF;
+END_CASE;
+\end{lstlisting}
+
+Reaching line~\ref{l:bug} needs a test that idles for about $4.29\cdot 10^8$ cycles, then
+raises \texttt{req} at the right moment. Unrolled concolic testing, state-pool search and
+fuzzing all execute cycles one by one, and none of them gets close in our experiments
+(\cref{sec:rq4}). A timer abstraction cannot express the wrap at all, because the bug is
+in the arithmetic on the clock. With stutter compression, the idle phase is one run with
+symbolic length $L_1$. The clock at the request is $\Delta\cdot L_1$ and the solver picks
+$L_1$ such that $\Delta L_1 + 5000 \geq 2^{32}$. The tool finds this test in 0.1\,s, and its
+concrete fast-forward executes it in a few hundred cycles.

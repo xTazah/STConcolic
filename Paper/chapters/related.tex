@@ -1,0 +1,50 @@
+\chapter{Related Work}
+\label{ch:related}
+
+\paragraph{Test generation for PLC programs.}
+\begin{itemize}
+\item \textbf{STAutoTester}~\cite{he2021stautotester} applies DSE to ST programs and handles
+  the scan cycle by keeping a pool of PLC states. A test is a sequence of cycles that leads
+  from one pooled state to a new one.
+\item \textbf{PLCAutoTester}~\cite{shi2024plcautotester} extends this to statement, branch
+  and MC/DC coverage and compares against SymPLC.
+\item \textbf{SymPLC}~\cite{guo2017symplc} executes PLC code symbolically and abstracts
+  timers. It is fast, but its tests may be infeasible (\cref{sec:rq1}).
+\item \textbf{Model checking.} Enoiu et al.~\cite{enoiu2016completetest} generate tests for
+  function block diagrams with UPPAAL. PLCverif~\cite{darvas2015plcverif} and
+  Arcade.PLC~\cite{biallas2012arcade} verify PLC programs by model checking and static
+  analysis. All of them unroll or explicitly encode time per cycle, or abstract it.
+\end{itemize}
+Our contribution is orthogonal: a time representation in which the \emph{duration} of
+waiting phases is a solver variable, while tests stay concrete and replayable.
+\draftnote{Check: does any of these use ``delay'' variables as in timed automata? UPPAAL
+models time with clocks; discuss the difference to our discrete, cycle-exact encoding.}
+
+\paragraph{Loop summarization in symbolic execution.}
+The scan cycle is an infinite loop, and stutter compression is a loop summary specialised
+to it.
+\begin{itemize}
+\item Loop-extended symbolic execution~\cite{saxena2009loop} and partial loop
+  summarization~\cite{godefroid2011loop} infer induction variables and introduce symbolic
+  trip counts for loops in \emph{one} execution.
+\item We summarise \emph{iterations of the environment loop} whose path is unchanged, and
+  their periodic compositions (lassos). We also make the concrete side exact with a
+  convexity check, so that the long tests the solver proposes can be executed cheaply.
+\item MultiSE~\cite{sen2015multise} inspired our value summaries for assignment-only
+  branches.
+\end{itemize}
+
+\paragraph{Fuzzing.}
+AFL~\cite{afl} and its descendants are the de-facto standard for test generation in
+practice. FuzzFactory~\cite{padhye2019fuzzfactory} adds domain-specific feedback, and
+Driller~\cite{stephens2016driller} combines fuzzing with concolic execution. Our results
+show that repeat counts in the input format (afl\_seg) already help a lot on timer code. A
+fuzzer with a ``duration'' mutation and time-aware feedback is a natural competitor and a
+natural partner of our approach.
+
+\paragraph{Acceleration in verification.}
+Acceleration of counter systems and flat loops computes the transitive closure of affine
+loop bodies exactly~\cite{bardin2008fast}. Our convexity check plays a similar role for a
+concrete executor: it states when an affine extrapolation over $k$ iterations is exact.
+\draftnote{Expand: lasso-shaped executions also appear in liveness checking; cite a
+standard reference if it helps the reader.}

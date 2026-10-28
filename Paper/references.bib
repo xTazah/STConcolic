@@ -1,0 +1,181 @@
+% References for the CS264 paper. Entries marked "% VERIFY" should be checked against the
+% publisher page (pages / exact title) before submission.
+
+@misc{iec61131,
+  author       = {{International Electrotechnical Commission}},
+  title        = {{IEC} 61131-3:2013 Programmable controllers -- Part 3: Programming languages},
+  year         = {2013}
+}
+
+@misc{oscat,
+  author       = {{OSCAT}},
+  title        = {{OSCAT BASIC}: Open Source Community for Automation Technology library},
+  howpublished = {\url{http://www.oscat.de}},
+  note         = {Version 3.3}
+}
+% VERIFY: version actually fetched by tools/fetch_oscat.py
+
+@misc{afl,
+  author       = {Micha{\l} Zalewski},
+  title        = {American fuzzy lop},
+  howpublished = {\url{https://lcamtuf.coredump.cx/afl/}},
+  note         = {Version 2.57b},
+  year         = {2017}
+}
+
+@inproceedings{godefroid2005dart,
+  author    = {Patrice Godefroid and Nils Klarlund and Koushik Sen},
+  title     = {{DART}: Directed Automated Random Testing},
+  booktitle = {Proceedings of the ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI)},
+  pages     = {213--223},
+  year      = {2005}
+}
+
+@inproceedings{sen2005cute,
+  author    = {Koushik Sen and Darko Marinov and Gul Agha},
+  title     = {{CUTE}: A Concolic Unit Testing Engine for {C}},
+  booktitle = {Proceedings of the 10th European Software Engineering Conference held jointly with the 13th ACM SIGSOFT International Symposium on Foundations of Software Engineering (ESEC/FSE)},
+  pages     = {263--272},
+  year      = {2005}
+}
+
+@inproceedings{sen2015multise,
+  author    = {Koushik Sen and George Necula and Liang Gong and Wontae Choi},
+  title     = {{MultiSE}: Multi-path Symbolic Execution using Value Summaries},
+  booktitle = {Proceedings of the 10th Joint Meeting on Foundations of Software Engineering (ESEC/FSE)},
+  pages     = {842--853},
+  year      = {2015}
+}
+
+@inproceedings{demoura2008z3,
+  author    = {Leonardo de Moura and Nikolaj Bj{\o}rner},
+  title     = {{Z3}: An Efficient {SMT} Solver},
+  booktitle = {Tools and Algorithms for the Construction and Analysis of Systems (TACAS)},
+  series    = {LNCS},
+  volume    = {4963},
+  pages     = {337--340},
+  year      = {2008}
+}
+
+@inproceedings{cousot1977,
+  author    = {Patrick Cousot and Radhia Cousot},
+  title     = {Abstract Interpretation: A Unified Lattice Model for Static Analysis of Programs by Construction or Approximation of Fixpoints},
+  booktitle = {Proceedings of the 4th ACM Symposium on Principles of Programming Languages (POPL)},
+  pages     = {238--252},
+  year      = {1977}
+}
+
+@article{he2021stautotester,
+  author  = {Weigang He and Jianqi Shi and Ting Su and Zeyu Lu and Li Hao and Yanhong Huang},
+  title   = {Automated Test Generation for {IEC} 61131-3 {ST} Programs via Dynamic Symbolic Execution},
+  journal = {Science of Computer Programming},
+  volume  = {206},
+  pages   = {102608},
+  year    = {2021}
+}
+
+@article{shi2024plcautotester,
+  author  = {Jianqi Shi and Yinghao Chen and Qin Li and Yanhong Huang and Yang Yang and Mengyan Zhao},
+  title   = {Automated Test Cases Generator for {IEC} 61131-3 Structured Text Based Dynamic Symbolic Execution},
+  journal = {IEEE Transactions on Computers},
+  volume  = {73},
+  number  = {4},
+  pages   = {1048--1061},
+  year    = {2024}
+}
+% VERIFY: last page number
+
+@inproceedings{guo2017symplc,
+  author    = {Shengjian Guo and Meng Wu and Chao Wang},
+  title     = {Symbolic Execution of Programmable Logic Controller Code},
+  booktitle = {Proceedings of the 11th Joint Meeting on Foundations of Software Engineering (ESEC/FSE)},
+  pages     = {326--336},
+  year      = {2017}
+}
+% VERIFY: that this is the "SymPLC" tool compared against in PLCAutoTester
+
+@inproceedings{darvas2015plcverif,
+  author    = {D{\'a}niel Darvas and Borja Fern{\'a}ndez Adiego and Enrique {Blanco Vi{\~n}uela}},
+  title     = {{PLCverif}: A Tool to Verify {PLC} Programs Based on Model Checking Techniques},
+  booktitle = {Proceedings of the 15th International Conference on Accelerator and Large Experimental Physics Control Systems (ICALEPCS)},
+  year      = {2015}
+}
+
+@inproceedings{biallas2012arcade,
+  author    = {Sebastian Biallas and J{\"o}rg Brauer and Stefan Kowalewski},
+  title     = {{Arcade.PLC}: A Verification Platform for Programmable Logic Controllers},
+  booktitle = {Proceedings of the 27th IEEE/ACM International Conference on Automated Software Engineering (ASE)},
+  pages     = {338--341},
+  year      = {2012}
+}
+
+@article{enoiu2016completetest,
+  author  = {Eduard P. Enoiu and Adnan {\v{C}}au{\v{s}}evi{\'c} and Thomas J. Ostrand and Elaine J. Weyuker and Daniel Sundmark and Paul Pettersson},
+  title   = {Automated Test Generation using Model Checking: An Industrial Evaluation},
+  journal = {International Journal on Software Tools for Technology Transfer},
+  volume  = {18},
+  number  = {3},
+  pages   = {335--353},
+  year    = {2016}
+}
+
+@inproceedings{saxena2009loop,
+  author    = {Prateek Saxena and Pongsin Poosankam and Stephen McCamant and Dawn Song},
+  title     = {Loop-Extended Symbolic Execution on Binary Programs},
+  booktitle = {Proceedings of the 18th International Symposium on Software Testing and Analysis (ISSTA)},
+  pages     = {225--236},
+  year      = {2009}
+}
+
+@inproceedings{godefroid2011loop,
+  author    = {Patrice Godefroid and Daniel Luchaup},
+  title     = {Automatic Partial Loop Summarization in Dynamic Test Generation},
+  booktitle = {Proceedings of the 20th International Symposium on Software Testing and Analysis (ISSTA)},
+  pages     = {23--33},
+  year      = {2011}
+}
+
+@inproceedings{stephens2016driller,
+  author    = {Nick Stephens and John Grosen and Christopher Salls and Andrew Dutcher and Ruoyu Wang and Jacopo Corbetta and Yan Shoshitaishvili and Christopher Kruegel and Giovanni Vigna},
+  title     = {Driller: Augmenting Fuzzing Through Selective Symbolic Execution},
+  booktitle = {Network and Distributed System Security Symposium (NDSS)},
+  year      = {2016}
+}
+
+@article{padhye2019fuzzfactory,
+  author  = {Rohan Padhye and Caroline Lemieux and Koushik Sen and Laurent Simon and Hayawardh Vijayakumar},
+  title   = {{FuzzFactory}: Domain-Specific Fuzzing with Waypoints},
+  journal = {Proceedings of the ACM on Programming Languages},
+  volume  = {3},
+  number  = {OOPSLA},
+  pages   = {174:1--174:29},
+  year    = {2019}
+}
+
+@inproceedings{arcuri2011practical,
+  author    = {Andrea Arcuri and Lionel Briand},
+  title     = {A Practical Guide for Using Statistical Tests to Assess Randomized Algorithms in Software Engineering},
+  booktitle = {Proceedings of the 33rd International Conference on Software Engineering (ICSE)},
+  pages     = {1--10},
+  year      = {2011}
+}
+
+@article{jia2011mutation,
+  author  = {Yue Jia and Mark Harman},
+  title   = {An Analysis and Survey of the Development of Mutation Testing},
+  journal = {IEEE Transactions on Software Engineering},
+  volume  = {37},
+  number  = {5},
+  pages   = {649--678},
+  year    = {2011}
+}
+
+@article{bardin2008fast,
+  author  = {S{\'e}bastien Bardin and Alain Finkel and J{\'e}r{\^o}me Leroux and Laure Petrucci},
+  title   = {{FAST}: Acceleration from Theory to Practice},
+  journal = {International Journal on Software Tools for Technology Transfer},
+  volume  = {10},
+  number  = {5},
+  pages   = {401--424},
+  year    = {2008}
+}

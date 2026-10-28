@@ -1,0 +1,226 @@
+\chapter{Approach}
+\label{ch:approach}
+
+\Cref{fig:overview} gives the overall loop. A test is a sequence of segments. It is
+executed concretely, and consecutive identical cycles are grouped into runs (stutter runs
+and lasso periods). A symbolic pass then replays the grouped execution with symbolic
+segment inputs, symbolic run lengths and symbolic period counts. Negating a branch
+constraint yields new inputs \emph{and} new durations, which are written back into the
+segments.
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.92\textwidth}{\small
+\textbf{loop} until budget exhausted:\\
+\hspace*{1em}1. pick a test $T = (\vec v_1,r_1)\dots(\vec v_m,r_m)$ or a branch-negation
+  request from the work list\\
+\hspace*{1em}2. \emph{concrete pass}: execute $T$, group cycles into stutter runs
+  (\cref{sec:stutter}) and lasso periods (\cref{sec:lasso}); skip runs with fast-forward
+  (\cref{sec:ff}) when the rate check accepts (\cref{sec:rates})\\
+\hspace*{1em}3. \emph{symbolic pass}: re-execute the first and last cycle of each run
+  symbolically; run lengths $L_g$ and period counts $K_g$ are solver variables\\
+\hspace*{1em}4. for each new branch constraint $c_j$: enqueue ``solve $\pi_{<j}\wedge\neg
+  c_j$''; a model gives new $\vec v$ and new $r$ (from $L_g$, $K_g$)\\
+\hspace*{1em}5. enqueue exploration moves: append a segment, split a run, deep hold
+  (\cref{sec:search})
+}}
+\caption{Overview of the search loop.}
+\label{fig:overview}
+\end{figure}
+
+\section{Stutter runs and symbolic run lengths}
+\label{sec:stutter}
+
+\begin{definition}[Signature]
+The signature of a cycle from state $s$ to state $s'$ with path $p$ (the sequence of
+branch outcomes) is
+$\sigma = (p,\ s'|_{\neg\mathbb Z},\ s'|_{\mathbb Z} - s|_{\mathbb Z},\ s'|_{\mathit{FB}})$:
+the path, the non-integer part of the new state, the per-cycle \emph{increment} of every
+integer variable, and the discrete fields of all standard FB instances. Timer elapsed
+times are excluded from the last component.
+\end{definition}
+
+A \emph{stutter run} is a maximal sequence of consecutive cycles in one segment with equal
+signatures. Inside a run, every integer variable evolves affinely,
+$x_k = x_0 + k\,\delta_x$; this covers the clock, timestamps and counters. Timer elapsed
+times evolve as $\min(\mathit{ET}_0 + k\Delta, \mathtt{PT})$. Inputs are constant within a
+segment, so a run with $m$ cycles is determined by its first state, its increments $\delta$
+and $m$.
+
+\paragraph{Symbolic encoding.}
+For a run $g$ with $m\ge 2$ cycles, the symbolic pass executes the first cycle
+symbolically and records its branch constraints. It then advances the symbolic state by
+$L_g - 2$ increments: integers by $\delta\cdot(L_g-2)$, timers by their saturating update
+with a symbolic step count. It executes the last cycle symbolically and records its branch
+constraints as well. $L_g$ is a fresh integer variable with $2 \le L_g \le L_{\max}$. The
+path condition thus contains \emph{two} copies of the cycle's constraints, whatever the
+length of the run. When the solver negates a constraint of the last cycle, for example
+``\texttt{t\_fill.Q} is false'', it may increase $L_g$ until the timer expires. The model
+value of $L_g$ becomes the new repeat count of the segment.
+
+The encoding is exact when the set of run lengths on which the path stays the same is an
+interval. This is the convexity property we check concretely in \cref{sec:rates}. If it
+fails, the solver may return a length with a different path. The generated test is then
+simply executed and evaluated like any other: the concolic loop stays sound for coverage,
+because coverage is only ever credited by concrete execution.
+
+\paragraph{Splitting runs.}
+A run can only be lengthened or shortened, and an input cannot change \emph{inside} it. An
+exploration move therefore splits a run of length $m\ge 6$ in three. This lets the solver
+release an input and press it again in the middle of a waiting phase. Each part becomes a
+run with its own symbolic length.
+
+\section{Lasso acceleration}
+\label{sec:lasso}
+
+Periodic behaviour does not stutter. A blinking light alternates between two runs, and a
+sampling filter executes one sampling cycle and then waits. Its execution is a sequence of
+runs that repeats with period $P$ (in runs). We detect a \emph{lasso} when the last $P$
+groups equal the $P$ groups before them in signature and length, and the period-start
+states differ by the same integer increment $D$ in both periods. The remaining periods are
+then summarized: the state after $K$ more periods is $s + K\cdot D$. The symbolic pass
+uses a fresh variable $K_g \ge 0$ for the period count, so the solver can ask for ``32,767
+more pulses''. Concretely, the number of skippable periods is found by the same galloping
+search as for stutter runs (next section). A probe executes one real period at the
+extrapolated state and compares shape and increment.
+
+\section{Concrete fast-forward}
+\label{sec:ff}
+
+Solver models can contain enormous repeat counts; the test for \cref{lst:deadline}
+holds its inputs for $4.3\cdot 10^8$ cycles. We execute such runs in logarithmically
+many cycles. After two cycles with equal signature $\sigma$, we \emph{probe} the cycle
+$j$ steps ahead: we extrapolate the state ($s + (j-1)\delta$, timers advanced by
+$(j-1)\Delta$), execute one real cycle there, and compare its signature with $\sigma$. We
+gallop ($j = 1,2,4,\dots$) until a probe fails or the segment ends, then binary search for
+the last successful $j$. A run of length $L$ is executed in $O(\log L)$ cycles. Two caps
+limit $j$:
+\begin{itemize}
+\item an integer variable must not be skipped across its wrap-around point;
+\item the clock must not be skipped across its wrap when the program reads it.
+\end{itemize}
+The probe only checks the \emph{end} of the skipped interval, so the result is exact only
+if no cycle in between takes a different path. The next section shows how we guarantee
+this.
+
+\section{When is skipping exact? A run-specific convexity check}
+\label{sec:rates}
+
+Consider a run in which a counter \texttt{cnt} increases by one each cycle, and the
+condition \texttt{cnt = 15}. The condition is false at both ends of a long run and true
+once in between. A probe at the end would wrongly accept the whole run. Our first,
+purely static, version of the check missed exactly this pattern because \texttt{cnt} is
+not data-dependent on the clock. The bug hunt (\cref{sec:hunting}) exposed it: OSCAT's
+\texttt{FT\_TN16} ended up indexing its 16-element array at position 18.
+
+We therefore check each run with an abstract interpretation~\cite{cousot1977} that is
+\emph{seeded with the run itself}. Abstract numeric values are
+\[
+  \mathcal N = \{\,\mathrm{aff}(r) \mid r\in\mathbb Q\,\} \cup \{\mathrm{up},\mathrm{down},
+  \mathrm{mono}, \top\},
+\]
+where $\mathrm{aff}(r)$ means ``affine in the step index $k$ with exact rate $r$'' (rate $0$
+is ``constant during the run''). Abstract Boolean values are
+$\mathcal B = \{\mathrm{const}, \mathrm{inc}, \mathrm{dec}, \mathrm{bmono}, \mathrm{conv},
+\top\}$, for false-then-true, true-then-false, either, ``true on an interval'' (whose
+complement is \emph{not} an interval) and unknown.
+\begin{itemize}
+\item \textbf{Seeds.} Every stored integer starts as $\mathrm{aff}(\delta_x)$, with the
+  increment observed in the run. Clock reads are $\mathrm{aff}(\Delta)$ ($\mathrm{aff}(P\Delta)$
+  per lasso period). Timer elapsed times are $\mathrm{up}$.
+\item \textbf{Transfer.} Sums and differences combine rates exactly:
+  $\mathrm{aff}(10) - \mathrm{aff}(10) = \mathrm{aff}(0)$. The idiom
+  \texttt{T\_PLC\_MS() - last}, ubiquitous in OSCAT, is thus recognised as constant.
+  Scaling by a literal keeps exactness. $\min$/$\max$ of same-direction values is
+  monotone. A comparison $a < b$ maps by the direction of $a-b$ to $\mathrm{inc}$,
+  $\mathrm{dec}$ or $\mathrm{bmono}$. An equality of non-constant values is
+  $\mathrm{conv}$. Conjunction preserves $\mathrm{inc}$ and $\mathrm{dec}$ only for equal
+  directions. An index or bit access on a non-constant value is $\top$.
+\item \textbf{Path pruning.} Branches not taken on the run's path are skipped; the path is
+  the same in every cycle of the run.
+\item \textbf{Acceptance.} Each IF, WHILE and REPEAT condition, CASE selector and FOR bound
+  reached on the path must be const, inc, dec or bmono. Inputs to standard FBs must be
+  const or monotone Booleans, and stores through moving indices are rejected.
+\end{itemize}
+The analysis is flow-insensitive within a cycle, joins all reaching assignments, and is
+inter-procedural over user FBs and functions. Results are cached per (increments, path).
+
+\begin{theorem}[Exactness of skipping]
+Let a run start in state $s_0$ with constant inputs, let $\sigma$ be its signature, and let
+the probe at $j$ (the cycle executed from the extrapolated state $s_0 + j\delta$) have
+signature $\sigma$. If the convexity check accepts the run, then every cycle $0 \le m \le j$
+of the real execution has signature $\sigma$, and the real state after $j$ cycles equals the
+extrapolated one.
+\end{theorem}
+\begin{proof}[Proof sketch]
+Assume the contrary and let $m$ be the first cycle whose signature differs. Up to $m$ the
+real states coincide with the extrapolations, so cycle $m$ starts in $s_0 + m\delta$.
+Since the signature differs, the path or the produced increments differ. Consider the
+first branch condition $c$, along the common prefix of the path, whose outcome differs
+from cycle 0. Along this fixed prefix, $c$ is a function $f(k)$ of the extrapolated state
+$s_0 + k\delta$. The analysis over-approximates $f$ as monotone in $k$, so $f(0) = f(j)
+\neq f(m)$ with $0 < m < j$ is impossible. If the path is equal but an increment differs,
+the same argument applies to the store expressions, which are affine by the seeds.
+\end{proof}
+\draftnote{The second case of the proof (equal path, different increments) is hand-waved.
+Either make it precise (stores are affine along the fixed path, so the increment is
+constant), or note that the signature check at the probe already covers it.}
+
+\paragraph{Validation.} We test the implementation of the theorem differentially:
+\texttt{ff\_check} compares accelerated and naive execution on random multi-segment tests
+(\cref{sec:rq5}). This check found a second, unrelated bug (\cref{sec:semantics}).
+
+\section{Faithful PLC semantics}
+\label{sec:semantics}
+
+Tests are only useful if they mean the same on the real controller. We model:
+\begin{itemize}
+\item \textbf{Time-based timers.} \texttt{TON}/\texttt{TOF}/\texttt{TP} store a start
+  timestamp and compute \texttt{ET} from the current clock. Calling the same instance twice
+  in one cycle therefore does not advance it twice. The ``increment by $\Delta$ per call''
+  model, used in our first version and common in tools, failed differential validation on
+  TwinCAT exactly on this pattern.
+\item \textbf{Modular integers.} As in TwinCAT/CODESYS, arithmetic is performed in 32 or
+  64 bit and wrapped on store to the declared type. Symbolically we model the wrap lazily:
+  a modulo is introduced only where it happened concretely.
+\item \textbf{32-bit REAL} with IEEE rounding on every store, and round-half-even for
+  \texttt{REAL\_TO\_INT}.
+\item \textbf{Inputs re-applied every cycle.} Several OSCAT blocks write to their own
+  inputs (\texttt{RST := FALSE}). On the PLC, the caller passes the inputs again in the
+  next cycle. Our first version kept the written value; again, the differential check
+  found it.
+\end{itemize}
+
+\section{Hunting overflows, divisions by zero and out-of-bounds accesses}
+\label{sec:hunting}
+
+In hunting mode, every integer store, division and array index adds a \emph{soft} target
+to the path: ``stays in range'', ``divisor $\neq 0$'', ``index within bounds''. Soft
+targets can be negated but are not added to later path conditions. The wrap itself is
+encoded \emph{concolically}: the concrete wrap count $w$ is kept, and the stored value is
+$x - w\cdot 2^{n}$ instead of $x \bmod 2^{n}$. Leaving the range is the separate soft
+target. This keeps all formulas in linear integer arithmetic. With nested modulo terms,
+z3 timed out after 20\,s on the \texttt{CLK\_PULSE} target; with concolic wraps it is
+solved in about 2\,s. Unsigned subtractions (\texttt{now - start}) are the intended
+idiom for timestamp differences and are reported but not targeted. Every witness is shrunk
+to its shortest prefix by binary search on the cycle count: ``the event has happened by
+cycle $n$'' is monotone in $n$. It is then confirmed by naive cycle-by-cycle replay, or by
+accelerated replay above $3\cdot 10^5$ cycles.
+
+\section{Search strategy}
+\label{sec:search}
+
+The work list alternates between branch negations and exploration moves (ratio 8:1).
+Exploration moves are:
+\begin{itemize}
+\item appending a segment that keeps the last inputs;
+\item splitting runs (above);
+\item \emph{deep hold}: appending a 20{,}000-cycle segment, so that periodic behaviour
+  becomes visible to lasso detection.
+\end{itemize}
+A negation is attempted only if the targeted outcome, or an outcome syntactically nested
+under it, is still uncovered. A negation with the same target and path prefix is attempted only once.
+Overflow targets that are UNSAT eight times are dropped. Tests have at most 24 segments.
+Among the run variables we minimise their sum, so that tests stay short when possible.
+For overflow targets only the last occurrence in a test is negated, because it has the
+most freedom.

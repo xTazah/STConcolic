@@ -1,0 +1,26 @@
+\chapter{Conclusion and Future Work}
+\label{ch:conclusion}
+
+Time is the dominant source of difficulty in testing PLC programs. Making it symbolic, by
+treating the length of waiting phases and the number of periods as solver variables,
+turns ``wait long enough'' into a constraint the solver can satisfy. A run-specific
+convexity check makes the resulting long tests executable in logarithmic time and exact.
+On 55 programs this gives 11--18 points more branch coverage than state-of-the-art
+approaches, the best mutation scores, and bugs that need weeks of uptime within a fraction
+of a second. In real library code it uncovers a latent counter overflow.
+
+\paragraph{Future work.}
+\begin{itemize}
+\item \textbf{Hybrid search:} seed the concolic search with random long holds, to close the
+  remaining gap on delay lines and REAL-valued ramps.
+\item \textbf{Precision of the convexity check:} track the direction of monotone
+  conjunctions, and allow stores through moving indices when the stored values never
+  reach a condition.
+\item \textbf{Language coverage:} methods, properties, interfaces, references and strings,
+  needed for object-oriented TwinCAT code bases.
+\item \textbf{Scale:} industrial projects, which we are trying to obtain through Beckhoff
+  Automation, and a comparison with bounded model checking (CBMC/ESBMC) on the C
+  translation.
+\end{itemize}
+\draftnote{Shorten to fit the page limit; maybe merge future work into the conclusion
+paragraph.}

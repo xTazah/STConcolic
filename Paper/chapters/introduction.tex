@@ -1,0 +1,80 @@
+\chapter{Introduction}
+\label{ch:intro}
+
+Programmable logic controllers (PLCs) control production lines, packaging machines, water
+treatment plants and building automation. Their software is written in the languages of
+IEC~61131-3~\cite{iec61131}, most often Structured Text (ST), a Pascal-like language with
+function blocks (FBs) that carry state between invocations. A PLC executes its program in a
+\emph{scan cycle}. It reads all inputs, runs the program once to completion, writes all
+outputs, and repeats, typically every 1--100\,ms. Faults in this code are expensive: they stop
+production, damage equipment, or put people at risk. Yet PLC software is still tested mostly
+by hand, on the real machine or in a simulation, by an engineer who toggles inputs and
+watches the outputs.
+
+Automated test generation for ST has received attention in recent years.
+STAutoTester~\cite{he2021stautotester} and PLCAutoTester~\cite{shi2024plcautotester}
+apply dynamic symbolic execution (DSE) to ST and handle the scan cycle by unrolling it
+over a pool of reachable PLC states. SymPLC~\cite{guo2017symplc} treats timer outputs as
+free symbolic values. Model checkers such as PLCverif~\cite{darvas2015plcverif} and
+Arcade.PLC~\cite{biallas2012arcade} encode the program as a transition system and explore
+it cycle by cycle.
+
+All of these approaches struggle with \emph{time}. Real control logic is full of timers:
+``raise an alarm if the tank is not full after 60\,s'', ``switch from star to delta after
+5\,s'', ``after 10\,minutes of inactivity, power down''. To reach the branch behind a 60\,s
+timer at a 10\,ms cycle, a test must hold its inputs for 6{,}000 cycles. Explicit unrolling
+explores every one of these cycles and quickly runs out of budget. A state-pool search
+stores every intermediate timer value as a new state. Free timer outputs avoid the
+problem but produce tests that are infeasible on a real PLC: the abstraction lets a timer
+expire after one cycle. Some faults depend on time itself. A 32-bit millisecond clock
+wraps after 49.7 days, and a deadline computed as \texttt{now + 5000} then fires
+immediately. No cycle-by-cycle technique reaches such a state within a test budget.
+
+\paragraph{Key insight.}
+A PLC spends most of its time waiting. While its inputs are constant, it executes the same
+path through the program in every cycle. The only things that change are the clock, the
+elapsed times of running timers, and counters, and they change by the same amount in each
+cycle. We call such a sequence of identical cycles a \emph{stutter run}. A stutter run is
+fully described by its first state, its per-cycle increment, and its length. If the length
+becomes a variable of the constraint solver, then reaching a timer branch amounts to
+solving for \emph{how long to wait}, instead of exploring the waiting cycle by cycle.
+
+\paragraph{Approach.}
+We build on this insight in a concolic tester for Structured Text. Its contributions are:
+\begin{itemize}
+\item \textbf{Stutter compression} (\cref{sec:stutter}): concrete executions are grouped
+  into stutter runs, and the symbolic path condition encodes each run with a symbolic
+  length $L$. Negating a branch can then change the duration of a waiting phase.
+\item \textbf{Lasso acceleration} (\cref{sec:lasso}): periodic behaviour, such as blinking
+  lights, pulse generators or sampling filters, repeats a \emph{sequence} of runs with a
+  constant state increment per period. It is summarized with a symbolic period count $K$.
+\item \textbf{Exact concrete fast-forward} (\cref{sec:ff}): generated tests may contain
+  waiting phases of billions of cycles. They are executed by galloping and binary search
+  over the run length, in $O(\log L)$ executed cycles. A run-specific convexity analysis
+  over per-cycle rates decides when this is exact (\cref{sec:rates}).
+\item \textbf{Faithful PLC semantics} (\cref{sec:semantics}): time-based standard timers,
+  modular integer arithmetic of the target, 32-bit REAL, and inputs re-applied in every
+  cycle. Overflows, divisions by zero and out-of-bounds indices can be targeted by the
+  solver (\cref{sec:hunting}).
+\item \textbf{An implementation} (\cref{ch:impl}) that imports TwinCAT~3 projects,
+  exports the generated tests back to TwinCAT so they can be replayed on a real runtime,
+  and translates programs to C for fuzzing baselines.
+\item \textbf{An evaluation} (\cref{ch:eval}) on 55 programs against four baselines,
+  including AFL~\cite{afl}. It reports branch coverage, mutation score, scalability in the
+  timer length, long-uptime bugs, a bug hunt on real library code, and the fidelity of the
+  semantics against a real TwinCAT runtime.
+\end{itemize}
+
+\paragraph{Results in brief.}
+Under equal CPU budgets the tool reaches 94.4\%, 89.6\% and 95.2\% mean branch coverage on
+our own controllers, 41 OSCAT~\cite{oscat} blocks and 4 public TwinCAT projects. The best
+baseline reaches 76.9\%, 74.3\% and 82.6\%. Its suites have the highest mutation score on
+all three sets. When the timers in a benchmark are made 1{,}000 times longer, it still
+reaches full coverage in about a second, while the state-pool search stalls
+(\cref{sec:rq3}). It finds all three long-uptime bugs in our benchmark set (49.7 days, 24.8
+days, 5.5 minutes) in about 0.1\,s, and none of the baselines finds the day-scale ones. In
+real code, it finds that the pulse counter of OSCAT's \texttt{CLK\_PULSE} overflows after
+273 hours with the configured period.
+
+\draftcomment{Possibly add a small figure on page 1: a timeline of a test with three
+segments, the waiting phases drawn as compressed runs with symbolic lengths $L_1, L_2$.}

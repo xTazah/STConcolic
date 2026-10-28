@@ -1,0 +1,31 @@
+Programmable logic controllers (PLCs) execute their program in a fixed scan cycle, typically
+every 10\,ms, and most industrial control logic is driven by time: an alarm after 30\,s, a
+state change after 10\,minutes, a counter that wraps after weeks of uptime. Covering such
+behaviour requires inputs that last for tens of thousands to billions of cycles. Existing
+test generators for IEC~61131-3 Structured Text either unroll the scan loop cycle by
+cycle, or abstract timers into free Boolean values and produce tests that cannot occur on a
+real controller.
+
+We observe that a PLC spends most of its time \emph{waiting}: while the inputs are constant,
+every cycle takes the same path, and only the clock, timer elapsed times and counters change,
+by the same amount each cycle. We exploit this in a concolic tester for Structured Text.
+\emph{Stutter compression} summarizes a waiting phase as one run whose length is a solver
+variable. \emph{Lasso acceleration} does the same for periodic behaviour, with a symbolic
+number of periods. Generated tests are executed with a concrete \emph{fast-forward} that
+skips runs by binary search. A run-specific convexity analysis decides when skipping is
+exact. The tool models what matters on a real controller: modular integer arithmetic,
+32-bit REAL, and inputs re-applied each cycle. It can also ask the solver directly for
+integer overflows, divisions by zero and out-of-bounds accesses.
+
+On 55 programs (own controllers, OSCAT library blocks, public TwinCAT~3 projects and
+long-uptime bug benchmarks), the tool reaches 89.6--95.2\% mean branch coverage under equal
+CPU budgets. The baselines reach 62--83\%: an STAutoTester-style state-pool search, a
+SymPLC-style timer abstraction, plain unrolled concolic testing, and AFL on a C
+translation. Its test suites kill the most mutants on every benchmark set. It finds
+overflow bugs that need up to 50 days of uptime in about 0.1\,s; no baseline finds them.
+On real library code it finds a counter overflow in OSCAT's \texttt{CLK\_PULSE} that
+appears after 9--273 hours. We validate the semantics by replaying generated tests on a
+real TwinCAT~3 runtime, and by differential checks of the acceleration against naive
+execution.
+\draftcomment{Update the validation number once the TwinCAT re-run is done; consider a
+one-sentence ``our tool is available at ...''.}

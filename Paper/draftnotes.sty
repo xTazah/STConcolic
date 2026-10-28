@@ -1,0 +1,47 @@
+% draftnotes.sty -- mark text that still needs work.
+%
+%   \draftnote{text}     the wrapped text is shown in red italics: "this part still needs
+%                        adjustment". In final mode the text is printed normally.
+%   \draftcomment{text}  a remark for yourself, shown as a red italic [bracketed] note.
+%                        In final mode it disappears completely.
+%   \begin{draftblock} ... \end{draftblock}
+%                        a whole paragraph (or several) marked as draft; same behaviour
+%                        as \draftnote, but works across paragraphs.
+%
+% Options:  \usepackage{draftnotes}         -> notes visible (default)
+%           \usepackage[final]{draftnotes}  -> notes hidden / text printed normally
+%
+% \listofdraftnotes prints how many notes are still open (handy on the title page).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{draftnotes}[2026/10/28 draft markers for the CS264 paper]
+\RequirePackage{xcolor}
+
+\newif\ifdraftnotes@show \draftnotes@showtrue
+\DeclareOption{final}{\draftnotes@showfalse}
+\DeclareOption{draft}{\draftnotes@showtrue}
+\ProcessOptions\relax
+
+\definecolor{draftnotecolor}{RGB}{200,0,0}
+\newcounter{draftnotes}
+
+\ifdraftnotes@show
+  \newcommand{\draftnote}[1]{\stepcounter{draftnotes}%
+    {\color{draftnotecolor}\itshape #1\/}}
+  \newcommand{\draftcomment}[1]{\stepcounter{draftnotes}%
+    {\color{draftnotecolor}\itshape [#1]\/}}
+  \newenvironment{draftblock}{\stepcounter{draftnotes}\color{draftnotecolor}\itshape}{\par}
+\else
+  \newcommand{\draftnote}[1]{#1}
+  \newcommand{\draftcomment}[1]{\ignorespaces}
+  \newenvironment{draftblock}{}{}
+\fi
+
+% total number of draft markers (needs two LaTeX runs)
+\newcommand{\listofdraftnotes}{%
+  \ifdraftnotes@show
+    {\color{draftnotecolor}\itshape Draft: \the\numexpr\draftnotes@total\relax\ open
+     draft note(s) in this document.}%
+  \fi}
+\def\draftnotes@total{0}
+\AtEndDocument{\immediate\write\@auxout{\gdef\string\draftnotes@total{\thedraftnotes}}}
+\endinput

@@ -1,5 +1,6 @@
 # --- Papers / course material (copyrighted, keep local only)
 *.pdf
+!Paper/main.pdf
 
 # --- Python
 __pycache__/
@@ -40,3 +41,15 @@ stconcolic/external/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# LaTeX build files
+Paper/*.aux
+Paper/*.log
+Paper/*.out
+Paper/*.toc
+Paper/*.bbl
+Paper/*.blg
+Paper/*.fls
+Paper/*.fdb_latexmk
+Paper/*.synctex.gz
+Paper/template/

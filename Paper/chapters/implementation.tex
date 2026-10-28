@@ -1,0 +1,62 @@
+\chapter{Implementation}
+\label{ch:impl}
+
+\tool{} is about 6{,}200 lines of Python. It uses z3~\cite{demoura2008z3} as solver and a
+Lark LALR grammar for the supported ST subset.
+
+\paragraph{Front end.}
+The front end supports:
+\begin{itemize}
+\item programs, function blocks and functions; VAR\_INPUT/OUTPUT/IN\_OUT, nested and
+  user-defined FB instances, \texttt{EXTENDS};
+\item enumerations, structures, global variable lists and \texttt{AT~\%I*} bindings;
+\item 1-D arrays; IF/CASE/FOR/WHILE/REPEAT; bit access; \texttt{S=}/\texttt{R=};
+\item typed and time literals, and the standard conversion functions.
+\end{itemize}
+A TwinCAT~3 importer reads \texttt{.TcPOU}, \texttt{.TcDUT} and \texttt{.TcGVL} files.
+Unsupported: strings, pointers and references, methods, properties and interfaces, and
+multi-dimensional arrays. Trigonometric functions and rotations are concretized.
+
+\paragraph{Interpreter.}
+A single interpreter computes concrete values and z3 terms side by side (concolic pairs).
+For assignment-only IF and CASE statements it builds MultiSE-style value
+summaries~\cite{sen2015multise} instead of forking the path. Concretely these are exact;
+symbolically their branch records are soft.
+
+\paragraph{TwinCAT export and replay.}
+For differential validation, the exporter turns every UUT into an FB and generates a
+driver per UUT. The driver:
+\begin{itemize}
+\item resets the instance by \texttt{MEMCPY} from a pristine copy;
+\item replays the segments of a test from a global array, one cycle per PLC cycle;
+\item logs all outputs per cycle, and catches runtime exceptions with
+  \texttt{\_\_TRY}/\texttt{\_\_CATCH}.
+\end{itemize}
+The clock is made relative to the start of the test via the task's distributed-clock time.
+A Python script (pyads) uploads the tests to the runtime, collects the logs, and compares
+them cycle by cycle with the interpreter's prediction.
+
+\paragraph{C backend.}
+For the AFL baseline the same programs are translated to C. The translation uses
+time-based timers, modular integers, \texttt{float} for REAL, and an input decoder for
+either one record per cycle or records with a 32-bit repeat count. A differential checker
+compares the branch coverage of the C program with the interpreter on random inputs. All
+programs agree.
+
+\paragraph{Baselines.}
+\begin{itemize}
+\item \textbf{unroll} is the same concolic engine without compression: one cycle per
+  segment step, up to 400 cycles.
+\item \textbf{statepool} re-implements the STAutoTester/PLCAutoTester
+  scheme~\cite{he2021stautotester,shi2024plcautotester}: DSE over single cycles from a pool
+  of reached PLC states, with the clock excluded from the state key.
+\item \textbf{freeq} re-implements the SymPLC~\cite{guo2017symplc} abstraction: timer
+  outputs and the clock are free symbolic values. It reports both the coverage it
+  \emph{claims} and the coverage its tests achieve on replay.
+\item \textbf{afl\_seg} and \textbf{afl\_cyc} run AFL~2.57b~\cite{afl} on the C
+  translation, with and without repeat counts. AFL's queue is replayed in the interpreter,
+  so coverage is measured identically for all engines.
+\end{itemize}
+\draftnote{Double-check that ``SymPLC'' is the right name and citation for the
+free-timer abstraction (Guo et al., FSE 2017?). STAutoTester's paper compares against a
+tool of that name.}
