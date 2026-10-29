@@ -867,6 +867,24 @@ class Interp:
         if f in self.lib and self.lib[f].kind == "FUNCTION" and f not in _BUILTIN_OVERRIDES:
             return self._call_user_function(self.lib[f], args, st, rec)
         a = [self.eval(x[-1], st, rec) for x in args if x[0] != "out"]
+        if "_TO_" in f and len(a) == 1 and self.wrap:
+            # X_TO_Y first truncates its argument to the source type X (TwinCAT evaluates
+            # WORD - WORD in 32 bit; WORD_TO_DWORD(X - Y) then sees the WORD value)
+            src = f.split("_TO_")[0]
+            if src in INT_RANGES and not isinstance(a[0][0], (bool, float)):
+                a[0] = self.wrap_to(a[0], src)
+            dst = f.split("_TO_")[1]
+            if dst in INT_RANGES and isinstance(a[0][0], float) and not isinstance(a[0][0], bool):
+                # REAL -> integer conversion of a value outside the 32-bit range (64-bit for
+                # L-types), NaN or inf raises an FPU "invalid operation" exception on
+                # TwinCAT (RTSEXCPT 0x154, observed on the runtime); the task stops
+                c = a[0][0]
+                wide = dst in ("LINT", "ULINT", "LWORD")
+                lo, hi = (-2 ** 63, 2 ** 64) if wide else (-2 ** 31, 2 ** 32)
+                bad = not (math.isfinite(c) and lo <= round(c) < hi)
+                if bad:
+                    self.div0 = True
+                    rec.append((("OV", f"{self._line}:fpu"), True, None, True))
         return _builtin(f, a)
 
     def _call_user_function(self, pou, args, st, rec):

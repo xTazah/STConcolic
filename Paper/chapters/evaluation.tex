@@ -224,19 +224,37 @@ whether TwinCAT's own Tc2\_Utilities has a similar block.}
 \label{sec:rq5}
 
 \paragraph{Real TwinCAT runtime.}
-We exported the generated tests of all engines to TwinCAT~3 and replayed them on a
-user-mode runtime with a 10\,ms task. Outputs were logged per cycle. Of the first 133
-tests, 125 (94\%) matched the interpreter exactly in every cycle, and 3 matched up to a
-shift of one or two cycles.
-\draftnote{Old number, before the input-reapplication fix and the relative-clock fix of
-the drivers. Re-export, rerun all 309 tests and report the final match rate. Explain the
-remaining divergences (FT\_PROFILE with extreme REAL inputs, FILTER\_W shift).}
-The validation found two real semantic bugs in our model. Both are fixed, and both are
-worth knowing for anyone building PLC analysis tools:
+We exported 309 generated tests (six per program, from all concolic engines) to
+TwinCAT~3 and replayed them on a user-mode runtime with a 10\,ms task: 131{,}262 cycles in
+total. Outputs were logged per cycle. In the drivers, \texttt{T\_PLC\_MS} reads an idealised
+cycle clock (10\,ms per task cycle), exactly the clock the interpreter assumes. On the
+user-mode runtime, the distributed-clock time advanced by 1\,s per 10\,ms cycle, which made
+every clock-based OSCAT block diverge.
+\draftnote{Ask Beckhoff colleagues whether DcTaskTime on the user-mode runtime is
+expected to behave like this.}
+Of the 309 tests, \textbf{308 (99.7\%) agree with the interpreter in every cycle of every
+output}. One of them is a test in which the PLC raised a runtime exception and the model
+predicted exactly that exception, in the same cycle. The one remaining test differs in the
+last float32 digits: a \texttt{GEN\_RMP} ramp whose solver-chosen input puts a REAL-to-TIME
+conversion exactly on a rounding boundary (0.49999\ldots\,ms).
+
+The validation found four semantic bugs in our model. All are fixed, and all are worth
+knowing for anyone building PLC analysis tools:
 \begin{itemize}
-\item cycle-count timers advance twice when an instance is called twice per cycle;
-\item an absolute clock is not reset by the driver.
+\item cycle-count timers advance twice when an instance is called twice per cycle
+  (now time-based);
+\item programs that write to their own inputs keep the written value on the PLC only until
+  the caller passes the inputs again in the next cycle;
+\item \texttt{WORD\_TO\_DWORD(X - Y)} first truncates the 32-bit difference to a WORD
+  (OSCAT \texttt{FILTER\_W});
+\item a REAL-to-integer conversion of a value outside the 32-bit range raises an FPU
+  ``invalid operation'' exception (code 0x154) and stops the task.
 \end{itemize}
+The last point turns the input-induced conversion overflows of \cref{sec:rq4}
+(\texttt{FT\_PROFILE}, \texttt{GEN\_SQR}, \texttt{FLOW\_METER}, \ldots) from wrong values
+into \emph{task crashes} on the real runtime.
+\draftnote{Re-run the bug hunt so the conversion faults are reported with the new kind
+``fpu'', and update the RQ4 list.}
 
 \paragraph{Differential checks.}
 \texttt{ff\_check} runs random multi-segment tests (up to 20{,}000 cycles per segment) once

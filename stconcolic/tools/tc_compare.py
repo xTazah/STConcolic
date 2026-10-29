@@ -74,7 +74,9 @@ def main():
         if kind != "exact":
             c = first if first is not None else min(len(exp), len(r["log"]))
             diff = ""
-            if first is not None:
+            if kind.startswith("exception"):
+                diff = f"model exception at {crash}, plc exception at {plc_crash}"
+            elif first is not None and c < min(len(exp), len(r["log"])):
                 diff = ", ".join(f"{o}: model={exp[c][j]:g} plc={r['log'][c][j]:g}"
                                  for j, o in enumerate(t["outputs"])
                                  if not close(exp[c][j], r["log"][c][j]))

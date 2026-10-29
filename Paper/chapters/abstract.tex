@@ -25,7 +25,7 @@ translation. Its test suites kill the most mutants on every benchmark set. It fi
 overflow bugs that need up to 50 days of uptime in about 0.1\,s; no baseline finds them.
 On real library code it finds a counter overflow in OSCAT's \texttt{CLK\_PULSE} that
 appears after 9--273 hours. We validate the semantics by replaying generated tests on a
-real TwinCAT~3 runtime, and by differential checks of the acceleration against naive
+real TwinCAT~3 runtime (308 of 309 tests agree in every cycle), and by differential checks
+of the acceleration against naive
 execution.
-\draftcomment{Update the validation number once the TwinCAT re-run is done; consider a
-one-sentence ``our tool is available at ...''.}
+\draftcomment{Consider a one-sentence ``our tool is available at ...''.}

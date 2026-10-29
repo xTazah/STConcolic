@@ -427,6 +427,9 @@ class CGen:
                 return self.expr_f(ax[0])
             if self.is_float_expr(ax[0]):
                 return f"roundi({self.expr_f(ax[0])})"
+            src = f.split("_TO_")[0]
+            if src in INT_RANGES:          # X_TO_Y truncates its argument to X first
+                return self.wrap(self.expr_i(ax[0]), src)
             return self.expr_i(ax[0])
         raise Unsupported(f"function {f}")
 

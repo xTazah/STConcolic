@@ -185,6 +185,9 @@ Tests are only useful if they mean the same on the real controller. We model:
   a modulo is introduced only where it happened concretely.
 \item \textbf{32-bit REAL} with IEEE rounding on every store, and round-half-even for
   \texttt{REAL\_TO\_INT}.
+\item \textbf{Conversions as on the target.} \texttt{X\_TO\_Y} first truncates its
+  argument to \texttt{X}. A REAL-to-integer conversion outside the 32-bit range raises an FPU
+  exception, which we model as a runtime fault like a division by zero.
 \item \textbf{Inputs re-applied every cycle.} Several OSCAT blocks write to their own
   inputs (\texttt{RST := FALSE}). On the PLC, the caller passes the inputs again in the
   next cycle. Our first version kept the written value; again, the differential check

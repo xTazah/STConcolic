@@ -31,16 +31,17 @@ OUT = os.path.join(HERE, "validation")
 ENGINES = ["accel", "statepool", "unroll", "freeq"]
 MAXI_MIN, MAXO_MIN = 4, 4
 
-# PLC clock functions, implemented with the task's distributed-clock time (100 ns units)
+# PLC clock functions. The clock is an idealised cycle clock maintained by MAIN
+# (GVL_STCV.nClockMs: +DT_MS per task cycle, reset when a test starts), i.e. exactly the
+# interpreter's clock. (A first version used _TaskInfo[].DcTaskTime; on the user-mode
+# runtime it advanced by 1000 ms per 10 ms cycle, which made every clock-based OSCAT
+# block diverge.)
+DT_MS = 10
 CLOCK_POUS = {
-    # relative to the start of the current test (GVL_STCV.nClockBase, latched by MAIN), so
-    # the first test cycle reads 10 ms exactly like the interpreter's clock
     "T_PLC_MS": ("FUNCTION T_PLC_MS : DWORD\nVAR\nEND_VAR\n",
-                 "T_PLC_MS := LINT_TO_DWORD(_TaskInfo[GETCURTASKINDEXEX()].DcTaskTime / 10000"
-                 " - GVL_STCV.nClockBase);\n"),
+                 "T_PLC_MS := GVL_STCV.nClockMs;\n"),
     "T_PLC_US": ("FUNCTION T_PLC_US : DWORD\nVAR\nEND_VAR\n",
-                 "T_PLC_US := LINT_TO_DWORD(_TaskInfo[GETCURTASKINDEXEX()].DcTaskTime / 10"
-                 " - GVL_STCV.nClockBase * 1000);\n"),
+                 "T_PLC_US := GVL_STCV.nClockMs * 1000;\n"),
 }
 
 
@@ -427,7 +428,7 @@ VAR_GLOBAL
     bDone   : BOOL;
     nSegs   : UDINT;
     nCycles : UDINT;
-    nClockBase : LINT;          // ms; T_PLC_MS/T_PLC_US are relative to the test start
+    nClockMs   : DWORD;         // idealised clock (ms) since the test start, read by T_PLC_MS/T_PLC_US
     nExcCycle : UDINT := 16#FFFFFFFF;   // cycle of a runtime exception (none = 16#FFFFFFFF)
     nExcCode  : __SYSTEM.ExceptionCode;
     aSegRep : ARRAY[0..MAXSEG-1] OF UDINT;
@@ -444,9 +445,10 @@ END_VAR
         cases.append(f"{u.idx}: fbDrv{u.idx}();")
     main_decl = "PROGRAM MAIN\nVAR\n    bSnap : BOOL;\n" + "\n".join(insts) + "\nEND_VAR\n"
     main_impl = ("// stconcolic differential validation driver (generated)\n"
+                 f"GVL_STCV.nClockMs := GVL_STCV.nClockMs + {DT_MS};\n"
                  "IF NOT bSnap THEN\n" + "\n".join(snap_take) + "\n    bSnap := TRUE;\nEND_IF\n"
                  "IF GVL_STCV.bStart AND NOT GVL_STCV.bBusy THEN\n" + "\n".join(snap_restore) +
-                 "\n    GVL_STCV.nClockBase := _TaskInfo[GETCURTASKINDEXEX()].DcTaskTime / 10000;\nEND_IF\n"
+                 "\n    GVL_STCV.nClockMs := 0;\nEND_IF\n"
                  "CASE GVL_STCV.nUut OF\n" + "\n".join(cases) + "\nEND_CASE\n")
     emit("POU", "MAIN", xml_pou("MAIN", main_decl, main_impl))
     # ---- tests + expected outputs

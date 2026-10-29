@@ -24,10 +24,11 @@ from __future__ import annotations
 import re
 
 from .fblib import FB_TYPES
-from .interp import CLOCK_FUNCS
+from .interp import CLOCK_FUNCS, INT_RANGES
 
 CONST = ("a", 0)
 _NUM_DIR = {"up": "+", "down": "-", "mono": "?"}
+NARROW_INTS = {"SINT", "USINT", "BYTE", "INT", "UINT", "WORD"}
 MONO_FUNCS = {"SQRT", "EXP", "LN", "LOG", "TRUNC", "INT", "FLOOR", "CEIL", "ROUND"}
 
 
@@ -352,6 +353,8 @@ class RateAnalysis:
             if "_TO_" in f and len(ks) == 1:
                 src = f.split("_TO_")[0]
                 x = ks[0]
+                if _numeric_strict(x) and src in NARROW_INTS and args[0][-1][0] != "ref":
+                    return "bad"   # the argument is truncated to `src` and may wrap mid-run
                 if not _numeric(x):
                     if src == "BOOL" and x in ("inc", "dec", "bmono"):
                         return {"inc": "up", "dec": "down", "bmono": "mono"}[x]
