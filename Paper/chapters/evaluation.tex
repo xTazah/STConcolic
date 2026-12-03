@@ -7,7 +7,8 @@ We answer five research questions:
   approaches under the same budget?
 \item[RQ2] Are the generated tests better at detecting faults (mutation score)?
 \item[RQ3] How does the approach scale with the length of timers?
-\item[RQ4] Does it find long-uptime bugs, in benchmarks and in real code?
+\item[RQ4] Does it find long-uptime bugs (integer overflows and \texttt{REAL}
+  accumulator stalls), in benchmarks and in real code?
 \item[RQ5] Are the semantics and the acceleration faithful (TwinCAT runtime, differential
   checks)? What does lasso acceleration contribute?
 \end{description}
@@ -26,6 +27,10 @@ blocks used for bug hunting):
 \item \textbf{tc}: four UUTs from public TwinCAT~3 projects on GitHub.
 \item \textbf{uptime}: three programs with known long-uptime bugs.
 \item \textbf{lib}: the OSCAT blocks with all parameters as free inputs (bug hunt only).
+\item \textbf{fp}: three programs with a \texttt{REAL} accumulator (RQ4 only).
+\item \textbf{num}: 21 OSCAT blocks that integrate over time (integrators, PI/PID
+  controllers, meters), each wrapped in a program that keeps \texttt{VAR\_IN\_OUT}
+  accumulators as program state (bug hunt only).
 \end{itemize}
 \draftnote{Give the GitHub sources of the tc projects (conveyor\_cell, lcls-twincat-general)
 with commit hashes, and explain why the uptime programs are not ``planted for us'': they
@@ -44,14 +49,17 @@ app    & 41 & 550 & 10 & 65 \\
 tc     & 4  & 84  & 17 & --\textsuperscript{a} \\
 uptime & 3  & 32  & 10 & 36 \\
 lib    & 56 & 684 & 8  & 49 \\
+fp     & 3  & 16  & 6  & 28 \\
+num    & 21 & 212 & 10 & 148\textsuperscript{b} \\
 \bottomrule
 \end{tabular}\\[2pt]
 {\footnotesize \textsuperscript{a}The tc files contain whole libraries (about 1{,}100
-lines each); only the reachable part is tested.}
+lines each); only the reachable part is tested.
+\textsuperscript{b}Including the OSCAT functions and blocks the UUT depends on.}
 \end{table}
 
 \paragraph{Protocol.} Each engine runs 5 times (seeds 0--4) per program. The CPU-time
-budget is 30\,s for own, tc and uptime, and 8\,s per app program. We measure CPU time
+budget is 30\,s for own, tc, uptime and fp, and 8\,s per app program. We measure CPU time
 because jobs run in parallel. Branch coverage is always measured by \emph{concrete replay}
 of the generated tests in the same interpreter, never by what an engine claims. We compare
 engines per program with the exact two-sided Mann--Whitney U test ($p<0.05$) and the
@@ -220,6 +228,86 @@ each. It reported 30 confirmed events in 19 programs, which we triaged by hand:
 \draftnote{Decide whether to report CLK\_PULSE to the OSCAT maintainers (and say so). Check
 whether TwinCAT's own Tc2\_Utilities has a similar block.}
 
+\paragraph{REAL accumulator stalls.}
+We added three programs with a \texttt{REAL} accumulator (\texttt{run\_seconds}, a run-time
+meter in seconds; \texttt{flow\_totalizer}; \texttt{energy\_meter}) and 21 OSCAT blocks that
+integrate over time (integrators, PI/PID controllers, meters). \Cref{tab:stall} shows the
+stalls that hunting mode reports with 20\,s per program. Each is found in at most 0.1\,s;
+the witness is one activating segment followed by a hold of 1.7 to $2.3\cdot 10^7$ cycles,
+executed in about 400 cycles. In \texttt{run\_seconds} the meter stops at 262{,}144\,s, so
+the lubrication request at 100\,h is unreachable. OSCAT's \texttt{INTEGRATE} and
+\texttt{FT\_INT} stop integrating a constant input after 46.6\,h. This weakness is known to
+the library authors, who provide \texttt{FT\_INT2} with a double-\texttt{REAL} sum; \tool{}
+rediscovers it with a concrete witness. The PI and PID blocks report nothing, because their
+output limits act before the integrator stalls. Three further stall reports
+(\texttt{FLOW\_METER}, \texttt{FT\_PIWL}, \texttt{FT\_PDT1}) are tests of two to four cycles
+with inputs near $10^9$: absorption caused by the inputs, not by uptime.
+
+\begin{table}[t]
+\centering
+\caption{REAL accumulator stalls found in hunting mode (10\,ms cycle).}
+\label{tab:stall}
+\begin{tabular}{lrrr}
+\toprule
+program & first stalled cycle & uptime & found after \\
+\midrule
+run\_seconds        & 22{,}918{,}664 & 63.7\,h & 0.06\,s \\
+flow\_totalizer     & 16{,}777{,}217 & 46.6\,h & 0.07\,s \\
+energy\_meter       & 22{,}394{,}061 & 62.2\,h & 0.09\,s \\
+OSCAT INTEGRATE     & 16{,}780{,}528 & 46.6\,h & 0.06\,s \\
+OSCAT FT\_INT       & 16{,}780{,}528 & 46.6\,h & 0.07\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Comparison.} \Cref{tab:stallcmp} repeats the three programs with all engines
+(5 seeds, 30\,s). Every engine records a stall if one of its tests runs into one. \tool{}
+with float acceleration finds the stall in every seed within 0.05\,s. Without it, the same
+search with the same long holds finds none: the hold cannot be executed. The concolic
+baselines and AFL with at most $10^6$ cycles per execution find none either. We also ran
+AFL with executions of up to $10^8$ cycles (afl\_long, about one second each). It reaches
+the stall of \texttt{run\_seconds}, which needs a single \texttt{BOOL} held, in all seeds
+after a median of 28\,s, and no stall in the two programs that also need a nonzero
+\texttt{REAL} input. AFL has no oracle for a stall; it counts here only because we replay
+its queue in our interpreter.
+
+\begin{table}[t]
+\centering
+\caption{Seeds (of 5) in which a test reaches the stall; median time to the first one.}
+\label{tab:stallcmp}
+\begin{tabular}{lrrrr}
+\toprule
+program & \textbf{accel+fp} & accel & afl\_long & others \\
+\midrule
+run\_seconds    & \textbf{5/5} (0.03\,s) & 0/5 & 5/5 (28\,s) & 0/5 \\
+flow\_totalizer & \textbf{5/5} (0.03\,s) & 0/5 & 0/5 & 0/5 \\
+energy\_meter   & \textbf{5/5} (0.05\,s) & 0/5 & 0/5 & 0/5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Are the witnesses real?} The witnesses are too long for naive replay in the
+interpreter within the usual limits, so we checked them four ways.
+\begin{itemize}
+\item \textbf{Compiled C.} The C translation replays each witness cycle by cycle without
+  acceleration ($2.3\cdot 10^7$ cycles in 0.1\,s). For all six witnesses (the five of
+  \cref{tab:stall} and \texttt{FT\_INT} in the library harness) the complete final state
+  equals the accelerated one, and the accumulator changes for the last time in the cycle
+  before the reported one.
+\item \textbf{Plain interpreter.} A cycle-by-cycle run of \texttt{FT\_INT} over
+  $4\cdot 10^7$ cycles changes its output for the last time in cycle 16{,}780{,}527.
+  \texttt{FT\_INT2} with the same input still changes in cycle 39{,}999{,}999.
+\item \textbf{Differential check.} The check of \cref{sec:rq5} with float acceleration
+  enabled reports 0 mismatches on all seven sets (three tests of one block were skipped
+  because their naive run exceeded 60\,s).
+\item \textbf{TwinCAT.} A PLC program performs the additions of four of the accumulators
+  in a loop, 100{,}000 per cycle, and records the first addition without effect. On the
+  runtime all four stall at exactly the predicted addition (22{,}918{,}664;
+  16{,}777{,}217; 16{,}780{,}527; 22{,}394{,}060) with the predicted value, and an
+  \texttt{LREAL} control keeps counting.
+\end{itemize}
+
+
 \section{RQ5: Fidelity of semantics and acceleration}
 \label{sec:rq5}
 
@@ -262,7 +350,8 @@ with acceleration and once naively. It compares the complete state at every segm
 and the covered branches, on all 111 programs. Before the input fix of
 \cref{sec:semantics} it reported 22 mismatches in 5 OSCAT programs that write to their own
 inputs, plus two NaN-comparison artifacts of the checker. Afterwards it reports none. The C backend agrees with the
-interpreter on all programs.
+interpreter on all programs. With float acceleration (\cref{sec:fpacc}) enabled, and the fp
+and num sets added, it also reports none.
 
 \paragraph{Ablation: lasso acceleration.}
 Without lasso acceleration and deep holds (accel\_nolasso), mean coverage is 95.0\%, 89.0\%
@@ -277,8 +366,14 @@ is what makes the \texttt{CLK\_PULSE} overflow (32{,}767 periods) reachable.
   approaches, not the original tools, which are not publicly available. They share our
   interpreter, so semantic differences cannot explain the gaps. AFL runs on our C
   translation; we validated it against the interpreter.
-\item \textbf{External.} The own and uptime programs are ours. The tc set is small. OSCAT
-  is widely used, but library blocks are smaller than application code.
+\item \textbf{External.} The own, uptime and fp programs are ours. The tc set is small.
+  OSCAT is widely used, but library blocks are smaller than application code. The only
+  accumulator stall in real code is a weakness the OSCAT authors already work around with
+  \texttt{FT\_INT2}; we have no stall from an industrial project.
+\item \textbf{Stall reports need triage.} Three of nine stall reports are caused by extreme
+  input values, not by uptime. \texttt{FT\_INT2} and \texttt{METER} use a compensated sum
+  that our acceleration does not cover; that they do not stall is shown only by a plain run
+  over $4\cdot 10^7$ cycles.
 \item \textbf{Construct.} Branch coverage and mutation score are proxies. Budgets of
   8--30\,s are short; longer budgets may shrink the gaps for afl\_seg and statepool.
 \end{itemize}

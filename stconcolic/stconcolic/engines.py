@@ -17,6 +17,7 @@ replayed concretely with exact timer semantics and only that replay counts for c
 from __future__ import annotations
 
 import heapq
+import math
 import re
 import random
 import os
@@ -26,9 +27,22 @@ from collections import deque
 
 import z3
 
-from .cval import ADD, MUL
+from .cval import ADD, MUL, lift
 from .fblib import FB_TYPES
 from .interp import Interp, State, NOW, INT_RANGES
+
+
+def _mant(x, bits):
+    """Float x as (integer mantissa m, ulp exponent e) with x = m * 2^e and
+    2^(bits-1) <= |m| < 2^bits (normal numbers of a `bits`-bit significand), else None."""
+    if x == 0 or not math.isfinite(x):
+        return None
+    fr, ex = math.frexp(x)                  # x = fr * 2^ex, 0.5 <= |fr| < 1
+    e = ex - bits
+    m = math.ldexp(fr, bits)
+    if m != int(m) or e < -1000:
+        return None
+    return int(m), e
 
 
 class Budget:
@@ -82,7 +96,7 @@ class EngineBase:
             if b not in self.covered:
                 self.covered[b] = budget.elapsed()
                 if isinstance(b[0], tuple):          # overflow check ('OV', site)
-                    if b[1]:
+                    if b[1] and b[0][0] == "OV":
                         self.overflows[b[0][1]] = budget.elapsed()
                 else:
                     new = True
@@ -157,6 +171,21 @@ class EngineBase:
                 out[d.name] = self.rng.choice(list(enum.values())) if enum else self.rng.randint(0, 100)
         return out
 
+    def random_inputs(self, rng, nonzero=False):
+        """A random input vector (BOOLs mostly TRUE so that enables are on, small numbers)."""
+        out = {}
+        lo = 1 if nonzero else 0
+        for d in self.it.inputs:
+            v = self.it.default_inputs()[d.name]
+            if isinstance(v, bool):
+                out[d.name] = rng.random() < 0.7
+            elif isinstance(v, float):
+                out[d.name] = round(rng.choice([rng.uniform(0.05, 1), rng.uniform(lo, 100)]), 3)
+            else:
+                enum = self.it.tt.enums.get(self.it.base_type(d.type))
+                out[d.name] = rng.choice(list(enum.values())) if enum else rng.randint(lo, 100)
+        return out
+
     def input_constraints(self, syms):
         out = []
         for name, sym in syms.items():
@@ -197,6 +226,23 @@ class EngineBase:
                 seen.add(id(t))
                 out.append([[dict(i), r] for i, r in t])
         return out
+
+
+def _var_ids(exprs):
+    """ids of the uninterpreted constants occurring in the given z3 expressions."""
+    out, seen, todo = set(), set(), list(exprs)
+    while todo:
+        e = todo.pop()
+        i = e.get_id()
+        if i in seen:
+            continue
+        seen.add(i)
+        if z3.is_const(e):
+            if e.decl().kind() == z3.Z3_OP_UNINTERPRETED:
+                out.add(i)
+        else:
+            todo.extend(e.children())
+    return out
 
 
 class _Budget(Exception):
@@ -281,6 +327,24 @@ class SegmentConcolic(EngineBase):
         self.max_exec_per_test = 400_000   # executed (non-skipped) cycles per test
         self.skipped_tests = 0
         self.lasso_probe_cycles = 5_000   # executed-cycle budget of one lasso probe
+        # mantissa-affine acceleration of REAL/LREAL accumulators (x := x + c): within one
+        # binade a float is an integer multiple of its ulp, so it evolves affinely
+        self.float_accel = False
+        self.float_sym_rate = False   # True: increment symbolic too (nonlinear L * rate)
+        # seed tests: random input vectors held for a long time (hunting for uptime-
+        # dependent numeric bugs whose trigger is not a branch the solver could aim at)
+        self.seed_holds = ()          # hold lengths in cycles
+        # solver-directed stall hunting: when a test feeds a REAL accumulator (activation
+        # target ('ACT', site) of the interpreter), hold its last inputs this long
+        self.stall_holds = ()
+        self.stall_tries = 3          # holds per accumulator site (different activating tests)
+        # inputs that a solver query does not mention keep their previous value
+        self.keep_unrelated = False
+        self._act_tries = {}
+        self.deadline = None          # wall-clock limit for _run_cycles (tools only)
+        self._stalled = set()         # source lines whose stall has been reached
+        self.seed_hold_vectors = 4    # random vectors
+        self.seed_hold_single = 10    # plus: defaults with one input changed
 
     # ---- execution
     @staticmethod
@@ -294,10 +358,16 @@ class SegmentConcolic(EngineBase):
         the cycles are identical up to affine growth of integers and timer ET."""
         nonnum, delta = [], []
         pv = prev.v
+        fa = self.float_accel
         for k, p in st.v.items():
             c = p[0]
             if self._is_int(c) and k in pv and self._is_int(pv[k][0]):
                 delta.append((k, c - pv[k][0]))
+            elif fa and isinstance(c, float) and k in pv and c != pv[k][0] \
+                    and self._same_binade(k, pv[k][0], c):
+                # moving float inside one binade: (binade, exact delta) instead of the value
+                delta.append((k, c - pv[k][0]))
+                nonnum.append((k, math.frexp(c)[1]))
             else:
                 nonnum.append((k, c))
         nonnum.sort()
@@ -309,7 +379,34 @@ class SegmentConcolic(EngineBase):
             fbd.append(tuple((n, p[0]) for n, p in sorted(f.items()) if n not in skip))
         return (path, tuple(nonnum), tuple(delta), tuple(fbd))
 
-    def _advance_all(self, st, kpair, delta):
+    def _fbits(self, k):
+        return 53 if self.it.base_type(self.it.types.get(k)) == "LREAL" else 24
+
+    def _same_binade(self, k, a, b):
+        """Both floats are normal, have the same sign and exponent (hence the same ulp)."""
+        if not (isinstance(a, float) and math.isfinite(a) and math.isfinite(b)) or a == 0 or b == 0:
+            return False
+        return (a > 0) == (b > 0) and math.frexp(a)[1] == math.frexp(b)[1] \
+            and _mant(a, self._fbits(k)) is not None and _mant(b, self._fbits(k)) is not None
+
+    def _advance_float(self, st, k, d, kpair, dsym=None):
+        """x + n*d computed exactly on the mantissa (x and d are multiples of ulp(x)).
+        Symbolically the increment is `dsym` (the increment as a term over the inputs, so
+        that the solver can choose the rate together with the run length) or the constant d."""
+        c, sym = st.v[k]
+        mx = _mant(c, self._fbits(k))
+        if mx is None:
+            return
+        m, e = mx
+        md = math.ldexp(d, -e)
+        nc = math.ldexp(m + kpair[0] * int(md), e)
+        ns = sym
+        if kpair[1] is not None:
+            base = sym if sym is not None else z3.RealVal(c)
+            ns = base + z3.ToReal(kpair[1]) * (dsym if dsym is not None else z3.RealVal(d))
+        st.v[k] = (nc, ns)
+
+    def _advance_all(self, st, kpair, delta, fsym=None):
         """State after k more stutter cycles: FB timers via advance(), integers affinely."""
         for _, (t, f) in st.fb.items():
             FB_TYPES[t].advance(f, kpair, self.it.dt)
@@ -317,6 +414,10 @@ class SegmentConcolic(EngineBase):
             return
         types = self.it.types
         for k, d in delta:
+            if isinstance(d, float):
+                if k in st.v:
+                    self._advance_float(st, k, d, kpair, fsym.get(k) if fsym else None)
+                continue
             if d != 0 and k in st.v:
                 v = ADD(st.v[k], MUL(kpair, (d, None)))
                 if self.it.wrap and k in types:
@@ -333,6 +434,26 @@ class SegmentConcolic(EngineBase):
             if d == 0 or k not in st.v:
                 continue
             v = st.v[k][0]
+            if isinstance(d, float):
+                # binade cap: the mantissa must stay in [2^(p-1), 2^p - 1]; the cycle that
+                # leaves the binade (where the ulp, hence the rounded increment, changes) is
+                # executed concretely
+                bits = self._fbits(k)
+                mx = _mant(v, bits) if isinstance(v, float) else None
+                if mx is None:
+                    return 0
+                m, e = mx
+                md = math.ldexp(d, -e)
+                if md != int(md) or md == 0:
+                    return 0
+                md = int(md)
+                if m < 0:
+                    m, md = -m, -md
+                c = (2 ** bits - 1 - m) // md if md > 0 else (m - 2 ** (bits - 1)) // (-md)
+                cap = c if cap is None else min(cap, c)
+                continue
+            if not self.it.wrap:
+                continue
             if k == NOW:
                 used = self.it.clock_used
                 bounds = []
@@ -388,7 +509,7 @@ class SegmentConcolic(EngineBase):
         delta = sig[2]
         if not self._ff_safe(delta, path=frozenset(sig[0])):
             return None
-        if it.wrap:
+        if it.wrap or self.float_accel:
             cap = self._wrap_cap(st, delta)
             if cap is not None:
                 remaining = min(remaining, cap)
@@ -546,6 +667,8 @@ class SegmentConcolic(EngineBase):
         while r < n:
             if max_exec is not None and self.n_cycles - n0 > max_exec:
                 raise _Budget()
+            if self.deadline is not None and time.time() > self.deadline:
+                raise _Budget()
             start = st.copy()
             rec = []
             it.cycle(st, cin, rec)
@@ -617,6 +740,8 @@ class SegmentConcolic(EngineBase):
                 continue
             inp = {n: (test[k][0][n], insyms[k][n]) for n in test[k][0]}
             s_state = sym.merge_concrete(first)
+            fkeys = [k2 for k2, d in sig[2] if isinstance(d, float)] if m >= 2 else ()
+            pre = {k2: s_state.v[k2] for k2 in fkeys}
             rec = []
             it.cycle(s_state, inp, rec)
             trace += [("B", b, o, e, gi, soft) for b, o, e, soft in rec if e is not None]
@@ -624,17 +749,27 @@ class SegmentConcolic(EngineBase):
                 L = z3.Int(f"L{gi}")
                 runvars[gi] = L
                 trace.append(("A", z3.And(L >= 2, L <= self.max_run)))
-                self._advance_all(s_state, (m - 2, L - 2), sig[2])
+                fsym = {}
+                for k2 in fkeys:     # symbolic per-cycle increment of float accumulators
+                    a, b = pre[k2], s_state.v[k2]
+                    if (a[1] is not None or b[1] is not None) and self.float_sym_rate:
+                        fsym[k2] = z3.simplify(lift(b) - lift(a))
+                self._advance_all(s_state, (m - 2, L - 2), sig[2], fsym)
                 s_state = s_state.merge_concrete(last)
                 rec = []
                 it.cycle(s_state, inp, rec)
                 trace += [("B", b, o, e, gi, soft) for b, o, e, soft in rec if e is not None]
             sym = s_state
+        act = {b for b, o in cov if o and isinstance(b, tuple) and b[0] == "ACT"}
+        stalled = {b[1].split(":")[0] for b, o in cov
+                   if o and isinstance(b, tuple) and b[1].endswith(":stall")}
         return dict(test=test, trace=trace, groups=[(g[0], g[4]) for g in groups],
-                    insyms=insyms, runvars=runvars, new=new, lasso=lasso)
+                    insyms=insyms, runvars=runvars, new=new, lasso=lasso, act=act,
+                    stalled=stalled)
 
-    def concrete_coverage(self, test, max_executed=None):
-        """Branch outcomes covered by a test (fast-forwarded concrete execution only)."""
+    def concrete_coverage(self, test, max_executed=None, events=None):
+        """Branch outcomes covered by a test (fast-forwarded concrete execution only).
+        `events` (a set) collects the sites of overflow / stall events that occur."""
         it = self.it
         st = it.init_state()
         cov = set()
@@ -652,6 +787,9 @@ class SegmentConcolic(EngineBase):
                 r += 1
                 path = tuple((b, o) for b, o, *_ in rec)
                 cov.update(p for p in path if not isinstance(p[0], tuple))
+                if events is not None:
+                    events.update(p[0][1] for p in path
+                                  if isinstance(p[0], tuple) and p[0][0] == "OV" and p[1])
                 if max_executed and self.n_cycles - n0 >= max_executed:
                     return cov
                 if ff_ok and r < rep:
@@ -724,11 +862,16 @@ class SegmentConcolic(EngineBase):
                            + test[k + 1:])
         return out
 
-    def rebuild(self, ex, model):
+    def rebuild(self, ex, model, used=None):
+        """New test from a model. With `used` (ids of the solver variables that occur in the
+        path condition and the flipped target), inputs the query does not mention keep
+        their old value instead of whatever the solver picked inside the input domain."""
         test, groups = ex["test"], ex["groups"]
         new = []
         for k, (inp, _) in enumerate(test):
-            ninp = {n: _mval(model, ex["insyms"][k][n], v) for n, v in inp.items()}
+            ninp = {n: (_mval(model, ex["insyms"][k][n], v)
+                        if used is None or ex["insyms"][k][n].get_id() in used else v)
+                    for n, v in inp.items()}
             rep = 0
             for gi, (gk, m) in enumerate(groups):
                 if gk != k:
@@ -780,10 +923,21 @@ class SegmentConcolic(EngineBase):
                         continue   # overflow targets: only the last occurrence (after all runs)
                     target = (items[i][1], not items[i][2])
                     if self.worth(*target):
-                        pq.push("neg", len(test), (ex, i))
+                        # activation targets first: the earliest (least modified) test that
+                        # can feed an accumulator gives the cleanest witness
+                        act = isinstance(target[0], tuple) and target[0][0] == "ACT"
+                        pq.push("neg", -1 if act else len(test), (ex, i))
             ext = self.extend(test)
             if ext is not None:
                 pq.push("ext", len(test), ext)
+            if self.stall_holds and len(test) < self.max_segments:
+                self._stalled |= ex["stalled"]
+                for b in sorted(ex["act"]):
+                    n = self._act_tries.get(b, 0)
+                    if n < self.stall_tries and b[1].split(":")[0] not in self._stalled:
+                        self._act_tries[b] = n + 1
+                        for h in self.stall_holds:
+                            pq.push("ext", -1, test + [(dict(test[-1][0]), h)])
             if self.compress and self.use_splits and ex["new"]:
                 for child in self.splits(ex):
                     pq.push("ext", 0, child)   # splits first among exploration moves
@@ -795,6 +949,23 @@ class SegmentConcolic(EngineBase):
                     pq.push("ext", len(test) + 1, test + [(dict(test[-1][0]), h)])
 
         submit(init, 0)
+        if self.seed_holds:
+            hrng = random.Random(self.seed + 1)
+            # declared defaults with one input changed (most FBs run with their defaults and
+            # one stimulus), then fully random vectors
+            base = self.it.default_inputs()
+            vecs = []
+            names = [d.name for d in self.it.inputs]
+            hrng.shuffle(names)
+            for n in names[:self.seed_hold_single]:
+                v = dict(base)
+                v[n] = self.random_inputs(hrng, nonzero=True)[n] if not isinstance(base[n], bool) \
+                    else not base[n]
+                vecs.append(v)
+            vecs += [self.random_inputs(hrng) for _ in range(self.seed_hold_vectors)]
+            for inp in vecs:
+                for h in self.seed_holds:
+                    pq.push("ext", 1, [(dict(inp), h)])
         while pq and not budget.out():
             kind, payload = pq.pop()
             if kind == "ext":
@@ -815,7 +986,18 @@ class SegmentConcolic(EngineBase):
             model = self.solve(cons, target, minimize=obj)
             if model is None:
                 continue
-            child = self.rebuild(ex, model)
+            if isinstance(target[0], tuple) and target[0][0] == "ACT":
+                # readable witness: prefer moderate values for the REAL inputs that feed
+                # the accumulator (one extra query; the unrestricted model is the fallback)
+                small = [z3.And(sy >= -100, sy <= 100) for syms in ex["insyms"].values()
+                         for sy in syms.values() if z3.is_real(sy)]
+                m2 = self.solve(cons + small, minimize=obj) if small else None
+                model = m2 if m2 is not None else model
+            used = None
+            if self.keep_unrelated:
+                used = _var_ids([it[3] for it in items[:i] if it[0] == "B" and not it[5]]
+                                + [items[i][3]])
+            child = self.rebuild(ex, model, used)
             if sum(r for _, r in child) > self.max_total_cycles:
                 continue
             submit(child, 0)
@@ -1038,5 +1220,15 @@ class AccelNoLasso(SegmentConcolic):
         self.deep_hold = ()
 
 
-ENGINES = {"accel": SegmentConcolic, "accel_nolasso": AccelNoLasso, "unroll": UnrollConcolic,
-           "statepool": StatePool, "freeq": FreeQ}
+class AccelFP(SegmentConcolic):
+    """accel + mantissa-affine acceleration of REAL/LREAL accumulators."""
+    name = "accel_fp"
+
+    def __init__(self, prog, **kw):
+        super().__init__(prog, **kw)
+        self.float_accel = True
+        self.keep_unrelated = True
+
+
+ENGINES = {"accel": SegmentConcolic, "accel_nolasso": AccelNoLasso, "accel_fp": AccelFP,
+           "unroll": UnrollConcolic, "statepool": StatePool, "freeq": FreeQ}

@@ -24,11 +24,23 @@ from run_eval import bench_files, bench_path  # noqa: E402
 
 OUT = os.path.join(HERE, "results", "bughunt")
 CONFIRM_MAX = 300_000      # naive replay limit; longer witnesses are confirmed with fast-forward
+FP = False                 # --fp: also hunt REAL accumulator stalls / inexact INT->REAL
+FP_HOLDS = (2 ** 27,)      # hold length for --fp: 15.5 days at 10 ms
+SEED_HOLDS = False         # --seed-holds: also hold random input vectors
+
+
+def _engine(prog, **kw):
+    e = SegmentConcolic(prog, **kw)
+    if FP:
+        e.float_accel = True
+        e.keep_unrelated = True
+        e.it.fp_events = True
+    return e
 
 
 def confirm(prog, test, key):
     """Re-execute a witness without acceleration and check the overflow event happens."""
-    e = SegmentConcolic(prog, seconds=0)
+    e = _engine(prog, seconds=0)
     e.it.hunt_overflows = False
     total = sum(r for _, r in test)
     if total <= CONFIRM_MAX:
@@ -52,7 +64,7 @@ def confirm(prog, test, key):
 
 
 def _occurs(prog, test, key):
-    e = SegmentConcolic(prog, seconds=0)
+    e = _engine(prog, seconds=0)
     cov, groups = set(), []
     st = e.it.init_state()
     for k, (inp, rep) in enumerate(test):
@@ -89,11 +101,27 @@ def minimize(prog, test, key):
 
 
 def hunt(args):
-    setname, bench, seconds = args
+    """One program; a crash (unsupported construct) is reported, not propagated."""
+    try:
+        return _hunt(args)
+    except Exception as ex:
+        return f"{args[0]}:{args[1]:24s} ERROR {type(ex).__name__}: {str(ex)[:120]}"
+
+
+def _hunt(args):
+    global FP, OUT, SEED_HOLDS
+    setname, bench, seconds, fp, SEED_HOLDS, out = args
+    if fp:
+        FP, OUT = True, out
     path = bench_path(setname, bench)
     prog = parse_file(path)
     src = open(path, encoding="utf-8", errors="replace").read().splitlines()
-    e = SegmentConcolic(prog, seconds=seconds, seed=0)
+    e = _engine(prog, seconds=seconds, seed=0)
+    if FP:
+        e.stall_holds = FP_HOLDS            # solver-directed: feed the accumulator, then hold
+        if SEED_HOLDS:
+            e.seed_holds = FP_HOLDS         # plus random long holds (ablation / fallback)
+        e.max_exec_per_test = 60_000
     e.it.hunt_overflows = True
     e.validate_seconds = 0
     t0 = time.time()
@@ -142,13 +170,27 @@ def main():
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--force", action="store_true", help="redo existing results")
+    ap.add_argument("--only", nargs="*", help="only these programs")
+    ap.add_argument("--fp", action="store_true",
+                    help="float mode: REAL accumulator stalls and inexact INT->REAL "
+                         "(results/bughunt_fp)")
+    ap.add_argument("--seed-holds", action="store_true",
+                    help="with --fp: also submit long holds of random input vectors")
+    ap.add_argument("--out", help="result directory (default results/bughunt or bughunt_fp)")
     a = ap.parse_args()
+    global FP, OUT
+    if a.fp:
+        FP, OUT = True, os.path.join(HERE, "results", "bughunt_fp")
+    if a.out:
+        OUT = os.path.join(HERE, a.out)
     if a.report:
         report()
         return
     benches = [os.path.basename(f)[:-3] for f in bench_files(a.set)]
-    todo = [(a.set, b, a.seconds) for b in benches
-            if not os.path.exists(os.path.join(OUT, f"{a.set}__{b}.json"))]
+    todo = [(a.set, b, a.seconds, a.fp, a.seed_holds, OUT) for b in benches
+            if (not a.only or b in a.only)
+            and (a.force or not os.path.exists(os.path.join(OUT, f"{a.set}__{b}.json")))]
     if a.limit:
         todo = todo[:a.limit]
     with Pool(a.jobs) as p:

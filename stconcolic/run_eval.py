@@ -23,12 +23,14 @@ sys.path.insert(0, HERE)
 from stconcolic.parser import parse_file  # noqa: E402
 from stconcolic.engines import ENGINES  # noqa: E402
 
-RAW = os.path.join(HERE, "results", "raw")
+RAW = os.path.join(HERE, os.environ.get("STC_RAW", os.path.join("results", "raw")))   # STC_RAW: other result dir
 SETS = {"own": os.path.join(HERE, "bench"),
         "app": os.path.join(HERE, "external", "oscat_app"),
         "lib": os.path.join(HERE, "external", "oscat"),
         "tc": os.path.join(HERE, "external", "twincat"),
-        "uptime": os.path.join(HERE, "bench_uptime")}
+        "uptime": os.path.join(HERE, "bench_uptime"),
+        "fp": os.path.join(HERE, "bench_fp"),
+        "num": os.path.join(HERE, "external", "oscat_num")}
 
 
 def bench_files(setname):
@@ -49,7 +51,16 @@ def run_pair(args):
     t = time.time()
     try:
         e = ENGINES[engine](prog, seconds=seconds, seed=seed)
-        e.it.hunt_overflows = (setname == "uptime")   # overflow targets only in that study
+        e.it.hunt_overflows = setname in ("uptime", "fp")   # event targets only in these studies
+        if setname == "fp":
+            # REAL accumulator study: every engine records stalls it runs into; the segment
+            # engines may hold an activated accumulator for 2^27 cycles (only accel_fp can
+            # afford to execute that hold)
+            e.it.fp_events = True
+            if hasattr(e, "stall_holds"):
+                e.stall_holds = (2 ** 27,)
+                e.keep_unrelated = True
+                e.max_exec_per_test = 60_000
         if hasattr(e, "validate_seconds"):
             e.validate_seconds = 20 if seed == 0 else 0   # ground-truth replay on seed 0
         r = e.run()

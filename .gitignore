@@ -53,3 +53,19 @@ Paper/*.fls
 Paper/*.fdb_latexmk
 Paper/*.synctex.gz
 Paper/template/
+
+# ICLR paper build files (main.pdf is kept)
+Paper_ICLR/*.aux
+Paper_ICLR/*.log
+Paper_ICLR/*.out
+Paper_ICLR/*.bbl
+Paper_ICLR/*.blg
+Paper_ICLR/*.fls
+Paper_ICLR/*.fdb_latexmk
+Paper_ICLR/*.synctex.gz
+!Paper_ICLR/main.pdf
+
+# Editor temp files
+*.tmp
+.openlatex/
+!Paper_ICLR/figures/*.pdf

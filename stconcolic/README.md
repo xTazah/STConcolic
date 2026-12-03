@@ -156,6 +156,26 @@ accelerated beyond). 30 events in 19 programs (app/lib/tc):
   REAL values (`FLOW_METER`, `FT_PROFILE`, `GEN_SQR`, `FILTER_*`, `DT_SIMU`), and VAR_IN_OUT
   counters initialised near their maximum (`ONTIME`).
 
+### REAL accumulator stalls (`accel_fp`, `tools/bug_hunt.py --fp`; 2026-11-17)
+
+A REAL accumulator `x := x + c` stops changing once `c` is below half an ulp of `x`:
+after 2^24–2^25 additions, i.e. 47–93 h at a 10 ms cycle. Inside one binade a float is an
+integer multiple of its ulp, so the accumulator is exactly affine on its mantissa and is
+fast-forwarded like an integer counter, with a *binade cap* next to the wrap cap
+(`float_accel`; accumulator-form check in `rates.py`). Stalls are recorded as
+`('OV', 'line:stall')`, inexact INT→REAL conversions as `'line:inexact'` (`fp_events`).
+The solver aims at "the increment is nonzero" (`('ACT', line)`), then the engine holds
+those inputs for 2^27 cycles (`stall_holds`).
+
+- Sets: `fp` (`bench_fp/`, 3 programs) and `num` (`tools/fetch_oscat_num.py`, 21 OSCAT
+  integrators, controllers and meters, including `FT_INT2` and `METER`).
+- Checks: `tools/ff_check.py --float-accel`, `tests/test_float_accel.py`,
+  `tools/c_confirm.py` (naive replay of the witnesses in compiled C),
+  `tools/naive_long.py`, `tools/tc_stall_export.py` + `tools/tc_stall_check.py` (TwinCAT).
+- Everything in one command: `python tools/run_fp.py --afl --long --jobs 6`.
+- Status and numbers: `NEXT_STEPS.md`, step 0. Sandbox results so far: stalls in
+  `INTEGRATE`, `FT_INT` and the three fp programs, each found in < 0.1 s and confirmed in C.
+
 ### Soundness of the acceleration
 
 Fast-forward and lasso skipping only check the end point of a run. Each run is therefore

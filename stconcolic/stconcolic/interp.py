@@ -115,6 +115,10 @@ class Interp:
         self.clock_hook = None
         self.wrap = True            # modular integer semantics (always exact concretely)
         self.hunt_overflows = False # True: symbolic wrap everywhere + overflow checks as targets
+        self.fp_events = False      # True: record REAL accumulator stalls / inexact INT->REAL
+        self._last_add = None       # operands of the last REAL +/- (stall detection)
+        self._ret_id = 0            # struct-valued function results (temporaries)
+        self._struct_tgt_cache = {}
         self.div0 = False           # set when the current cycle divided by zero (PLC exception)
         self.oob = False            # set when the current cycle indexed an array out of bounds
         self.array_bounds = {}
@@ -483,8 +487,14 @@ class Interp:
         typ = self.base_type(self.in_types[name])
         if typ in self.tt.enums:
             return [z3.Or([sym == v for v in self.tt.enums[typ].values()])]
-        if typ == "BOOL" or typ in REAL_TYPES:
-            return [] if typ == "BOOL" else [sym >= -1e9, sym <= 1e9]
+        if typ == "BOOL":
+            return []
+        if typ in REAL_TYPES:
+            # the declared default always stays admissible (e.g. OUT_MAX : REAL := 1E37);
+            # otherwise every solver-generated test would have to move it into the range
+            d = self.default_inputs().get(name, 0.0)
+            d = d if isinstance(d, float) and math.isfinite(d) else 0.0
+            return [sym >= min(-1e9, d), sym <= max(1e9, d)]
         lo, hi = INT_RANGES.get(typ, (-2**31, 2**31 - 1))
         return [sym >= lo, sym <= hi]
 
@@ -627,9 +637,7 @@ class Interp:
         elif r[0] == "in":
             self._inp[r[1]] = val
         elif r[0] in ("struct", "uinst") and isinstance(val[0], _StructRef):
-            src = val[0].key
-            for k in [k for k in st.v if k.startswith(src + ".")]:
-                st.v[r[1] + k[len(src):]] = st.v[k]
+            self._struct_copy(val[0].key, r[1], st)
         elif r[0] == "bit":
             old = int(st.v[r[1]][0])
             b = bool(val[0])
@@ -649,6 +657,25 @@ class Interp:
                 x[0] == "assign" and not any(isinstance(p, tuple) for p in x[1])
                 for b in bodies for x in b)
         return self._mergeable_cache[key]
+
+    def _struct_targets(self, s, st):
+        """Does a mergeable IF/CASE assign a whole struct (or FB instance)? Those cannot be
+        merged into ITE value summaries; the statement is then executed arm by arm."""
+        key = (id(s), self._prefix)
+        r = self._struct_tgt_cache.get(key)
+        if r is None:
+            bodies = ([b for _, _, b in s[1]] + [s[2] or []]) if s[0] == "if" else \
+                     ([b for _, _, b in s[2]] + [s[3] or []])
+            r = False
+            for b in bodies:
+                for x in b:
+                    try:
+                        if self.resolve(x[1], st, [])[0] in ("struct", "uinst", "fbinst"):
+                            r = True
+                    except KeyError:
+                        r = True
+            self._struct_tgt_cache[key] = r
+        return r
 
     def _exec_merged(self, arms, els, st, rec):
         """arms: list of (bid, cond_pair, body). Concretely exact; assigned variables become
@@ -670,7 +697,7 @@ class Interp:
             for x in body:
                 if len(x) > 3:
                     self._line = x[3]
-                self.write(x[1], self.eval(x[2], tmp, arec), tmp, arec)
+                self._assign(x, tmp, arec)
                 if x[1] not in targets:
                     targets.append(x[1])
             outs.append(tmp)
@@ -715,17 +742,72 @@ class Interp:
             cond = c if cond is None else cval.OR(cond, c)
         return cond
 
+    def _assign(self, s, st, rec):
+        if self.fp_events and s[2][0] == "bin" and s[2][1] in ("+", "-"):
+            self._last_add = None
+            val = self.eval(s[2], st, rec)
+            self._stall_check(s, self._last_add, rec)
+            self.write(s[1], val, st, rec)
+        else:
+            self.write(s[1], self.eval(s[2], st, rec), st, rec)
+
+    def _stall_check(self, s, last, rec):
+        """REAL accumulator stall: `x := x + e` (or `e + x`, `x - e`) with e <> 0 leaves x
+        unchanged because e is below half an ulp of x (absorption). From then on the
+        accumulator (totalizer, integrator, run-time meter) silently stops counting.
+        Recorded like an overflow: ('OV', 'line:stall')."""
+        e = s[2]
+        if last is None or last[0] is not e:
+            return
+        _, a, b, r = last
+        acc = ("ref", s[1])
+        if e[2] == acc:
+            x, inc = a, b
+        elif e[3] == acc and e[1] == "+":
+            x, inc = b, a
+        else:
+            return
+        xc, ic = x[0], inc[0]
+        if not isinstance(xc, float) or isinstance(ic, bool) or not math.isfinite(xc) \
+                or not math.isfinite(float(ic)):
+            return
+        if ic != 0 and r[0] == xc:
+            rec.append((("OV", f"{self._line}:stall"), True, None, True))
+        if self.hunt_overflows:
+            # activation target: "this accumulator is being fed" (increment <> 0). It is
+            # linear in the inputs, so the solver can switch an accumulator on; the engine
+            # then holds those inputs long enough for the stall (stall_holds).
+            expr = None
+            if inc[1] is not None:
+                expr = (inc[1] != 0) if ic != 0 else (inc[1] == 0)
+            rec.append((("ACT", f"{self._line}:accum"), ic != 0, expr, True))
+
+    def _inexact_check(self, val, rec):
+        """INT -> REAL conversion of an integer that single precision cannot represent
+        (|v| > 2^24, e.g. a millisecond clock after 4.66 h): ('OV', 'line:inexact')."""
+        c, s = val
+        if isinstance(c, (bool, float)):
+            return
+        over = abs(c) > 2 ** 24 and float(f32(float(c))) != c
+        if not over and (s is None or not self.hunt_overflows):
+            return
+        if not self.hunt_overflows:
+            s = None
+        inr = None if s is None else z3.And(s >= -2 ** 24, s <= 2 ** 24)
+        rec.append((("OV", f"{self._line}:inexact"), over,
+                    None if inr is None else (z3.Not(inr) if over else inr), True))
+
     # ---- statements
     def exec_stmt(self, s, st, rec):
         kind = s[0]
         if kind == "assign":
             if len(s) > 3:
                 self._line = s[3]
-            self.write(s[1], self.eval(s[2], st, rec), st, rec)
+            self._assign(s, st, rec)
         elif kind == "call":
             self._call_stmt(s[1], s[2], st, rec)
         elif kind == "if":
-            if self.merge and self._sym and self._mergeable(s):
+            if self.merge and self._sym and self._mergeable(s) and not self._struct_targets(s, st):
                 arms = [(bid, self.eval(c, st, rec), body) for bid, c, body in s[1]]
                 self._exec_merged(arms, s[2], st, rec)
                 return
@@ -739,7 +821,7 @@ class Interp:
             sel = self.eval(s[1], st, rec)
             self._st = st
             arms = [(bid, self._case_cond(sel, labels), body) for bid, labels, body in s[2]]
-            if self.merge and self._sym and self._mergeable(s):
+            if self.merge and self._sym and self._mergeable(s) and not self._struct_targets(s, st):
                 self._exec_merged(arms, s[3], st, rec)
                 return
             for bid, cond, body in arms:
@@ -847,6 +929,8 @@ class Interp:
             r = cval.binop(e[1], a, b)
             if isinstance(r[0], float) and self.etype(e, st) == "REAL":
                 r = r32(r)      # REAL arithmetic is single precision on the PLC
+            if self.fp_events and e[1] in ("+", "-") and isinstance(r[0], float):
+                self._last_add = (e, a, b, r)
             if self.wrap and e[1] in ("+", "-", "*") and type(r[0]) is int:
                 t = self.etype(e, st)
                 if t in WRAP_EXPR:
@@ -874,6 +958,8 @@ class Interp:
             if src in INT_RANGES and not isinstance(a[0][0], (bool, float)):
                 a[0] = self.wrap_to(a[0], src)
             dst = f.split("_TO_")[1]
+            if dst == "REAL" and self.fp_events:
+                self._inexact_check(a[0], rec)
             if dst in INT_RANGES and isinstance(a[0][0], float) and not isinstance(a[0][0], bool):
                 # REAL -> integer conversion of a value outside the 32-bit range (64-bit for
                 # L-types), NaN or inf raises an FPU "invalid operation" exception on
@@ -918,6 +1004,13 @@ class Interp:
                         created.append(k)
                 continue
             k = prefix + d.name
+            if self.base_type(d.type) in self.tt.structs:
+                # struct parameter (by value) or struct local
+                self._instantiate_one(k, d.type, None, st, prefix)
+                created += [x for x in st.v if x.startswith(k + ".")]
+                if d.name in vals and isinstance(vals[d.name][0], _StructRef):
+                    self._struct_copy(vals[d.name][0].key, k, st)
+                continue
             self.types[k] = d.type
             if d.name in vals:
                 st.v[k] = self._coerce(vals[d.name], d.type)
@@ -927,9 +1020,14 @@ class Interp:
                 st.v[k] = C(self.default_value(d.type))
             created.append(k)
         rk = prefix + pou.name
-        st.v[rk] = C(self.default_value(pou.rettype))
-        self.types[rk] = pou.rettype
-        created.append(rk)
+        ret_struct = self.base_type(pou.rettype) in self.tt.structs
+        if ret_struct:
+            self._instantiate_one(rk, pou.rettype, None, st, prefix)
+            created += [x for x in st.v if x.startswith(rk + ".")]
+        else:
+            st.v[rk] = C(self.default_value(pou.rettype))
+            self.types[rk] = pou.rettype
+            created.append(rk)
         old, oldinp = self._prefix, self._inp
         self._prefix = prefix
         self._inp = {}
@@ -940,10 +1038,24 @@ class Interp:
         finally:
             self._prefix, self._inp = old, oldinp
             self._fn_depth -= 1
-        res = st.v[rk]
+        if ret_struct:
+            # struct result: moved to a temporary that the consuming assignment (or
+            # parameter copy) removes again
+            self._ret_id += 1
+            tmp = f"__RET{self._ret_id}"
+            self._struct_copy(rk, tmp, st)
+            res = (_StructRef(tmp), None)
+        else:
+            res = st.v[rk]
         for k in created:
             st.v.pop(k, None)
         return res
+
+    def _struct_copy(self, src, dst, st):
+        for k in [k for k in st.v if k.startswith(src + ".")]:
+            st.v[dst + k[len(src):]] = st.v[k]
+            if src.startswith("__RET"):
+                del st.v[k]
 
 
 _BUILTIN_OVERRIDES = set(CLOCK_FUNCS)

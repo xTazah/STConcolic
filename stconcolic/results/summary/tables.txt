@@ -38,15 +38,15 @@ accel vs statepool: {'win': 22, 'tie': 18, 'loss': 1}  (significant at p<0.05; m
 accel vs freeq    : {'win': 23, 'tie': 17, 'loss': 1}  (significant at p<0.05; median A12 = 1.00)
 accel vs afl_seg  : {'win': 15, 'tie': 23, 'loss': 3}  (significant at p<0.05; median A12 = 0.50)
 accel vs afl_cyc  : {'win': 24, 'tie': 16, 'loss': 1}  (significant at p<0.05; median A12 = 1.00)
-median time-to-coverage speedup accel/statepool (both reach the max): 1.2x over 14 programs
-accel ground-truth replay: 478 witnesses validated, 0 failures
-mutation (41 programs, 1170 mutants, 781 killed by some suite; seed-0 suites):
-  accel      killed  597  score  51.0%  relative  76.4%
-  unroll     killed  393  score  33.6%  relative  50.3%
+median time-to-coverage speedup accel/statepool (both reach the max): 1.0x over 14 programs
+accel ground-truth replay: 477 witnesses validated, 0 failures
+mutation (41 programs, 1170 mutants, 780 killed by some suite; seed-0 suites):
+  accel      killed  595  score  50.9%  relative  76.3%
+  unroll     killed  393  score  33.6%  relative  50.4%
   statepool  killed  448  score  38.3%  relative  57.4%
-  freeq      killed  394  score  33.7%  relative  50.4%
-  afl_seg    killed  439  score  37.5%  relative  56.2%
-  afl_cyc    killed  542  score  46.3%  relative  69.4%
+  freeq      killed  394  score  33.7%  relative  50.5%
+  afl_seg    killed  439  score  37.5%  relative  56.3%
+  afl_cyc    killed  542  score  46.3%  relative  69.5%
 
 == set tc: 4 programs x 5 seeds ==
 engine     mean branch cov  #best (mean)
@@ -82,6 +82,8 @@ deadline_timeout:
     freeq: bug 0/5, deepest test 1.10e+01 cycles
     afl_seg: bug 0/5, deepest test 1.00e+06 cycles
     afl_cyc: bug 0/5, deepest test 1.33e+02 cycles
+    afl_huge: bug 0/5, deepest test 1.00e+09 cycles
+    afl_long: bug 0/5, deepest test 1.00e+08 cycles
 idle_counter:
     accel: bug 5/5, overflow 5/5 (median 0.0s), deepest test 5.28e+04 cycles
     accel_nolasso: bug 5/5, overflow 5/5 (median 0.0s), deepest test 3.28e+04 cycles
@@ -90,6 +92,8 @@ idle_counter:
     freeq: bug 0/5, deepest test 2.19e+02 cycles
     afl_seg: bug 5/5, deepest test 1.00e+06 cycles
     afl_cyc: bug 0/5, deepest test 2.61e+02 cycles
+    afl_huge: bug 5/5, deepest test 1.00e+09 cycles
+    afl_long: bug 5/5, deepest test 1.00e+08 cycles
 run_hours:
     accel: bug 5/5, overflow 5/5 (median 0.0s), deepest test 4.30e+08 cycles
     accel_nolasso: bug 5/5, overflow 5/5 (median 0.0s), deepest test 4.29e+08 cycles
@@ -98,3 +102,38 @@ run_hours:
     freeq: bug 0/5, deepest test 2.30e+01 cycles
     afl_seg: bug 0/5, deepest test 1.00e+06 cycles
     afl_cyc: bug 0/5, deepest test 1.33e+02 cycles
+    afl_huge: bug 0/5, deepest test 1.00e+09 cycles
+    afl_long: bug 0/5, deepest test 1.00e+08 cycles
+
+== REAL accumulator stalls (set fp) ==
+per engine: seeds with a stall event / seeds (median time), mean branch coverage, deepest test
+energy_meter:
+    accel_fp      stall 5/5 (median 0.05s)  cov 6.0/6  deepest 1.33e+11 cycles
+    accel         stall 0/5              cov 5.0/6  deepest 4.29e+08 cycles
+    accel_nolasso stall 0/5              cov 5.0/6  deepest 4.29e+08 cycles
+    unroll        stall 0/5              cov 5.0/6  deepest 8.90e+01 cycles
+    statepool     stall 0/5              cov 5.0/6  deepest 1.88e+02 cycles
+    freeq         stall 0/5              cov 5.0/6  deepest 2.20e+01 cycles
+    afl_long      stall 0/5              cov 4.0/6  deepest 1.00e+08 cycles
+    afl_seg       stall 0/5              cov 5.0/6  deepest 1.00e+06 cycles
+    afl_cyc       stall 0/5              cov 5.0/6  deepest 4.50e+01 cycles
+flow_totalizer:
+    accel_fp      stall 5/5 (median 0.03s)  cov 4.0/4  deepest 1.34e+08 cycles
+    accel         stall 0/5              cov 3.0/4  deepest 2.00e+04 cycles
+    accel_nolasso stall 0/5              cov 3.0/4  deepest 4.80e+01 cycles
+    unroll        stall 0/5              cov 3.0/4  deepest 1.07e+02 cycles
+    statepool     stall 0/5              cov 3.0/4  deepest 5.95e+03 cycles
+    freeq         stall 0/5              cov 3.0/4  deepest 1.19e+02 cycles
+    afl_long      stall 0/5              cov 3.0/4  deepest 1.00e+08 cycles
+    afl_seg       stall 0/5              cov 4.0/4  deepest 1.00e+06 cycles
+    afl_cyc       stall 0/5              cov 3.0/4  deepest 5.60e+01 cycles
+run_seconds:
+    accel_fp      stall 5/5 (median 0.03s)  cov 5.0/6  deepest 6.88e+10 cycles
+    accel         stall 0/5              cov 5.0/6  deepest 2.00e+04 cycles
+    accel_nolasso stall 0/5              cov 5.0/6  deepest 4.80e+01 cycles
+    unroll        stall 0/5              cov 5.0/6  deepest 1.77e+02 cycles
+    statepool     stall 0/5              cov 5.0/6  deepest 1.14e+04 cycles
+    freeq         stall 0/5              cov 5.0/6  deepest 5.20e+01 cycles
+    afl_long      stall 5/5 (median 27.95s)  cov 5.0/6  deepest 1.00e+08 cycles
+    afl_seg       stall 0/5              cov 5.0/6  deepest 1.00e+06 cycles
+    afl_cyc       stall 0/5              cov 5.0/6  deepest 6.60e+01 cycles

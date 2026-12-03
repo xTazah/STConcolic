@@ -1,0 +1,30 @@
+batch_counter #4 CRP at body[1][2][2][2][1]
+   orig:    6
+   mutated: 7
+batch_counter #5 CRP at body[1][2][2][2][1]
+   orig:    6
+   mutated: 5
+batch_counter #6 NEG at body[2][1][0][1][0]
+   orig:    'ref'
+   mutated: 'not'
+batch_counter #7 SDL at body[2][1][0][2]
+   orig:    [('assign', ('TOTAL',), ('bin', '+', ('ref', ('TOTAL',)), ('num', 1)), 22)]
+   mutated: []
+batch_counter #8 AOR at body[2][1][0][2][0]
+   orig:    ('assign', ('TOTAL',), ('bin', '+', ('ref', ('TOTAL',)), ('num', 1)), 22)
+   mutated: ('assign', ('TOTAL',), ('bin', '-', ('ref', ('TOTAL',)), ('num', 1)))
+batch_counter #9 CRP at body[2][1][0][2][0]
+   orig:    ('assign', ('TOTAL',), ('bin', '+', ('ref', ('TOTAL',)), ('num', 1)), 22)
+   mutated: ('assign', ('TOTAL',), ('bin', '+', ('ref', ('TOTAL',)), ('num', 2)))
+batch_counter #10 CRP at body[2][1][0][2][0]
+   orig:    ('assign', ('TOTAL',), ('bin', '+', ('ref', ('TOTAL',)), ('num', 1)), 22)
+   mutated: ('assign', ('TOTAL',), ('bin', '+', ('ref', ('TOTAL',)), ('num', 0)))
+batch_counter #11 SDL at body
+   orig:    [('call', ('EDGE',), [('in', 'CLK', ('ref', ('PULSE',)))]), ('call', ('CNT',), [('in', 'CU', ('bin', 'AND', ('ref', ('PULSE',)), ('bin', '=', ('ref', ('MODE',)), ('num', 2)))), ('in', 'RESET', ('ref', ('CLEAR',))), ('in', 'PV', ('num', 6))]), ('if', [(0, ('ref', ('EDGE', 'Q')), [('assign', ('TOTAL',
+   mutated: [('call', ('EDGE',), [('in', 'CLK', ('ref', ('PULSE',)))]), ('call', ('CNT',), [('in', 'CU', ('bin', 'AND', ('ref', ('PULSE',)), ('bin', '=', ('ref', ('MODE',)), ('num', 2)))), ('in', 'RESET', ('ref', ('CLEAR',))), ('in', 'PV', ('num', 6))]), ('if', [(0, ('ref', ('EDGE', 'Q')), [('assign', ('TOTAL',
+batch_counter #12 CRP at body[4][2][1][2]
+   orig:    ('num', 500, 'TIME')
+   mutated: ('num', 501)
+batch_counter #13 CRP at body[4][2][1][2]
+   orig:    ('num', 500, 'TIME')
+   mutated: ('num', 499)

@@ -95,6 +95,7 @@ def uptime_table():
     rows = load_all("uptime")
     if not rows:
         return None
+    extra = sorted({e for d in rows.values() for e in d} - set(ENG))
     out = ["\n== long-uptime overflow bugs (5 seeds, 30 s CPU each) ==",
            "per engine: seeds that reached the BUG branch (real replay) / seeds; "
            "median time to the first (non-subtraction) overflow"]
@@ -106,12 +107,12 @@ def uptime_table():
         bug_bid = max((bid for bid, ln in prog.branch_lines.items() if ln < bug_line),
                       key=lambda x: prog.branch_lines[x])
         cells = []
-        for e in ENG:
+        for e in ENG + extra:
             runs = d.get(e, [])
             if not runs:
                 cells.append("-")
                 continue
-            hits = sum(1 for r in runs if [bug_bid, True] in r["covered_set"])
+            hits = sum(1 for r in runs if [bug_bid, True] in r.get("covered_set", []))
             times = []
             for r in runs:
                 ov = [v for k, v in (r.get("overflows") or {}).items() if not k.endswith("unsigned-")]
@@ -121,6 +122,36 @@ def uptime_table():
             cells.append(f"{e}: bug {hits}/{len(runs)}"
                          + (f", overflow {len(times)}/{len(runs)} (median {med(times):.1f}s)" if times else "")
                          + f", deepest test {depth:.2e} cycles")
+        out.append(f"{b}:\n    " + "\n    ".join(cells))
+    return "\n".join(out)
+
+
+def fp_table():
+    """REAL accumulator study (set fp): seeds in which an engine reaches a stall, the time
+    to the first one, mean branch coverage and the deepest test."""
+    rows = {}
+    for f in sorted(glob.glob(os.path.join(HERE, "results", "raw", "fp__*.json"))):
+        r = json.load(open(f))
+        rows.setdefault(r["bench"], {}).setdefault(r["engine"], []).append(r)
+    if not rows:
+        return None
+    order = ["accel_fp", "accel", "accel_nolasso", "unroll", "statepool", "freeq",
+             "afl_long", "afl_seg", "afl_cyc"]
+    out = ["\n== REAL accumulator stalls (set fp) ==",
+           "per engine: seeds with a stall event / seeds (median time), mean branch coverage, "
+           "deepest test"]
+    for b, d in sorted(rows.items()):
+        cells = []
+        for e in [x for x in order if x in d] + sorted(set(d) - set(order)):
+            runs = d[e]
+            times = [min(v for k, v in r["overflows"].items() if k.endswith(":stall"))
+                     for r in runs
+                     if any(k.endswith(":stall") for k in (r.get("overflows") or {}))]
+            cov = sum(r["covered"] for r in runs) / len(runs)
+            depth = max(r.get("max_test_cycles", 0) for r in runs)
+            cells.append(f"{e:13s} stall {len(times)}/{len(runs)}"
+                         + (f" (median {med(times):.2f}s)" if times else "            ")
+                         + f"  cov {cov:.1f}/{runs[0]['total']}  deepest {depth:.2e} cycles")
         out.append(f"{b}:\n    " + "\n    ".join(cells))
     return "\n".join(out)
 
@@ -163,6 +194,9 @@ if __name__ == "__main__":
         if m:
             parts.append(m)
     u = uptime_table()
+    if u:
+        parts.append(u)
+    u = fp_table()
     if u:
         parts.append(u)
     text = "\n".join(parts)

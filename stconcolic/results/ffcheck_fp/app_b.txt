@@ -1,0 +1,6 @@
+CLICK_CNT                    mismatches=0 executed 467/141576 cycles (5.5s)
+CLICK_DEC                    mismatches=0 executed 188/38443 cycles (1.9s)
+CLK_PULSE                    mismatches=0 executed 467/81141 cycles (3.1s)
+CYCLE_4                      mismatches=0 executed 365/126001 cycles (4.0s)
+DRIVER_1                     mismatches=0 executed 389/78295 cycles (2.2s)
+FILTER_DW                    mismatches=0 executed 44493/109431 cycles (8.1s)

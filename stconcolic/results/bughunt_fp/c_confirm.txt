@@ -1,0 +1,6 @@
+fp:energy_meter       L26   stall    confirmed    22394061 cycles naive in C (0.1 s) vs 389 executed cycles accelerated; last change of ENERGY_KWH in cycle 22394060
+fp:flow_totalizer     L23   stall    confirmed    16777217 cycles naive in C (0.1 s) vs 431 executed cycles accelerated; last change of TOTAL in cycle 16777216
+fp:run_seconds        L18   stall    confirmed    22918664 cycles naive in C (0.1 s) vs 437 executed cycles accelerated; last change of RUN_S in cycle 22918663
+lib:FT_INT             L35   stall    confirmed    16780528 cycles naive in C (0.2 s) vs 377 executed cycles accelerated; last change of INTEG.Y, OUT in cycle 16780527
+num:FT_INT             L35   stall    confirmed    16780528 cycles naive in C (0.3 s) vs 377 executed cycles accelerated; last change of O_OUT, UUT.INTEG.Y, UUT.OUT in cycle 16780527
+num:INTEGRATE          L35   stall    confirmed    16780528 cycles naive in C (0.2 s) vs 377 executed cycles accelerated; last change of O_Y, S_Y, UUT.Y in cycle 16780527

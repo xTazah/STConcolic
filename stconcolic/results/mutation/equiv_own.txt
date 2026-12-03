@@ -1,0 +1,225 @@
+batch_counter #4 CRP at body[1][2][2][2][1]
+   orig:    6
+   mutated: 7
+batch_counter #5 CRP at body[1][2][2][2][1]
+   orig:    6
+   mutated: 5
+batch_counter #6 NEG at body[2][1][0][1][0]
+   orig:    'ref'
+   mutated: 'not'
+batch_counter #7 SDL at body[2][1][0][2]
+   orig:    [('assign', ('TOTAL',), ('bin', '+', ('ref', ('TOTAL',)), ('num', 1)), 22)]
+   mutated: []
+batch_counter #8 AOR at body[2][1][0][2][0]
+   orig:    ('assign', ('TOTAL',), ('bin', '+', ('ref', ('TOTAL',)), ('num', 1)), 22)
+   mutated: ('assign', ('TOTAL',), ('bin', '-', ('ref', ('TOTAL',)), ('num', 1)))
+batch_counter #9 CRP at body[2][1][0][2][0]
+   orig:    ('assign', ('TOTAL',), ('bin', '+', ('ref', ('TOTAL',)), ('num', 1)), 22)
+   mutated: ('assign', ('TOTAL',), ('bin', '+', ('ref', ('TOTAL',)), ('num', 2)))
+batch_counter #10 CRP at body[2][1][0][2][0]
+   orig:    ('assign', ('TOTAL',), ('bin', '+', ('ref', ('TOTAL',)), ('num', 1)), 22)
+   mutated: ('assign', ('TOTAL',), ('bin', '+', ('ref', ('TOTAL',)), ('num', 0)))
+batch_counter #11 SDL at body
+   orig:    [('call', ('EDGE',), [('in', 'CLK', ('ref', ('PULSE',)))]), ('call', ('CNT',), [('in', 'CU', ('bin', 'AND', ('ref', ('PULSE',)), ('bin', '=', ('ref', ('MODE',)), ('num', 2)))), ('in', 'RESET', ('ref', ('CLEAR',))), ('in', 'PV', ('num', 6))]), ('if', [(0, ('ref', ('EDGE', 'Q')), [('assign', ('TOTAL',
+   mutated: [('call', ('EDGE',), [('in', 'CLK', ('ref', ('PULSE',)))]), ('call', ('CNT',), [('in', 'CU', ('bin', 'AND', ('ref', ('PULSE',)), ('bin', '=', ('ref', ('MODE',)), ('num', 2)))), ('in', 'RESET', ('ref', ('CLEAR',))), ('in', 'PV', ('num', 6))]), ('if', [(0, ('ref', ('EDGE', 'Q')), [('assign', ('TOTAL',
+batch_counter #12 CRP at body[4][2][1][2]
+   orig:    ('num', 500, 'TIME')
+   mutated: ('num', 501)
+batch_counter #13 CRP at body[4][2][1][2]
+   orig:    ('num', 500, 'TIME')
+   mutated: ('num', 499)
+batch_counter #17 ROR at body[5][1][0][1][2][1]
+   orig:    '>='
+   mutated: '<='
+batch_counter #19 CRP at body[5][1][0][1][2][3][1]
+   orig:    3
+   mutated: 2
+batch_counter #25 NEG at body[5][1][1][1]
+   orig:    ('bin', 'AND', ('bin', 'AND', ('ref', ('FULL',)), ('ref', ('T_SETTLE', 'Q'))), ('bin', '>', ('ref', ('TOTAL',)), ('num', 8)))
+   mutated: ('not', ('bin', 'AND', ('bin', 'AND', ('ref', ('FULL',)), ('ref', ('T_SETTLE', 'Q'))), ('bin', '>', ('ref', ('TOTAL',)), ('num', 8))))
+batch_counter #26 LCR at body[5][1][1][1][1]
+   orig:    'AND'
+   mutated: 'OR'
+batch_counter #27 LCR at body[5][1][1][1][2][1]
+   orig:    'AND'
+   mutated: 'OR'
+batch_counter #28 ROR at body[5][1][1][1][3][1]
+   orig:    '>'
+   mutated: '>='
+batch_counter #29 ROR at body[5][1][1][1][3][1]
+   orig:    '>'
+   mutated: '<'
+batch_counter #30 CRP at body[5][1][1][1][3][3][1]
+   orig:    8
+   mutated: 9
+batch_counter #31 CRP at body[5][1][1][1][3][3][1]
+   orig:    8
+   mutated: 7
+batch_counter #32 SDL at body[5][1][1][2]
+   orig:    [('assign', ('WARN',), ('num', False), 29), ('assign', ('TOTAL',), ('num', 0), 30)]
+   mutated: [('assign', ('TOTAL',), ('num', 0), 30)]
+batch_counter #33 CRP at body[5][1][1][2][0]
+   orig:    ('assign', ('WARN',), ('num', False), 29)
+   mutated: ('assign', ('WARN',), ('num', True))
+batch_counter #34 SDL at body[5][1][1][2]
+   orig:    [('assign', ('WARN',), ('num', False), 29), ('assign', ('TOTAL',), ('num', 0), 30)]
+   mutated: [('assign', ('WARN',), ('num', False), 29)]
+batch_counter #35 CRP at body[5][1][1][2][1]
+   orig:    ('assign', ('TOTAL',), ('num', 0), 30)
+   mutated: ('assign', ('TOTAL',), ('num', 1))
+batch_counter #36 CRP at body[5][1][1][2][1]
+   orig:    ('assign', ('TOTAL',), ('num', 0), 30)
+   mutated: ('assign', ('TOTAL',), ('num', -1))
+conveyor #0 LCR at body[9][1][0][1][1]
+   orig:    'AND'
+   mutated: 'OR'
+conveyor #1 AOR at body[9][1][0][2][0]
+   orig:    ('assign', ('REJECTS',), ('bin', '+', ('ref', ('REJECTS',)), ('num', 1)), 43)
+   mutated: ('assign', ('REJECTS',), ('bin', '-', ('ref', ('REJECTS',)), ('num', 1)))
+conveyor #6 SDL at body[9][1][0][2]
+   orig:    [('assign', ('REJECTS',), ('bin', '+', ('ref', ('REJECTS',)), ('num', 1)), 43)]
+   mutated: []
+conveyor #18 NEG at body[11][1][1][1][0]
+   orig:    'ref'
+   mutated: 'not'
+conveyor #29 CRP at body[9][1][0][2][0]
+   orig:    ('assign', ('REJECTS',), ('bin', '+', ('ref', ('REJECTS',)), ('num', 1)), 43)
+   mutated: ('assign', ('REJECTS',), ('bin', '+', ('ref', ('REJECTS',)), ('num', 2)))
+conveyor #30 CRP at body[7][2][1][2]
+   orig:    ('num', 400, 'TIME')
+   mutated: ('num', 399)
+conveyor #36 CRP at body[12][1][0][1][3][3]
+   orig:    ('num', 300, 'TIME')
+   mutated: ('num', 301)
+conveyor #37 CRP at body[9][1][0][2][0]
+   orig:    ('assign', ('REJECTS',), ('bin', '+', ('ref', ('REJECTS',)), ('num', 1)), 43)
+   mutated: ('assign', ('REJECTS',), ('bin', '+', ('ref', ('REJECTS',)), ('num', 0)))
+garage_door #2 CRP at body[6][2][3][2][0][1][0][2][1]
+   orig:    ('assign', ('REVERSALS',), ('bin', '+', ('ref', ('REVERSALS',)), ('num', 1)), 39)
+   mutated: ('assign', ('REVERSALS',), ('bin', '+', ('ref', ('REVERSALS',)), ('num', 0)))
+garage_door #7 AOR at body[6][2][3][2][0][1][0][2][1]
+   orig:    ('assign', ('REVERSALS',), ('bin', '+', ('ref', ('REVERSALS',)), ('num', 1)), 39)
+   mutated: ('assign', ('REVERSALS',), ('bin', '-', ('ref', ('REVERSALS',)), ('num', 1)))
+garage_door #16 SDL at body[10][1][0][2]
+   orig:    [('assign', ('REVERSALS',), ('num', 0), 52)]
+   mutated: []
+garage_door #24 ROR at body[10][1][0][1][2][1]
+   orig:    '>='
+   mutated: '<='
+garage_door #27 CRP at body[6][2][3][2][0][1][2][2][0]
+   orig:    ('assign', ('STATE',), ('num', 4), 41)
+   mutated: ('assign', ('STATE',), ('num', 5))
+garage_door #29 ROR at body[10][1][0][1][2][1]
+   orig:    '>='
+   mutated: '>'
+ped_crossing #2 SDL at body[10][2][4][2][2][1][0][2]
+   orig:    [('assign', ('PHASE',), ('num', 0), 63), ('assign', ('SERVED',), ('bin', '+', ('ref', ('SERVED',)), ('num', 1)), 64), ('if', [(6, ('ref', ('REQUEST',)), [('assign', ('SERVED',), ('bin', '+', ('ref', ('SERVED',)), ('num', 100)), 66)])], None)]
+   mutated: [('assign', ('PHASE',), ('num', 0), 63), ('if', [(6, ('ref', ('REQUEST',)), [('assign', ('SERVED',), ('bin', '+', ('ref', ('SERVED',)), ('num', 100)), 66)])], None)]
+ped_crossing #8 SDL at body[10][2][0][2]
+   orig:    [('assign', ('CAR_G',), ('num', True), 43), ('assign', ('CAR_Y',), ('num', False), 43), ('assign', ('CAR_R',), ('num', False), 43), ('assign', ('WALK',), ('num', False), 43), ('assign', ('DONT_WALK',), ('num', True), 43), ('if', [(2, ('bin', 'AND', ('ref', ('REQUEST',)), ('ref', ('T_MIN_G', 'Q'))), 
+   mutated: [('assign', ('CAR_G',), ('num', True), 43), ('assign', ('CAR_R',), ('num', False), 43), ('assign', ('WALK',), ('num', False), 43), ('assign', ('DONT_WALK',), ('num', True), 43), ('if', [(2, ('bin', 'AND', ('ref', ('REQUEST',)), ('ref', ('T_MIN_G', 'Q'))), [('assign', ('PHASE',), ('num', 1), 45)])], 
+ped_crossing #9 CRP at body[10][2][4][2][2][1][0][2][1]
+   orig:    ('assign', ('SERVED',), ('bin', '+', ('ref', ('SERVED',)), ('num', 1)), 64)
+   mutated: ('assign', ('SERVED',), ('bin', '+', ('ref', ('SERVED',)), ('num', 0)))
+ped_crossing #18 CRP at body[10][2][4][2][2][1][0][2][1]
+   orig:    ('assign', ('SERVED',), ('bin', '+', ('ref', ('SERVED',)), ('num', 1)), 64)
+   mutated: ('assign', ('SERVED',), ('bin', '+', ('ref', ('SERVED',)), ('num', 2)))
+ped_crossing #27 CRP at body[8][2][1][2]
+   orig:    ('num', 500, 'TIME')
+   mutated: ('num', 499)
+ped_crossing #34 AOR at body[10][2][4][2][2][1][0][2][2][1][0][2][0]
+   orig:    ('assign', ('SERVED',), ('bin', '+', ('ref', ('SERVED',)), ('num', 100)), 66)
+   mutated: ('assign', ('SERVED',), ('bin', '-', ('ref', ('SERVED',)), ('num', 100)))
+ped_crossing #35 SDL at body[10][2][0][2]
+   orig:    [('assign', ('CAR_G',), ('num', True), 43), ('assign', ('CAR_Y',), ('num', False), 43), ('assign', ('CAR_R',), ('num', False), 43), ('assign', ('WALK',), ('num', False), 43), ('assign', ('DONT_WALK',), ('num', True), 43), ('if', [(2, ('bin', 'AND', ('ref', ('REQUEST',)), ('ref', ('T_MIN_G', 'Q'))), 
+   mutated: [('assign', ('CAR_G',), ('num', True), 43), ('assign', ('CAR_Y',), ('num', False), 43), ('assign', ('CAR_R',), ('num', False), 43), ('assign', ('DONT_WALK',), ('num', True), 43), ('if', [(2, ('bin', 'AND', ('ref', ('REQUEST',)), ('ref', ('T_MIN_G', 'Q'))), [('assign', ('PHASE',), ('num', 1), 45)])],
+pump_alt #4 CRP at body[6][2][1][2]
+   orig:    ('num', 600000, 'TIME')
+   mutated: ('num', 1200000)
+pump_alt #5 CRP at body[6][2][1][2]
+   orig:    ('num', 600000, 'TIME')
+   mutated: ('num', 300000)
+pump_alt #8 LCR at body[6][2][0][2][3][1]
+   orig:    'AND'
+   mutated: 'OR'
+pump_alt #15 CRP at body[7][2][1][2]
+   orig:    ('num', 3000, 'TIME')
+   mutated: ('num', 6000)
+pump_alt #17 AOR at body[8][1][0][2][1]
+   orig:    ('assign', ('ROTATIONS',), ('bin', '+', ('ref', ('ROTATIONS',)), ('num', 1)), 56)
+   mutated: ('assign', ('ROTATIONS',), ('bin', '-', ('ref', ('ROTATIONS',)), ('num', 1)))
+pump_alt #18 CRP at body[8][1][0][2][1]
+   orig:    ('assign', ('ROTATIONS',), ('bin', '+', ('ref', ('ROTATIONS',)), ('num', 1)), 56)
+   mutated: ('assign', ('ROTATIONS',), ('bin', '+', ('ref', ('ROTATIONS',)), ('num', 2)))
+pump_alt #21 SDL at body[8][1][0][2]
+   orig:    [('assign', ('LEAD_IS_P1',), ('not', ('ref', ('LEAD_IS_P1',))), 55), ('assign', ('ROTATIONS',), ('bin', '+', ('ref', ('ROTATIONS',)), ('num', 1)), 56)]
+   mutated: [('assign', ('ROTATIONS',), ('bin', '+', ('ref', ('ROTATIONS',)), ('num', 1)), 56)]
+pump_alt #22 LCR at body[6][2][0][2][1]
+   orig:    'OR'
+   mutated: 'AND'
+pump_alt #23 SDL at body[8][1][0][2]
+   orig:    [('assign', ('LEAD_IS_P1',), ('not', ('ref', ('LEAD_IS_P1',))), 55), ('assign', ('ROTATIONS',), ('bin', '+', ('ref', ('ROTATIONS',)), ('num', 1)), 56)]
+   mutated: [('assign', ('LEAD_IS_P1',), ('not', ('ref', ('LEAD_IS_P1',))), 55)]
+pump_alt #33 CRP at body[8][1][0][2][1]
+   orig:    ('assign', ('ROTATIONS',), ('bin', '+', ('ref', ('ROTATIONS',)), ('num', 1)), 56)
+   mutated: ('assign', ('ROTATIONS',), ('bin', '+', ('ref', ('ROTATIONS',)), ('num', 0)))
+pump_alt #35 SDL at body[9][2]
+   orig:    [('assign', ('P2',), ('ref', ('LEAD_RUN',)), 62), ('assign', ('P1',), ('ref', ('LAG_RUN',)), 62)]
+   mutated: [('assign', ('P1',), ('ref', ('LAG_RUN',)), 62)]
+pump_alt #36 SDL at body[9][2]
+   orig:    [('assign', ('P2',), ('ref', ('LEAD_RUN',)), 62), ('assign', ('P1',), ('ref', ('LAG_RUN',)), 62)]
+   mutated: [('assign', ('P2',), ('ref', ('LEAD_RUN',)), 62)]
+star_delta #1 SDL at body[10][1][0][2]
+   orig:    [('assign', ('STARTS',), ('num', 0), 74)]
+   mutated: []
+star_delta #2 SDL at body[8][2][0][2][3][1][0][2]
+   orig:    [('assign', ('STEP',), ('num', 1), 50), ('assign', ('STARTS',), ('bin', '+', ('ref', ('STARTS',)), ('num', 1)), 51)]
+   mutated: [('assign', ('STEP',), ('num', 1), 50)]
+star_delta #8 SDL at body[7][1][1][2]
+   orig:    [('assign', ('STEP',), ('num', 0), 43), ('assign', ('LOCKOUT',), ('num', True), 44)]
+   mutated: [('assign', ('STEP',), ('num', 0), 43)]
+star_delta #14 CRP at body[3][2][1][2]
+   orig:    ('num', 30000, 'TIME')
+   mutated: ('num', 60000)
+star_delta #23 CRP at body[7][1][1][2][1]
+   orig:    ('assign', ('LOCKOUT',), ('num', True), 44)
+   mutated: ('assign', ('LOCKOUT',), ('num', False))
+star_delta #25 CRP at body[1][2][1][2]
+   orig:    ('num', 80, 'TIME')
+   mutated: ('num', 79)
+star_delta #30 CRP at body[9][1][0][2][0]
+   orig:    ('assign', ('INTERLOCK_VIOLATION',), ('num', True), 71)
+   mutated: ('assign', ('INTERLOCK_VIOLATION',), ('num', False))
+star_delta #31 CRP at body[8][2][0][2][3][1][0][2][1]
+   orig:    ('assign', ('STARTS',), ('bin', '+', ('ref', ('STARTS',)), ('num', 1)), 51)
+   mutated: ('assign', ('STARTS',), ('bin', '+', ('ref', ('STARTS',)), ('num', 2)))
+star_delta #34 NEG at body[10][1][0][1]
+   orig:    ('bin', 'AND', ('bin', 'AND', ('ref', ('FAN',)), ('not', ('ref', ('K_MAIN',)))), ('bin', '>', ('ref', ('T_FAN', 'ET')), ('num', 90000, 'TIME')))
+   mutated: ('not', ('bin', 'AND', ('bin', 'AND', ('ref', ('FAN',)), ('not', ('ref', ('K_MAIN',)))), ('bin', '>', ('ref', ('T_FAN', 'ET')), ('num', 90000, 'TIME'))))
+star_delta #35 CRP at body[8][2][0][2][3][1][0][2][1]
+   orig:    ('assign', ('STARTS',), ('bin', '+', ('ref', ('STARTS',)), ('num', 1)), 51)
+   mutated: ('assign', ('STARTS',), ('bin', '+', ('ref', ('STARTS',)), ('num', 0)))
+star_delta #36 CRP at body[10][1][0][1][3][3]
+   orig:    ('num', 90000, 'TIME')
+   mutated: ('num', 45000)
+star_delta #38 LCR at body[10][1][0][1][2][1]
+   orig:    'AND'
+   mutated: 'OR'
+tank_fill #0 ROR at body[4][2][2][2][1][1][0][2][0][1][0][1][1]
+   orig:    '>'
+   mutated: '<'
+tank_fill #1 CRP at body[4][2][2][2][1][1][0][2][0][1][0][2][0]
+   orig:    ('assign', ('OVERFLOW',), ('num', True), 46)
+   mutated: ('assign', ('OVERFLOW',), ('num', False))
+tank_fill #6 CRP at body[4][2][2][2][1][1][0][2][0][1][0][1][3][1]
+   orig:    950
+   mutated: 949
+tank_fill #8 ROR at body[4][2][3][2][1][1][0][1][3][1]
+   orig:    '<'
+   mutated: '<='
+tank_fill #12 CRP at body[4][2][3][2][1][1][0][1][3][3][1]
+   orig:    50
+   mutated: 49
+tank_fill #18 AOR at body[4][2][3][2][1][1][0][2][1]
+   orig:    ('assign', ('BATCHES',), ('bin', '+', ('ref', ('BATCHES',)), ('num', 1)), 53)
+   mutated: ('assign', ('BATCHES',), ('bin', '-', ('ref', ('BATCHES',)), ('num', 1)))

@@ -1,0 +1,8 @@
+batch_counter                mismatches=0 executed 150/13794 cycles (0.5s)
+conveyor                     mismatches=0 executed 235/6791 cycles (0.5s)
+garage_door                  mismatches=0 executed 255/28663 cycles (1.9s)
+ped_crossing                 mismatches=0 executed 1382/13563 cycles (1.2s)
+pump_alt                     mismatches=0 executed 525/34634 cycles (2.1s)
+star_delta                   mismatches=0 executed 218/29465 cycles (2.1s)
+tank_fill                    mismatches=0 executed 97/4285 cycles (0.2s)
+total mismatches 0

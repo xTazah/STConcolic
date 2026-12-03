@@ -1,0 +1,4 @@
+deadline_timeout             mismatches=0 executed 245/94055 cycles (1.5s)
+idle_counter                 mismatches=0 executed 445/203311 cycles (4.1s)
+run_hours                    mismatches=0 executed 220/145090 cycles (3.8s)
+total mismatches 0

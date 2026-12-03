@@ -1,0 +1,4 @@
+CTRL_PI                      mismatches=0 executed 104/6997 cycles (1.0s)
+CTRL_PID                     mismatches=0 executed 122/12965 cycles (2.1s)
+FILTER_WAV                   mismatches=0 executed 336/7129 cycles (4.9s)
+FLOW_METER                   mismatches=0 executed 6897/13279 cycles (1.9s)

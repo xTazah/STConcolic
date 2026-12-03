@@ -226,6 +226,30 @@ def test_twincat_types_gvl_wrap():
     assert any(isinstance(b, tuple) and b[0] == "OV" and o for b, o, *_ in rec)
 
 
+def test_ff_store_rates():
+    """Fast-forward must not extrapolate an accumulator fed by a value whose increments are
+    not constant (here a one-off pulse built from LIMIT): the probe at the end sees the
+    original increments again. Found while making the exactness proof precise."""
+    from stconcolic.engines import SegmentConcolic
+    src = """
+PROGRAM P
+VAR_INPUT go : BOOL; END_VAR
+VAR_OUTPUT acc : DINT; END_VAR
+VAR cnt : DINT; y : DINT; END_VAR
+IF go THEN cnt := cnt + 1; END_IF;
+y := LIMIT(0, cnt - 49, 1) - LIMIT(0, cnt - 59, 1);
+acc := acc + y;
+END_PROGRAM
+"""
+    out = []
+    for ff in (True, False):
+        e = SegmentConcolic(parse_program(src), seconds=0)
+        e.fast_forward = ff
+        st = e._run_cycles(e.it.init_state(), {"GO": (True, None)}, 0, 1000, [], set(), 0)
+        out.append(st.v["ACC"][0])
+    assert out == [10, 10], out
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

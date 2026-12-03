@@ -34,6 +34,19 @@ to it.
   branches.
 \end{itemize}
 
+\paragraph{Floating-point accumulation.}
+Astr\'ee bounds accumulators of synchronous control software statically by relating them
+to a clock, with the arithmetic-geometric progression domain~\cite{feret2005agp}; it
+proves the absence of overflow for a bounded operating time but produces no witness.
+Dynamic analyses detect inaccurate floating-point operations in a given execution with
+shadow values or residues~\cite{benz2012fp,bao2013instability}, and Mikaitis and
+Woolfenden define and detect \emph{stagnation} of a running sum~\cite{mikaitis2026stagnation}.
+These tools need an execution that already contains the problem; in cyclic control code it
+appears only after $10^7$ iterations of the scan cycle. Loop summarisation for symbolic
+execution~\cite{saxena2009loop,godefroid2011loop} gives closed forms for integer induction
+variables. We are not aware of a test generator that summarises a floating-point
+accumulator exactly or that reaches a stall in PLC code.
+
 \paragraph{Fuzzing.}
 AFL~\cite{afl} and its descendants are the de-facto standard for test generation in
 practice. FuzzFactory~\cite{padhye2019fuzzfactory} adds domain-specific feedback, and

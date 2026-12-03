@@ -1,0 +1,667 @@
+%% ICLR 2026 submission version of the CS264 project paper.
+%% Build:  latexmk -pdf main.tex     (or pdflatex main; bibtex main; pdflatex main; pdflatex main)
+%% Anonymous by default; uncomment \iclrfinalcopy below for the camera-ready version.
+\documentclass{article}
+\usepackage{iclr2026_conference,times}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\setlist{nosep,leftmargin=1.2em}
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newcommand{\tool}{\textsc{STConcolic}}
+\newcommand{\ie}{i.e.,\ }
+\newcommand{\eg}{e.g.,\ }
+% Items that only the authors can fill in. Renders in red; search for \authortodo.
+\newcommand{\authortodo}[1]{{\color{red}[#1]}}
+% Numbers that come from the review runs (tools/run_review.py); filled in afterwards.
+\newcommand{\pending}[1]{{\color{red}#1}}
+
+\lstdefinelanguage{ST}{
+  morekeywords={PROGRAM,END_PROGRAM,VAR,END_VAR,IF,THEN,ELSIF,ELSE,END_IF,CASE,OF,END_CASE,
+    AND,OR,NOT,TRUE,FALSE},
+  sensitive=false, morecomment=[s]{(*}{*)}}
+\lstset{language=ST, basicstyle=\ttfamily\scriptsize, keywordstyle=\bfseries,
+  columns=fullflexible, numbers=left, numberstyle=\tiny, xleftmargin=1.8em, frame=tb,
+  captionpos=b, aboveskip=4pt, belowskip=2pt}
+
+\title{Making Time Symbolic: Concolic Testing of\\Timer-Dependent PLC Programs}
+
+\author{Anonymous authors}
+
+%\iclrfinalcopy % Uncomment for camera-ready version, but NOT for submission.
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Programmable logic controllers (PLCs) execute their program in a fixed scan cycle, and most
+industrial control logic depends on time: an alarm after 30\,s, a state change after
+10\,minutes, a counter that wraps after weeks of uptime. Covering such behaviour requires
+tests that last tens of thousands to billions of cycles. Existing test generators for
+IEC~61131-3 Structured Text unroll the scan loop cycle by cycle, or abstract timers into
+free values and produce tests that cannot occur on a real controller. We observe that a
+PLC spends most of its time \emph{waiting}: while the inputs are constant, every cycle
+takes the same path, and only clocks, timers and counters change, by the same amount each
+cycle. Our concolic tester summarises such a waiting phase as one run whose length is a
+solver variable, summarises periodic behaviour with a symbolic period count, and executes
+the resulting long tests by an exact concrete fast-forward that a run-specific convexity
+analysis guards. The same idea extends to floating point: inside one binade a \texttt{REAL}
+accumulator is affine on its mantissa, which exposes totalizers and integrators that
+silently stop counting after two to four days. On 55 programs the tool reaches 89.6--95.2\%
+mean branch coverage under equal CPU budgets of 8--30\,s, against 62--83\% for a state-pool search, a
+timer abstraction, unrolled concolic testing and AFL. It finds overflow and accumulator
+bugs that need up to 50 days of uptime in at most 0.1\,s, and a counter overflow in the OSCAT
+library that, as far as we know, has not been reported before. Replaying generated tests on a real TwinCAT~3 runtime confirms the
+semantics: 308 of 309 tests agree in every cycle.
+\end{abstract}
+
+%% =====================================================================================
+\section{Introduction}
+\label{sec:intro}
+
+PLCs control production lines, packaging machines, water treatment and building
+automation. Their software is written in the IEC~61131-3 languages~\citep{iec61131}, most
+often Structured Text (ST), a Pascal-like language with function blocks (FBs) that keep
+state between calls. A PLC runs a \emph{scan cycle}: it reads all inputs, executes the
+program once, writes all outputs, and repeats every 1--100\,ms. Faults in this code stop
+production or damage equipment, yet it is still tested mostly by hand.
+
+Dynamic symbolic execution (DSE) for ST handles the scan cycle by unrolling it over a pool
+of reachable states~\citep{he2021stautotester,shi2024plcautotester}; SymPLC treats timer
+outputs as free symbolic values~\citep{guo2017symplc}; model checkers encode the program
+cycle by cycle~\citep{darvas2015plcverif,biallas2012arcade}. All of them struggle with
+\emph{time}. To reach the branch behind a 60\,s timer at a 10\,ms cycle, a test must hold
+its inputs for 6{,}000 cycles; unrolling explores each of them, and a state pool stores
+every intermediate timer value. Free timer outputs avoid this, but let a timer expire after
+one cycle, so the tests are infeasible. Some faults depend on uptime itself: a 32-bit
+millisecond clock wraps after 49.7 days, and a deadline computed as \texttt{now + 5000} then
+fires at once; a flow total kept in a 32-bit \texttt{REAL} stops growing after two to four
+days, once the per-cycle increment is below half a unit in the last place of the total.
+
+\paragraph{Key insight.} A PLC spends most of its time waiting. While its inputs are
+constant, it takes the same path in every cycle, and only the clock, timer elapsed times
+and counters change, by the same amount each cycle. Such a \emph{stutter run} is described
+by its first state, its per-cycle increment and its length. If the length is a solver
+variable, reaching a timer branch amounts to solving for \emph{how long to wait}.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item \textbf{Symbolic time} (\cref{sec:stutter,sec:lasso}): stutter runs get a symbolic
+  length $L$, and periodic behaviour (blinkers, pulse trains, sampling filters) a symbolic
+  period count $K$, so negating a branch can change a duration.
+\item \textbf{Exact fast-forward} (\cref{sec:ff}): tests with waits of up to $10^{11}$
+  cycles run in $O(\log L)$ executed cycles. A run-specific convexity analysis decides when
+  skipping is exact, and we prove it sound.
+\item \textbf{Exact acceleration of \texttt{REAL} accumulators} (\cref{sec:fpacc}): inside
+  a binade, \texttt{x := x + c} is affine on the mantissa, so accumulator \emph{stalls}
+  after $10^7$ cycles become reachable.
+\item \textbf{An evaluation} (\cref{sec:eval}) on 55 programs against four baselines
+  including AFL~\citep{afl}, a defect search on 122 library and project units, and validation on
+  a real TwinCAT~3 runtime.
+\end{itemize}
+
+%% =====================================================================================
+\section{Background and Motivating Example}
+\label{sec:background}
+
+The unit under test (UUT) is a program or FB with inputs $I$, outputs $O$ and state $S$
+(its variables, nested FB instances and globals). The runtime executes
+$s_{k+1} = \mathit{step}(s_k, i_k, t_k)$ with $t_k = k\Delta$ ($\Delta = 10$\,ms here). We
+write a test as \emph{segments} $(\vec v_1, r_1)\dots(\vec v_m, r_m)$: input vector $\vec
+v_j$ held for $r_j$ cycles. The standard timer \texttt{TON(IN,PT)} sets \texttt{Q} once
+\texttt{IN} has been true for \texttt{PT}; its elapsed time $\mathit{ET} = \min(t -
+t_\mathit{start}, \mathtt{PT})$ saturates. Library code such as the open-source OSCAT BASIC library~\citep{oscat} reads
+the clock (\texttt{T\_PLC\_MS()}) and keeps \texttt{DWORD} timestamps that wrap every 49.7
+days. Concolic testing~\citep{godefroid2005dart,sen2005cute} executes a test concretely and
+symbolically, negates a branch of the path condition and asks an SMT
+solver~\citep{demoura2008z3} for new inputs. On a PLC the path condition ranges over all
+cycles: a test that waits 6{,}000 cycles contains 6{,}000 copies of the same constraints,
+and the \emph{length} of the wait is not a variable at all.
+
+\begin{lstlisting}[caption={Deadline supervision with an uptime-dependent bug
+(\texttt{deadline\_timeout}, abbreviated).},label={lst:deadline},escapechar=|,float=t]
+now := T_PLC_MS();
+CASE state OF
+0:  IF req THEN start := now; deadline := now + 5000; state := 1; END_IF;
+1:  IF done THEN state := 0;
+    ELSIF now >= deadline THEN
+        timeout_alarm := TRUE;
+        IF now - start < 5000 THEN spurious := TRUE; END_IF;   |\label{l:bug}|
+        state := 2;
+    END_IF;
+2:  IF NOT req THEN timeout_alarm := FALSE; state := 0; END_IF;
+END_CASE;
+\end{lstlisting}
+
+\Cref{lst:deadline} supervises a request with an absolute deadline. If the request arrives
+less than 5\,s before the clock wraps, \texttt{now + 5000} wraps, the deadline lies in the
+``past'', and the alarm fires at once (line~\ref{l:bug}). Reaching it needs an idle phase
+of about $4.29\cdot 10^8$ cycles followed by the request. With stutter compression the idle
+phase is one run with symbolic length $L_1$; the clock at the request is $\Delta L_1$, and
+the solver picks $L_1$ with $\Delta L_1 + 5000 \geq 2^{32}$. \tool{} finds this test in
+0.1\,s and executes it in a few hundred cycles.
+
+%% =====================================================================================
+\section{Approach}
+\label{sec:approach}
+
+A test is executed concretely, and consecutive equal cycles are grouped into runs and
+periods. A symbolic pass replays the grouped execution with symbolic segment inputs, run
+lengths and period counts. Negating a branch yields new inputs \emph{and} new durations,
+which are written back into the segments.
+
+\subsection{Stutter runs and symbolic run lengths}
+\label{sec:stutter}
+
+\begin{definition}[Signature]
+The signature of a cycle from $s$ to $s'$ with path $p$ is
+$\sigma = (p,\ s'|_{\neg\mathbb Z},\ s'|_{\mathbb Z} - s|_{\mathbb Z},\ s'|_{\mathit{FB}})$:
+the path, the non-integer part of the new state, the per-cycle \emph{increment} of every
+integer variable, and the discrete fields of all standard FB instances (without elapsed
+times).
+\end{definition}
+
+A \emph{stutter run} is a maximal sequence of consecutive cycles of one segment with equal
+signatures. In a run every integer evolves affinely, $x_k = x_0 + k\delta_x$ (clock,
+timestamps, counters), and timer elapsed times as $\min(\mathit{ET}_0 + k\Delta,
+\mathtt{PT})$. For a run $g$ with $m \geq 2$ cycles, the symbolic pass executes the first
+cycle symbolically, advances the symbolic state by $L_g - 2$ increments (integers by
+$\delta (L_g - 2)$, timers by their saturating update), and executes the last cycle
+symbolically. $L_g$ is a fresh integer with $2 \leq L_g \leq L_{\max}$. The path condition
+thus holds two copies of the cycle's constraints whatever the run's length. Negating
+``\texttt{t\_fill.Q} is false'' in the last cycle lets the solver increase $L_g$ until the
+timer expires, and the model value of $L_g$ becomes the segment's new repeat count. The
+encoding is exact when the run lengths that keep the path form an interval, which the check
+of \cref{sec:rates} establishes. If the solver returns a length with a different path, the
+test is simply executed like any other: coverage is only credited by concrete execution. An
+exploration move splits runs of length $\geq 6$ in three, so that an input can be released
+and pressed again in the middle of a wait, each part with its own symbolic length.
+
+\subsection{Lasso acceleration}
+\label{sec:lasso}
+
+Periodic behaviour does not stutter: a blinker alternates two runs, a sampling filter
+samples and then waits. We detect a \emph{lasso} when the last $P$ runs equal the $P$ runs
+before them in signature and length, and the period-start states differ by the same integer
+increment $D$ in both periods. The state after $K$ more periods is $s + KD$; the symbolic
+pass uses a fresh $K_g \geq 0$, so the solver can ask for ``32{,}767 more pulses''.
+
+\subsection{Concrete fast-forward}
+\label{sec:ff}
+
+Solver models contain huge repeat counts. After two cycles with signature $\sigma$, we
+\emph{probe} $j$ cycles ahead: extrapolate the state ($s + (j-1)\delta$, timers advanced),
+execute one real cycle there and compare its signature with $\sigma$. We gallop ($j = 1, 2,
+4, \dots$) until a probe fails and then binary search, so a run of length $L$ costs $O(\log
+L)$ cycles; lasso periods are skipped the same way. A skip never crosses the wrap-around
+point of an integer or of the clock, nor (\cref{sec:fpacc}) a binade boundary of a moving
+\texttt{REAL}; the crossing cycle is executed concretely.
+
+\subsection{When is skipping exact? A run-specific convexity check}
+\label{sec:rates}
+
+The probe checks only the end of the skipped interval. With a counter \texttt{cnt} and the
+condition \texttt{cnt = 15}, the condition is false at both ends of a long run and true once
+in between. Our first, purely static check missed this because \texttt{cnt} does not depend
+on the clock; the bug hunt exposed it when OSCAT's \texttt{FT\_TN16} indexed its 16-element
+array at 18. We therefore check each run with an abstract interpretation~\citep{cousot1977}
+\emph{seeded with the run itself}. Numeric values are $\mathrm{aff}(r)$ (affine in the step
+index $k$ with exact rate $r$; $r = 0$ means constant), $\mathrm{up}$, $\mathrm{down}$,
+$\mathrm{mono}$ or $\top$; Boolean values are const, inc (false then true), dec, bmono
+(one of the two), conv (true on an interval) or $\top$.
+\begin{itemize}
+\item \textbf{Seeds.} Every stored integer starts as $\mathrm{aff}(\delta_x)$ with its
+  observed increment; clock reads are $\mathrm{aff}(\Delta)$, elapsed times $\mathrm{up}$.
+\item \textbf{Transfer.} Sums and differences combine rates exactly, so the ubiquitous
+  \texttt{T\_PLC\_MS() - last} is $\mathrm{aff}(10) - \mathrm{aff}(10) = \mathrm{aff}(0)$,
+  a constant. Scaling by a literal keeps exactness; $\min$/$\max$ of same-direction values
+  are monotone; $a < b$ maps by the direction of $a - b$ to inc, dec or bmono; an equality
+  of non-constant values is conv; indexing with a non-constant value is $\top$.
+\item \textbf{Path pruning.} Branches not taken on the run's path are skipped.
+\item \textbf{Acceptance.} Every condition, CASE selector and FOR bound on the path must be
+  const, inc, dec or bmono; FB inputs must be constant or monotone Booleans; and every store
+  into an integer must be $\mathrm{aff}(\delta_x)$ with the variable's own observed rate.
+\end{itemize}
+The store rule was added while writing the proof below: without it, \texttt{acc := acc + y}
+with a one-off pulse \texttt{y} built from two \texttt{LIMIT}s is extrapolated wrongly,
+because the probe sees the original increments again after the pulse. On our benchmarks the
+rule rejects runs in 3 of 58 programs; their coverage over 5 seeds is unchanged.
+
+\begin{theorem}[Exactness of skipping]
+Let a run start in $s_0$ with constant inputs and signature $\sigma$ with increments
+$\delta$, and let the probe from the extrapolated state $s_0 + j\delta$ have signature
+$\sigma$. If the check accepts the run, then cycles $0, \dots, j$ of the real execution
+follow the path of $\sigma$, and the real state after them equals the state after the probe.
+\end{theorem}
+\begin{proof}[Proof sketch]
+By induction on $m \leq j$: the real state before cycle $m$ agrees with $s_0 + m\delta$ on
+all integers and timers, and cycle $m$ follows path $p$ of $\sigma$. Along $p$, every
+condition is, by the seeds and transfer functions, a monotone function of $k$ when
+evaluated from $s_0 + k\delta$; its outcome is the same at $k = 0$ (real) and $k = j$
+(probe), hence at $k = m$. Every integer store on $p$ is $\mathrm{aff}(\delta_x)$, so from
+$s_0 + m\delta$ it writes $x_0 + (m+1)\delta_x$, and the increments of cycle $m$ are
+$\delta$. Non-integer values that are neither constant nor monotone may deviate in between,
+but by acceptance they reach no condition, FB input or integer store; a deviation that
+persists to cycle $j$ changes the probe's signature, contradicting the assumption.
+\end{proof}
+The analysis is flow-insensitive within a cycle and inter-procedural over FBs and
+functions; results are cached per (increments, path). A differential checker compares
+accelerated with naive execution on random tests (\cref{sec:rq5}); it found a second bug,
+in the semantics (\cref{sec:semantics}).
+
+\subsection{Floating-point accumulators}
+\label{sec:fpacc}
+
+Stutter compression so far needs all non-integer state to stay unchanged, which excludes
+the most common numeric idiom of control code, the \texttt{REAL} accumulator \texttt{x := x
++ c}: totalizers, run-time meters, integrators. Once $|c|$ is below half an ulp of $x$, the
+addition rounds back to $x$ and the accumulator \emph{stalls}. From zero this happens after
+$2^{24}$ to $2^{25}$ additions whatever the increment: 47--93 hours at 10\,ms, under 10
+hours at 1\,ms. Practitioners know the symptom (``the totalizer stops''); OSCAT ships a
+double-\texttt{REAL} type and \texttt{FT\_INT2} because of it.
+
+Floating-point addition is not affine, but it is \emph{piecewise} affine in an exact sense.
+Inside a binade $[2^e, 2^{e+1})$ every \texttt{REAL} is an integer multiple of $u =
+2^{e-23}$. For $x = m u$ in that binade, round-to-nearest gives $\mathrm{fl}(x + c) = (m +
+r) u$ with $r = \mathrm{rn}(c/u)$ independent of $m$ (a tie is resolved by parity, which
+settles after one step). So the mantissa is an integer counter with constant increment
+$r$. A moving float therefore contributes its binade and its exact increment $ru$ to the
+signature and is extrapolated as $x + j r u$, computed on the mantissa. A \emph{binade cap}
+keeps skips inside the binade; the crossing cycle is executed concretely, and the next run
+starts with the increment rounded to the new unit. An accumulator crosses at most 24
+binades before it stalls, so a hold of $4\cdot 10^7$ cycles costs about 400 executed
+cycles. The check accepts a moving float only if every store to it on the path is an
+accumulation by a run-constant (once per cycle, not in a loop) or a copy of such a variable.
+
+%% ------------------------------------------------------------------------------------
+\subsection{Faithful semantics, event hunting and search}
+\label{sec:semantics}
+\label{sec:hunting}
+
+\paragraph{Semantics.} Standard timers are time-based (a start timestamp, $\mathit{ET}$
+from the clock), so calling an instance twice in a cycle does not advance it twice.
+Integers are modular as in TwinCAT and CODESYS: 32/64-bit arithmetic, wrapped on store.
+\texttt{REAL} is single precision on every store, \texttt{REAL\_TO\_INT} rounds half to
+even, \texttt{X\_TO\_Y} first truncates its argument to \texttt{X}, and a REAL-to-integer
+conversion outside the 32-bit range is a runtime fault (an FPU exception on TwinCAT).
+Inputs are re-applied every cycle, since several OSCAT blocks write to their inputs.
+The runtime validation of \cref{sec:rq5} found four of these rules.
+
+\paragraph{Hunting.} In hunting mode every integer store, division and array index adds a
+\emph{soft} target (``stays in range'', ``divisor $\neq 0$'', ``index in bounds'') that
+can be negated but is not added to later path conditions. A wrap is encoded concolically
+as $x - w 2^n$ with the concrete wrap count $w$, which keeps formulas linear (with nested
+modulo terms z3 timed out after 20\,s on \texttt{CLK\_PULSE}; now it takes 2\,s). An
+accumulation with nonzero increment whose result equals the old value is a \emph{stall}.
+The solver cannot aim at a stall, because absorption is invisible in real arithmetic, but
+it can aim at the precondition ``the increment is nonzero''. When a test first feeds an
+accumulator, the engine appends a hold of $2^{27}$ cycles, and acceleration walks to the
+stall. Witnesses are shrunk to their shortest prefix by binary search on the cycle count
+and confirmed by replay.
+
+\paragraph{Search.} The work list alternates branch negations and exploration moves (8:1):
+appending a segment, splitting a run, a 20{,}000-cycle \emph{deep hold} that makes periods
+visible to lasso detection, and the stall hold. A negation is attempted only if the target
+or an outcome nested under it is uncovered, and once per target and path prefix. Among
+models we minimise the sum of run variables, so tests stay short.
+
+%% =====================================================================================
+\section{Evaluation}
+\label{sec:eval}
+
+We ask: \textbf{RQ1} Does symbolic time increase branch coverage under the same budget?
+\textbf{RQ2} Do the tests detect more faults (mutation score)? \textbf{RQ3} How does the
+approach scale with timer length? \textbf{RQ4} Does it find long-uptime bugs, in benchmarks
+and in real code? \textbf{RQ5} Are semantics and acceleration faithful?
+
+\paragraph{Implementation.} \tool{} is about 7{,}100 lines of Python with z3. It parses an
+ST subset (POUs, FB instances and inheritance, enums, structs, GVLs, 1-D arrays, all control
+statements), imports TwinCAT~3 projects, exports tests back to TwinCAT for replay, and
+translates programs to C for fuzzing. Strings, pointers, methods and interfaces are not
+supported.
+
+\paragraph{Benchmarks.} \textbf{own}: seven controllers we wrote (garage door, pedestrian
+crossing, star--delta starter, tank filling, pump alternation, conveyor, batch counter;
+median 54 LOC). \textbf{app}: 41 OSCAT blocks that use timers or the clock,
+each in a program that fixes realistic \texttt{TIME} parameters (5\,s--10\,min).
+\textbf{tc}: four UUTs from public TwinCAT~3 projects, the \texttt{MAIN} of a conveyor
+cell\footnote{\url{https://github.com/fortuechip-automation/virtual-industrial-automation-cell},
+commit \texttt{9d2ec24}.} and three FBs of a
+facility library\footnote{\url{https://github.com/pcdshub/lcls-twincat-general}, commit
+\texttt{0710736}.}. \textbf{uptime}: three textbook uptime anti-patterns
+(\cref{lst:deadline}, a run-time meter in \texttt{DINT} milliseconds, an idle counter in
+\texttt{INT}). \textbf{fp}: three programs with a \texttt{REAL} accumulator (a run-time
+meter in seconds, a flow totalizer, an energy meter). For the bug hunt only, \textbf{lib}
+(56 OSCAT blocks with all parameters free) and \textbf{num} (21 OSCAT integrators,
+controllers and meters). In total, RQ1--RQ3 use 55 programs (own, app, tc, uptime), RQ4 adds
+the 3 fp programs (58), and the defect search and the differential checks also use lib and
+num (135).
+
+\paragraph{Baselines.} \textbf{unroll}: our engine without compression, one cycle per step,
+up to 400 cycles. \textbf{statepool}: STAutoTester/PLCAutoTester-style
+DSE~\citep{he2021stautotester,shi2024plcautotester} over single cycles from a pool of
+reached states. \textbf{freeq}: the SymPLC abstraction~\citep{guo2017symplc}, timer outputs
+and clock free. \textbf{afl\_seg}/\textbf{afl\_cyc}: AFL~2.57b~\citep{afl} on the C
+translation, with or without 32-bit repeat counts (at most $10^6$ / $10^5$ cycles per
+execution); for RQ4 also \textbf{afl\_long}, afl\_seg with up to $10^8$ cycles. The original
+DSE tools are not publicly available, so statepool and freeq are re-implementations sharing our
+interpreter. AFL's queue is replayed in our interpreter, so coverage is measured identically.
+
+\paragraph{Protocol.} Five seeds per engine and program; CPU budgets of 30\,s (own, tc,
+uptime, fp) and 8\,s (app). Coverage is always measured by \emph{concrete replay} of the
+tests, never by what an engine claims. Per program we use the exact two-sided Mann--Whitney
+U test ($p < 0.05$) and Vargha--Delaney $\hat A_{12}$~\citep{arcuri2011practical}. Runs were
+executed on a laptop with an Intel Core Ultra 7 165H (16 cores, 22 threads) under Ubuntu 22.04 in WSL~2 with 15\,GB of memory.
+
+\begin{table}[t]
+\caption{Mean branch coverage (\%, 5 seeds), per-program comparison of \tool{} with each
+baseline (significantly better / tie / worse), and mutation score (\%) of the seed-0
+suites.}
+\label{tab:coverage}
+\begin{center}
+\small
+\begin{tabular}{llrrrrrr}
+\toprule
+set & metric & \textbf{ours} & unroll & statepool & freeq & afl\_seg & afl\_cyc \\
+\midrule
+\multirow{3}{*}{own (7)} & coverage & \textbf{94.4} & 62.8 & 65.4 & 63.2 & 76.9 & 62.2 \\
+ & better/tie/worse & & 6/1/0 & 7/0/0 & 6/1/0 & 7/0/0 & 7/0/0 \\
+ & mutation score & \textbf{65.7} & 31.0 & 39.0 & 32.5 & 44.0 & 29.2 \\
+\midrule
+\multirow{3}{*}{app (41)} & coverage & \textbf{89.6} & 73.9 & 74.3 & 73.4 & 68.7 & 68.7 \\
+ & better/tie/worse & & 23/18/0 & 22/18/1 & 23/17/1 & 15/23/3 & 24/16/1 \\
+ & mutation score & \textbf{50.9} & 33.6 & 38.3 & 33.7 & 37.5 & 46.3 \\
+\midrule
+\multirow{3}{*}{tc (4)} & coverage & \textbf{95.2} & 79.5 & 82.6 & 79.5 & 77.1 & 79.8 \\
+ & better/tie/worse & & 3/1/0 & 3/1/0 & 3/1/0 & 2/2/0 & 4/0/0 \\
+ & mutation score & \textbf{66.4} & 40.3 & 62.2 & 40.3 & 47.1 & 42.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{figure}[t]
+\begin{center}
+\includegraphics[width=\linewidth]{figures/coverage_scaling.pdf}
+\end{center}
+\caption{(a) Mean branch coverage over time on own and tc (AFL: wall-clock time of the
+fuzzer). (b) Time to the final coverage of \texttt{tank\_fill} (27 of 28 outcomes) when all
+timers are scaled by 0.1 to 1000 (6\,s to 16.7\,h timers); 60\,s budget.}
+\label{fig:cov}
+\end{figure}
+
+\subsection{RQ1: Branch coverage}
+\label{sec:rq1}
+
+\tool{} has the highest mean coverage on all sets (\cref{tab:coverage}), 11--18 points above
+the best baseline, is significantly better than each baseline on most programs and worse on
+at most three; \cref{fig:cov}a shows that its lead appears after about 0.1\,s and grows.
+Since afl\_seg is still improving at 30\,s, we repeated own and tc with 300\,s per run
+(5 seeds). On own, \tool{} reaches 96.2\%, statepool 66.0\% and afl\_seg 89.2\% (ours
+significantly better on 3 programs, 4 ties); on tc, \tool{} and afl\_seg both reach 97.4\%
+(4 ties) and statepool 83.3\%. With ten times the budget, random long holds thus close most
+of the gap on these small programs, but on own \tool{} reaches more in 30\,s (94.4\%) than
+afl\_seg in 300\,s. All
+697 witness tests (one per covered outcome, seed 0) were replayed cycle by cycle without
+acceleration, with no failure. \textbf{unroll} reaches only the first few hundred cycles.
+\textbf{statepool} advances timers one cycle at a time and depends on its initial inputs (on
+own, 80.8\% with default inputs, 61.5\% with random ones). \textbf{freeq} \emph{claims} high
+coverage (35 of 36 outcomes on \texttt{garage\_door}) but its tests reach 28 on replay,
+because the abstraction lets timers expire instantly. \textbf{afl\_seg} is the strongest
+baseline: random long holds hit many timer branches, but not those that need a specific
+duration \emph{and} specific inputs. \tool{} loses significantly on three OSCAT blocks:
+\texttt{FT\_TN16} and \texttt{FT\_TN64} are delay lines that compare a moving array index
+with its maximum, so the check rightly refuses to skip their periods and the solver must
+choose 16 or 64 run lengths at once, while random holds of the right magnitude just hit the
+branch; \texttt{GEN\_RMP} branches on \texttt{REAL} arithmetic over long runs.
+
+\subsection{RQ2: Fault detection}
+\label{sec:rq2}
+
+We generated up to 40 first-order mutants per program (ROR, LCR, AOR, NEG, CRP,
+SDL~\citep{jia2011mutation}): 277 (own), 1{,}170 (app) and 119 (tc). A mutant is killed if
+any output differs in any executed cycle of any test (at most 30{,}000 executed cycles per
+test). \tool{} has the highest score on all three sets (\cref{tab:coverage}). Relative to the
+mutants killed by \emph{any} suite it kills 96\%, 76\% and 94\%, against at most 65\%, 70\%
+and 88\% for a baseline. On app the gap to afl\_cyc is smaller than the coverage gap: its
+long cyclic inputs observe many output changes, and our suites often keep data inputs at
+their default. \emph{Equivalent mutants.} On own, 88 mutants survive all suites; random
+tests with long holds (8--150 per program) kill 13 of them. Of a random sample of 30 of the remaining 75 we
+classified by hand, 16 are equivalent (14 change a diagnostic counter or flag that no output
+depends on, 2 change a time constant below the 10\,ms cycle resolution) and 14 are killable
+but need long input sequences (\eg six counted pulses, a reset, then a restart). Extrapolated,
+about 40 of the 277 mutants are equivalent, and \tool{} kills about 77\% of the killable
+ones (afl\_seg 51\%, statepool 46\%).
+
+\subsection{RQ3: Scaling with timer length}
+\label{sec:rq3}
+
+\Cref{fig:cov}b scales all timers of \texttt{tank\_fill} by 0.1 to 1000. \tool{} reaches 27
+of 28 outcomes at every scale, in 0.5--1.2\,s from scale 1 on: run lengths are solver
+variables, so the timer length only changes a constant. At scale 0.1 it needs 18\,s,
+because its 20{,}000-cycle deep holds then span dozens of fill--drain cycles that are
+executed and encoded one by one; this is the same cost of deep holds that shows in the
+ablation (\cref{sec:rq5}). The state-pool search reaches 27 outcomes at scales 0.1
+and 1 (1.7--43\,s) and stalls at 13 from scale 10 on.
+
+\subsection{RQ4: Long-uptime bugs}
+\label{sec:rq4}
+
+\begin{table}[t]
+\caption{What each engine can reach: seeds (of 5, 30\,s) whose tests reach the long-uptime
+bug on replay, with the median time to the first; uptime of the shortest witness. Ours on fp
+is with float acceleration (without it, 0/5). AFL is capped at $10^6$ (afl\_seg), $10^8$
+(afl\_long) and $10^9$ (afl\_huge) cycles per execution.}
+\label{tab:uptime}
+\begin{center}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+program & defect & uptime & \textbf{ours} & afl\_seg & afl\_long & afl\_huge & others \\
+\midrule
+deadline\_timeout & clock wrap & 49.7\,d & \textbf{5/5} (0.1\,s) & 0/5 & 0/5 & 0/5 & 0/5 \\
+run\_hours & \texttt{DINT} overflow & 24.8\,d & \textbf{5/5} ($<$0.1\,s) & 0/5 & 0/5 & 0/5 & 0/5 \\
+idle\_counter & \texttt{INT} overflow & 5.5\,min & \textbf{5/5} ($<$0.1\,s) & 5/5 & 5/5 & 5/5 & 0/5 \\
+run\_seconds & \texttt{REAL} stall & 63.7\,h & \textbf{5/5} (0.03\,s) & 0/5 & 5/5 (28\,s) & -- & 0/5 \\
+flow\_totalizer & \texttt{REAL} stall & 46.6\,h & \textbf{5/5} (0.03\,s) & 0/5 & 0/5 & -- & 0/5 \\
+energy\_meter & \texttt{REAL} stall & 62.2\,h & \textbf{5/5} (0.05\,s) & 0/5 & 0/5 & -- & 0/5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\paragraph{Benchmarks.} \Cref{tab:uptime} is a capability comparison rather than a race:
+any engine that executes every cycle needs an execution cap, and afl\_seg's cap of $10^6$
+cycles excludes day-scale bugs by construction. \tool{} reaches every bug in every seed in at
+most 0.1\,s, with tests of up to $10^{11}$ cycles. To give fuzzing a fair chance we raised
+AFL's cap to $10^8$ and $10^9$ cycles (about 5\,s per execution). Long executions alone do
+not suffice: for \texttt{deadline\_timeout} the idle phase must end in the last 5\,s before
+the clock wraps, a window of 500 out of the $2^{32}$ values of a repeat count (about
+$10^{-7}$ per try), whereas \texttt{run\_hours} only needs \texttt{motor\_on} held for more
+than $2.1\cdot 10^8$ cycles, so there the cap decides. In practice neither cap helps:
+afl\_long and afl\_huge run tests of $10^8$ and $10^9$ cycles but reach the clock wrap and the
+\texttt{DINT} overflow in no seed, and only the \texttt{INT} overflow that afl\_seg already
+finds. On fp, afl\_long reaches the stall of
+\texttt{run\_seconds}, which needs a single \texttt{BOOL} held, after 28\,s, and no stall
+that also needs a nonzero \texttt{REAL} input; AFL has no oracle for a stall and counts only
+because we replay its queue. In \texttt{run\_seconds} the meter stops at 262{,}144\,s, so
+the 100\,h lubrication request is unreachable.
+
+\paragraph{Hunting mode on real code.} We ran hunting mode on all 122 OSCAT and TwinCAT
+units (app, lib, num, tc; 20\,s each). It reported 66 events in 36 units. Triaged by hand,
+they contain one defect we believe is new and one known weakness; the rest are benign or
+caused by unusual inputs:
+\begin{itemize}
+\item \textbf{Counter overflow (not reported before, as far as we know).} In endless mode ($N = 0$) OSCAT's
+  \texttt{CLK\_PULSE} increments its \texttt{INT} pulse counter \texttt{CNT} without bound.
+  After 32{,}767 pulses \texttt{CNT} becomes negative, and \texttt{RUN := CNT < N} switches
+  to \texttt{TRUE} for the next 32{,}768 pulses although nothing changed. This happens after
+  5.5\,min at the documented minimum period of 10\,ms, 9.1\,h at 1\,s and 273\,h with our
+  harness's 30\,s. Lasso acceleration executes the witness in 0.05\,s, and the solver chooses
+  the period count. Saturating \texttt{CNT} at 32{,}767 fixes it; we have prepared a report
+  for the maintainers.
+\item \textbf{Integrator stall.} OSCAT's \texttt{INTEGRATE}, and \texttt{FT\_INT} built on
+  it, stop integrating a constant input after $1.68\cdot 10^7$ cycles (46.6\,h), found in
+  0.1\,s. The library authors know the weakness and offer \texttt{FT\_INT2}; \tool{}
+  rediscovers it with a witness. The PI/PID blocks report nothing: their output limits act
+  first.
+\item \textbf{Benign wraps.} \texttt{DWORD} millisecond timestamps in four signal and
+  ramp generators wrap after 49.7 days but are only used in differences; a diagnostic cycle
+  counter in the conveyor cell wraps after 497 days.
+\item \textbf{Input-induced.} Out-of-range conversions (TwinCAT stops the task with an FPU
+  exception), narrowing stores, divisions by a zero parameter, counters initialised near
+  their maximum, and three ``stalls'' caused by inputs near $10^9$ rather than by uptime.
+  Conversions of integers above $2^{24}$ to \texttt{REAL} (27 reports) lose precision after
+  4.7--40\,h in four ramp and simulation blocks; we consider them review items.
+\end{itemize}
+
+\paragraph{Are the long witnesses real?} They are too long for naive replay in the
+interpreter, so we checked them independently. The C translation replays every stall
+witness cycle by cycle ($2.3\cdot 10^7$ cycles in 0.1\,s): for all six the final state
+equals the accelerated one, and the accumulator last changes one cycle before the reported
+one. A plain interpreter run of \texttt{FT\_INT} over $4\cdot 10^7$ cycles last changes its
+output in cycle 16{,}780{,}527; \texttt{FT\_INT2} still changes in cycle 39{,}999{,}999. On
+the TwinCAT runtime, a program performing the same additions in a loop stalls at exactly the
+predicted addition and value for four accumulators, while an \texttt{LREAL} control keeps
+counting.
+
+\subsection{RQ5: Fidelity of semantics and acceleration}
+\label{sec:rq5}
+
+\paragraph{TwinCAT runtime.} We exported 309 generated tests (six per program, from all
+concolic engines) to TwinCAT~3 and replayed them on a user-mode runtime with a 10\,ms task,
+131{,}262 cycles in total, logging every output in every cycle. The drivers read an
+idealised cycle clock (10\,ms per task cycle), the clock our model assumes. \textbf{308
+tests (99.7\%) agree with the interpreter in every cycle}, including one in which the PLC
+raised a runtime exception that the model predicted in the same cycle. The remaining test
+differs in the last float32 digits: a solver-chosen input puts a REAL-to-TIME conversion
+exactly on a rounding boundary. The validation found four semantic bugs in our model, all
+fixed and relevant to any PLC analysis tool: per-call timers advance twice when an instance
+is called twice per cycle; programs that write their inputs keep the value only until the
+next cycle; \texttt{WORD\_TO\_DWORD(X - Y)} first truncates the 32-bit difference to a
+\texttt{WORD}; and an out-of-range REAL-to-integer conversion raises an FPU exception (code
+0x154) and stops the task, which turns the input-induced conversion overflows of RQ4 into
+task crashes.
+
+\paragraph{Differential checks and ablation.} The differential checker runs random
+multi-segment tests (up to 20{,}000 cycles per segment) with and without acceleration and
+compares the full state at every segment end and the covered branches. Before the input fix
+it reported 22 mismatches in five OSCAT blocks; now it reports none on all 135 programs,
+also with float acceleration. The C backend agrees with the interpreter on all programs.
+\emph{Ablation.} Without lasso acceleration and deep holds, mean coverage is 95.0\%,
+89.0\% and 97.1\% (own, app, tc): higher than \tool{}'s on own and tc, lower on app. Per
+program the difference is significant only on two app programs (\texttt{FT\_TN8},
+\texttt{SEQUENCE\_8}), both in favour of the full tool. The 20{,}000-cycle deep holds cost
+budget that the ablated version spends on branch negations, which helps slightly on
+\texttt{garage\_door}, \texttt{ped\_crossing} and the conveyor cell. Lasso acceleration pays
+off where depth matters: on the two sampling blocks, and on \texttt{CLK\_PULSE}, where the
+solver chooses the number of periods directly. Making deep holds adaptive (only when no run
+or period has been seen yet) is an obvious refinement.
+
+\paragraph{Threats to validity.} statepool and freeq are re-implementations; they share our
+interpreter, so semantic differences cannot explain the gaps. AFL runs on our C translation,
+which we validated against the interpreter. The own, uptime and fp programs are ours, the tc
+set is small, and library blocks are smaller than application code; the only accumulator
+stall in real code is a weakness the OSCAT authors already work around, and we have no
+industrial project. Branch coverage and mutation score are proxies, and budgets of 8--30\,s
+are short; the 300\,s runs of RQ1 address this for own and tc only. \texttt{FT\_INT2}'s compensated sum is not accelerated; that it does not stall is
+shown by a plain run only.
+
+%% =====================================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Testing and verifying PLC programs.} STAutoTester~\citep{he2021stautotester} and
+PLCAutoTester~\citep{shi2024plcautotester} apply DSE to ST with a pool of PLC states;
+SymPLC~\citep{guo2017symplc} translates ST to C for KLEE and abstracts timers.
+\citet{enoiu2016completetest} generate tests for function block diagrams with UPPAAL;
+PLCverif~\citep{darvas2015plcverif} and Arcade.PLC~\citep{biallas2012arcade} verify PLC
+programs by model checking and static analysis. All of them unroll or encode time per cycle,
+or abstract it. Timed automata~\citep{alur1994timed,behrmann2004uppaal} make time
+symbolic with real-valued clocks and delay transitions, but require a model of the
+controller; we keep the program and its exact discrete cycle semantics and make only the
+\emph{duration} of waiting phases symbolic, so tests stay concrete and replayable.
+Synchronous languages share the scan-cycle model: GATeL generates test sequences for Lustre
+programs by constraint logic programming over a bounded number of
+cycles~\citep{marre2000gatel}, and Lurette generates random input sequences that satisfy
+environment constraints written as synchronous observers~\citep{raymond1998lurette}. Both
+proceed cycle by cycle; symbolic run lengths and exact fast-forward would apply to them as
+well.
+
+\paragraph{Loop summarisation and acceleration.} Loop-extended symbolic
+execution~\citep{saxena2009loop} and partial loop summarisation~\citep{godefroid2011loop}
+introduce symbolic trip counts for loops inside one execution; acceleration of counter
+systems computes the transitive closure of affine loop bodies~\citep{bardin2008fast}. We
+summarise iterations of the \emph{environment} loop whose path is unchanged, and their
+periodic compositions, and make the concrete side exact with a run-specific check.
+MultiSE~\citep{sen2015multise} inspired our value summaries for assignment-only branches.
+
+\paragraph{Floating-point accumulation.} Astr\'ee bounds accumulators of synchronous
+control software statically by relating them to a clock~\citep{feret2005agp}, proving the
+absence of overflow for a bounded operating time but producing no witness. Dynamic analyses
+find inaccurate operations in a given execution with shadow values or instability
+monitors~\citep{benz2012fp,bao2013instability}, and \citet{mikaitis2026stagnation} define
+and detect stagnation of a running sum. These need an execution that already contains the
+problem; in cyclic control code it appears only after $10^7$ scan cycles.
+
+\paragraph{Fuzzing.} AFL~\citep{afl} is the de-facto standard; FuzzFactory adds
+domain-specific feedback~\citep{padhye2019fuzzfactory} and Driller combines fuzzing with
+concolic execution~\citep{stephens2016driller}. Repeat counts in the input format already
+help on timer code (afl\_seg); a fuzzer with a duration mutation is a natural competitor
+and partner. ICSFuzz fuzzes compiled control applications on a PLC to find memory-safety
+vulnerabilities in the binary~\citep{tychalas2021icsfuzz}, a different goal from coverage of
+time-dependent control logic.
+
+%% =====================================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Time is the dominant difficulty in testing PLC programs. Treating the length of waiting
+phases and the number of periods as solver variables turns ``wait long enough'' into a
+constraint, and a run-specific convexity check makes the resulting long tests executable in
+logarithmic time and exactly. The same idea carries over to floating point: inside a binade
+a \texttt{REAL} accumulator is an integer counter on its mantissa. On 55 programs this gives
+11--18 points more branch coverage than existing approaches under equal short budgets, the best mutation scores, and
+bugs that need weeks of uptime within a fraction of a second. Future work: seeding the
+search with random long holds for delay lines, accelerating compensated sums, choosing an
+accumulator's rate together with the run length, object-oriented TwinCAT code, and
+industrial case studies.
+
+%% =====================================================================================
+\section*{Reproducibility Statement}
+
+The supplementary material contains the anonymised source of \tool{}, all benchmark
+programs we wrote, scripts that download the OSCAT and TwinCAT sources at the commits given
+above, and one script per experiment: all engines, AFL, mutation analysis, bug hunt, the
+differential checks and tables (\texttt{tools/run\_all.py}), the accumulator study with its
+C replay (\texttt{tools/run\_fp.py}), timer scaling (\texttt{scale\_eval.py}), and the
+export and replay of tests on a TwinCAT runtime (\texttt{tools/tcexport.py},
+\texttt{tools/tc\_validate.py}, \texttt{tools/tc\_stall\_check.py}). Budgets are CPU time per
+run, so results do not depend on the number of parallel jobs. Raw results of every run are
+included.
+
+\section*{LLM Usage}
+
+An LLM-based coding assistant was used substantially in this project: to implement parts of
+the tool and of the evaluation scripts, to suggest the floating-point accumulator extension,
+to run and analyse experiments, and to draft and edit the text. The authors directed the
+work, ran the TwinCAT validation, checked the results and take full responsibility for the
+content. \authortodo{Authors: review and adjust this statement.}
+
+\bibliography{references}
+\bibliographystyle{iclr2026_conference}
+
+\end{document}

@@ -28,7 +28,9 @@ stores every intermediate timer value as a new state. Free timer outputs avoid t
 problem but produce tests that are infeasible on a real PLC: the abstraction lets a timer
 expire after one cycle. Some faults depend on time itself. A 32-bit millisecond clock
 wraps after 49.7 days, and a deadline computed as \texttt{now + 5000} then fires
-immediately. No cycle-by-cycle technique reaches such a state within a test budget.
+immediately. A flow totalizer kept in a 32-bit \texttt{REAL} silently stops counting after
+two to four days, once the per-cycle increment is smaller than half a unit in the last
+place of the total. No cycle-by-cycle technique reaches such a state within a test budget.
 
 \paragraph{Key insight.}
 A PLC spends most of its time waiting. While its inputs are constant, it executes the same
@@ -52,6 +54,10 @@ We build on this insight in a concolic tester for Structured Text. Its contribut
   waiting phases of billions of cycles. They are executed by galloping and binary search
   over the run length, in $O(\log L)$ executed cycles. A run-specific convexity analysis
   over per-cycle rates decides when this is exact (\cref{sec:rates}).
+\item \textbf{Exact acceleration of \texttt{REAL} accumulators} (\cref{sec:fpacc}): inside
+  one binade a float is an integer multiple of its unit in the last place, so
+  \texttt{x := x + c} is affine on the mantissa and can be skipped like an integer
+  counter. This makes accumulator \emph{stalls} after $10^7$ cycles reachable.
 \item \textbf{Faithful PLC semantics} (\cref{sec:semantics}): time-based standard timers,
   modular integer arithmetic of the target, 32-bit REAL, and inputs re-applied in every
   cycle. Overflows, divisions by zero and out-of-bounds indices can be targeted by the
@@ -74,7 +80,10 @@ reaches full coverage in about a second, while the state-pool search stalls
 (\cref{sec:rq3}). It finds all three long-uptime bugs in our benchmark set (49.7 days, 24.8
 days, 5.5 minutes) in about 0.1\,s, and none of the baselines finds the day-scale ones. In
 real code, it finds that the pulse counter of OSCAT's \texttt{CLK\_PULSE} overflows after
-273 hours with the configured period.
+273 hours with the configured period. It finds \texttt{REAL} accumulator stalls in three
+further programs and in OSCAT's integrators after 46 to 64 hours of uptime, each in at most
+0.1\,s; the witnesses are confirmed by cycle-by-cycle replay in compiled C and on the
+TwinCAT runtime.
 
 \draftcomment{Possibly add a small figure on page 1: a timeline of a test with three
 segments, the waiting phases drawn as compressed runs with symbolic lengths $L_1, L_2$.}

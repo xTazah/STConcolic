@@ -10,7 +10,7 @@ sys.path.insert(0, HERE)
 from stconcolic.parser import parse_program, parse_time_literal  # noqa
 from stconcolic.engines import ENGINES  # noqa
 
-OUT = os.path.join(HERE, "results", "scaling")
+OUT = os.path.join(HERE, "results", os.environ.get("SCALE_OUT", "scaling"))
 
 
 def scaled_source(src, factor):

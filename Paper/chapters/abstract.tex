@@ -15,7 +15,10 @@ number of periods. Generated tests are executed with a concrete \emph{fast-forwa
 skips runs by binary search. A run-specific convexity analysis decides when skipping is
 exact. The tool models what matters on a real controller: modular integer arithmetic,
 32-bit REAL, and inputs re-applied each cycle. It can also ask the solver directly for
-integer overflows, divisions by zero and out-of-bounds accesses.
+integer overflows, divisions by zero and out-of-bounds accesses. REAL accumulators are
+accelerated exactly as well, because inside one binade a float is an integer multiple of
+its unit in the last place; this exposes totalizers and integrators that silently stop
+counting after two to four days.
 
 On 55 programs (own controllers, OSCAT library blocks, public TwinCAT~3 projects and
 long-uptime bug benchmarks), the tool reaches 89.6--95.2\% mean branch coverage under equal
@@ -24,8 +27,9 @@ SymPLC-style timer abstraction, plain unrolled concolic testing, and AFL on a C
 translation. Its test suites kill the most mutants on every benchmark set. It finds
 overflow bugs that need up to 50 days of uptime in about 0.1\,s; no baseline finds them.
 On real library code it finds a counter overflow in OSCAT's \texttt{CLK\_PULSE} that
-appears after 9--273 hours. We validate the semantics by replaying generated tests on a
-real TwinCAT~3 runtime (308 of 309 tests agree in every cycle), and by differential checks
-of the acceleration against naive
-execution.
+appears after 9--273 hours, and shows that OSCAT's integrator \texttt{FT\_INT} stops
+integrating a constant input after 46.6 hours. We validate the semantics by replaying generated tests on a
+real TwinCAT~3 runtime (308 of 309 tests agree in every cycle; four accumulator stalls
+occur at exactly the predicted addition), and by differential checks of the acceleration
+against naive execution.
 \draftcomment{Consider a one-sentence ``our tool is available at ...''.}

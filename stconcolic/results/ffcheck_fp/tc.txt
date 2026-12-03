@@ -1,0 +1,5 @@
+conveyor_cell__MAIN          mismatches=0 executed 501/18879 cycles (31.3s)
+lcls_general__FB_BRIDGEDIAGNOSTICS mismatches=0 executed 220/19608 cycles (1.0s)
+lcls_general__FB_DEVICEDIAGNOSTICS mismatches=0 executed 300/18507 cycles (0.8s)
+lcls_general__FB_FLUTTERDETECTION mismatches=0 executed 845/18371 cycles (0.6s)
+total mismatches 0

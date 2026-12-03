@@ -28,6 +28,7 @@ from .interp import CLOCK_FUNCS, INT_RANGES
 
 CONST = ("a", 0)
 _NUM_DIR = {"up": "+", "down": "-", "mono": "?"}
+STRICT_STORES = True     # see RateAnalysis.assign; False = behaviour before 2026-11-30
 NARROW_INTS = {"SINT", "USINT", "BYTE", "INT", "UINT", "WORD"}
 MONO_FUNCS = {"SQRT", "EXP", "LN", "LOG", "TRUNC", "INT", "FLOOR", "CEIL", "ROUND"}
 
@@ -186,6 +187,12 @@ class RateAnalysis:
         # seeds: (pou, path) and global suffix table
         self.seed = {}
         self.suffix = {}
+        # REAL/LREAL accumulators (float deltas): (pou, path) -> rate, None if ambiguous.
+        # Inside one binade `x := x + c` is exactly affine on the mantissa; any other way of
+        # producing a moving float (x * 1.01, a rounded product, ...) is not, so every
+        # assignment to such a variable must be an accumulation by a run-constant or a copy.
+        self.facc = {}
+        self.loop = 0
         insts = sorted(it.user_insts.items(), key=lambda kv: -len(kv[0]))
         for k, d in deltas.items():
             v = ("a", d)
@@ -196,6 +203,8 @@ class RateAnalysis:
                     pou, path = p.name, sk[len(_strip(pre)) + 1:]
                     break
             self.seed[(pou, path)] = join(self.seed.get((pou, path)), v)
+            if isinstance(d, float) and d != 0:
+                self.facc[(pou, path)] = d if self.facc.get((pou, path), d) == d else None
             parts = sk.split(".")
             for i in range(len(parts)):
                 s = ".".join(parts[i:])
@@ -212,12 +221,44 @@ class RateAnalysis:
             s = self.suffix.get(path, CONST)
         return join(s, self.K.get((pou, path)))
 
-    def assign(self, pou, path, kind):
+    def _key(self, pou, path):
         leaf = path.split(".")[-1]
         if "." not in path and leaf in self.globals and leaf not in self.decl.get(pou, {}):
-            path = self.it.global_alias[leaf] + leaf
-            pou = self.uut
+            return self.uut, self.it.global_alias[leaf] + leaf
+        return pou, path
+
+    def _facc_assign(self, pou, key, e, kd):
+        """Assignment to a float accumulator: accumulation by a run-constant (not in a loop,
+        once per cycle) or a copy of a float moving at the same rate."""
+        q = self.facc[key]
+        if e[0] == "ref":
+            if kd != ("a", q):
+                self.reasons.append(f"{pou}: REAL {key[1]} copied from a different rate")
+            return
+        ok = False
+        if e[0] == "bin" and e[1] in ("+", "-"):
+            for x, y in ((e[2], e[3]), (e[3], e[2])):
+                if x[0] == "ref" and (y is e[3] or e[1] == "+"):
+                    c2, p2, idxbad, bit, fbf = self.ref_path(pou, x[1])
+                    if not idxbad and fbf is None and self._key(c2, p2) == key \
+                            and self.kind(y, pou) == CONST:
+                        ok = True
+        if ok and not self.loop:
+            self.nacc[key] = self.nacc.get(key, 0) + 1
+        else:
+            self.reasons.append(f"{pou}: REAL {key[1]} is not a plain accumulator")
+
+    def assign(self, pou, path, kind):
+        pou, path = self._key(pou, path)
         key = (pou, path)
+        if STRICT_STORES and key in self.seed:
+            # a stored integer that moves during the run must be written with exactly its
+            # observed rate: otherwise its in-between increments are unknown, and an
+            # accumulator reading it (acc := acc + y) is extrapolated wrongly even though
+            # the probe at the end sees the original increments again
+            self.stores.setdefault(key, set()).add(kind)
+        if self.facc and any(k[0] == pou and k[1].startswith(path + ".") for k in self.facc):
+            self.reasons.append(f"{pou}: REAL accumulator inside {path} written by a struct copy")
         old = self.K.get(key)
         new = join(old, kind)
         if new != old:
@@ -342,6 +383,7 @@ class RateAnalysis:
             args = [a for a in e[2] if a[0] != "out"]
             ks = [self.kind(a[-1], pou) for a in args]
             if f in self.lib and self.lib[f].kind == "FUNCTION":
+                self.sites[(pou, f)] = self.sites.get((pou, f), 0) + 2   # may run repeatedly
                 self._bind(f, args, ks)
                 return self.val(f, f)
             if all(x == CONST for x in ks):
@@ -425,6 +467,8 @@ class RateAnalysis:
                     self.reasons.append(f"{pou}: store through moving index {path}")
                 if bit and kd != CONST:
                     kd = "bad"
+                if self.facc and self._key(cur, path) in self.facc:
+                    self._facc_assign(pou, self._key(cur, path), s[2], kd)
                 self.assign(cur, path, kd)
             elif t == "if":
                 self._arms(s[1], s[2], pou)
@@ -440,16 +484,22 @@ class RateAnalysis:
                 if any(not _numeric(x) or x == "bad" for x in ks):
                     self.reasons.append(f"{pou}: FOR bounds")
                 self.assign(pou, s[1], lk)
+                self.loop += 1
                 self.stmts(s[5], pou)
+                self.loop -= 1
             elif t == "while":
                 if self._outs(s[1]) is None:
                     continue
                 self.cond(s[2], pou, "WHILE")
+                self.loop += 1
                 self.stmts(s[3], pou)
+                self.loop -= 1
             elif t == "repeat":
                 if self._outs(s[1]) is None:
                     continue
+                self.loop += 1
                 self.stmts(s[2], pou)
+                self.loop -= 1
                 self.cond(s[3], pou, "REPEAT")
             elif t == "call":
                 self.call(s, pou)
@@ -465,6 +515,7 @@ class RateAnalysis:
         ins = [a for a in args if a[0] != "out"]
         ks = [self.kind(a[-1], pou) for a in ins]
         if t in self.lib:
+            self.sites[(pou, t)] = self.sites.get((pou, t), 0) + (2 if self.loop else 1)
             self._bind(t, ins, ks)
             decl = self.decl[t]
             for a in ins:                     # VAR_IN_OUT copy-back
@@ -491,13 +542,43 @@ class RateAnalysis:
         for _ in range(40):
             self.changed = False
             self.reasons = []
+            self.nacc, self.sites, self.stores = {}, {}, {}
             for p in self.lib.values():
                 self.stmts(p.body, p.name)
             if not self.changed:
                 break
         else:
             self.reasons.append("no fixpoint")
+        if self.facc:
+            self._facc_final()
+        for key, kinds in self.stores.items():
+            seed = self.seed[key]
+            for kd in kinds:
+                if not (_is_aff(kd) and (kd == seed or not _is_aff(seed))):
+                    self.reasons.append(f"{key[0]}: store to {key[1]} is {kd}, not affine "
+                                        f"at the run's rate")
+                    break
         return not self.reasons, sorted(set(self.reasons))
+
+    def _mult(self, pou, seen=()):
+        """How often the body of `pou` runs per cycle (2 = more than once)."""
+        if pou == self.uut:
+            return 1
+        if pou in seen:
+            return 2
+        n = 0
+        for (caller, callee), c in self.sites.items():
+            if callee == pou:
+                n += c * self._mult(caller, seen + (pou,))
+        return n
+
+    def _facc_final(self):
+        for key, q in self.facc.items():
+            pou, path = key
+            if q is None or self.val(pou, path) != ("a", q):
+                self.reasons.append(f"{pou}: REAL {path} does not keep its rate")
+            elif self.nacc.get(key, 0) > 1 or (self.nacc.get(key) and self._mult(pou) > 1):
+                self.reasons.append(f"{pou}: REAL {path} accumulated more than once per cycle")
 
 
 def check_run(it, deltas, clock_rate, fb_in_delta=False, path=None):

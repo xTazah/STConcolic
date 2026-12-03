@@ -1,0 +1,4 @@
+energy_meter                 mismatches=0 executed 485/68405 cycles (1.8s)
+flow_totalizer               mismatches=0 executed 635/92640 cycles (2.0s)
+run_seconds                  mismatches=0 executed 1303/233789 cycles (3.3s)
+total mismatches 0

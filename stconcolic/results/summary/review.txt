@@ -1,0 +1,57 @@
+== longer budget (300 s per run), results/raw_long ==
+set own: 7 programs x 5 seeds
+  accel      coverage at 30 s  94.4%   at 300 s  96.2%
+  statepool  coverage at 30 s  64.0%   at 300 s  66.0%
+  afl_seg    coverage at 30 s  76.9%   at 300 s  89.2%
+  ours vs statepool at 300 s: {'win': 7, 'tie': 0, 'loss': 0}
+  ours vs afl_seg   at 300 s: {'win': 3, 'tie': 4, 'loss': 0}
+    batch_counter                      accel=  6.0  statepool=  4.0  afl_seg=  4.0  /6
+    conveyor                           accel= 14.0  statepool= 11.0  afl_seg= 13.0  /14
+    garage_door                        accel= 35.0  statepool= 29.0  afl_seg= 28.8  /36
+    ped_crossing                       accel= 28.0  statepool= 16.0  afl_seg= 28.0  /30
+    pump_alt                           accel= 14.0  statepool= 10.0  afl_seg= 14.0  /14
+    star_delta                         accel= 26.0  statepool= 17.2  afl_seg= 25.6  /28
+    tank_fill                          accel= 27.0  statepool= 15.8  afl_seg= 25.8  /28
+set tc: 4 programs x 5 seeds
+  accel      coverage at 30 s  95.5%   at 300 s  97.4%
+  statepool  coverage at 30 s  82.6%   at 300 s  83.3%
+  afl_seg    coverage at 30 s  76.9%   at 300 s  97.4%
+  ours vs statepool at 300 s: {'win': 4, 'tie': 0, 'loss': 0}
+  ours vs afl_seg   at 300 s: {'win': 0, 'tie': 4, 'loss': 0}
+    conveyor_cell__MAIN                accel= 37.8  statepool= 32.4  afl_seg= 38.0  /40
+    lcls_general__FB_BRIDGEDIAGNOSTICS accel= 20.0  statepool= 18.4  afl_seg= 19.8  /20
+    lcls_general__FB_DEVICEDIAGNOSTICS accel= 10.0  statepool=  8.4  afl_seg= 10.0  /10
+    lcls_general__FB_FLUTTERDETECTION  accel= 14.0  statepool= 10.8  afl_seg= 14.0  /14
+
+== long-uptime overflow bugs (5 seeds, 30 s CPU each) ==
+per engine: seeds that reached the BUG branch (real replay) / seeds; median time to the first (non-subtraction) overflow
+deadline_timeout:
+    accel: bug 5/5, overflow 5/5 (median 0.1s), deepest test 4.30e+08 cycles
+    accel_nolasso: bug 5/5, overflow 5/5 (median 0.1s), deepest test 8.59e+08 cycles
+    unroll: bug 0/5, deepest test 1.70e+01 cycles
+    statepool: bug 0/5, deepest test 4.15e+02 cycles
+    freeq: bug 0/5, deepest test 1.10e+01 cycles
+    afl_seg: bug 0/5, deepest test 1.00e+06 cycles
+    afl_cyc: bug 0/5, deepest test 1.33e+02 cycles
+    afl_huge: bug 0/5, deepest test 1.00e+09 cycles
+    afl_long: bug 0/5, deepest test 1.00e+08 cycles
+idle_counter:
+    accel: bug 5/5, overflow 5/5 (median 0.0s), deepest test 5.28e+04 cycles
+    accel_nolasso: bug 5/5, overflow 5/5 (median 0.0s), deepest test 3.28e+04 cycles
+    unroll: bug 0/5, deepest test 2.30e+02 cycles
+    statepool: bug 0/5, deepest test 2.06e+04 cycles
+    freeq: bug 0/5, deepest test 2.19e+02 cycles
+    afl_seg: bug 5/5, deepest test 1.00e+06 cycles
+    afl_cyc: bug 0/5, deepest test 2.61e+02 cycles
+    afl_huge: bug 5/5, deepest test 1.00e+09 cycles
+    afl_long: bug 5/5, deepest test 1.00e+08 cycles
+run_hours:
+    accel: bug 5/5, overflow 5/5 (median 0.0s), deepest test 4.30e+08 cycles
+    accel_nolasso: bug 5/5, overflow 5/5 (median 0.0s), deepest test 4.29e+08 cycles
+    unroll: bug 0/5, deepest test 8.50e+01 cycles
+    statepool: bug 0/5, deepest test 1.24e+04 cycles
+    freeq: bug 0/5, deepest test 2.30e+01 cycles
+    afl_seg: bug 0/5, deepest test 1.00e+06 cycles
+    afl_cyc: bug 0/5, deepest test 1.33e+02 cycles
+    afl_huge: bug 0/5, deepest test 1.00e+09 cycles
+    afl_long: bug 0/5, deepest test 1.00e+08 cycles

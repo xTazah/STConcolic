@@ -7,7 +7,9 @@ turns ``wait long enough'' into a constraint the solver can satisfy. A run-speci
 convexity check makes the resulting long tests executable in logarithmic time and exact.
 On 55 programs this gives 11--18 points more branch coverage than state-of-the-art
 approaches, the best mutation scores, and bugs that need weeks of uptime within a fraction
-of a second. In real library code it uncovers a latent counter overflow.
+of a second. In real library code it uncovers a latent counter overflow. The same idea
+carries over to floating point: a \texttt{REAL} accumulator is affine on its mantissa
+inside a binade, which makes stalls after days of uptime reachable in milliseconds.
 
 \paragraph{Future work.}
 \begin{itemize}
@@ -16,6 +18,10 @@ of a second. In real library code it uncovers a latent counter overflow.
 \item \textbf{Precision of the convexity check:} track the direction of monotone
   conjunctions, and allow stores through moving indices when the stored values never
   reach a condition.
+\item \textbf{Floating point:} accelerate compensated sums such as OSCAT's
+  double-\texttt{REAL}, let the solver choose the rate of an accumulator together with the
+  run length, and separate input-induced absorption from uptime-dependent stalls
+  automatically.
 \item \textbf{Language coverage:} methods, properties, interfaces, references and strings,
   needed for object-oriented TwinCAT code bases.
 \item \textbf{Scale:} industrial projects, which we are trying to obtain through Beckhoff

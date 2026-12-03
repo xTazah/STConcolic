@@ -93,11 +93,12 @@ many cycles. After two cycles with equal signature $\sigma$, we \emph{probe} the
 $j$ steps ahead: we extrapolate the state ($s + (j-1)\delta$, timers advanced by
 $(j-1)\Delta$), execute one real cycle there, and compare its signature with $\sigma$. We
 gallop ($j = 1,2,4,\dots$) until a probe fails or the segment ends, then binary search for
-the last successful $j$. A run of length $L$ is executed in $O(\log L)$ cycles. Two caps
+the last successful $j$. A run of length $L$ is executed in $O(\log L)$ cycles. Three caps
 limit $j$:
 \begin{itemize}
 \item an integer variable must not be skipped across its wrap-around point;
-\item the clock must not be skipped across its wrap when the program reads it.
+\item the clock must not be skipped across its wrap when the program reads it;
+\item a moving \texttt{REAL} must not be skipped out of its binade (\cref{sec:fpacc}).
 \end{itemize}
 The probe only checks the \emph{end} of the skipped interval, so the result is exact only
 if no cycle in between takes a different path. The next section shows how we guarantee
@@ -170,6 +171,38 @@ constant), or note that the signature check at the probe already covers it.}
 \texttt{ff\_check} compares accelerated and naive execution on random multi-segment tests
 (\cref{sec:rq5}). This check found a second, unrelated bug (\cref{sec:semantics}).
 
+\section{Floating-point accumulators}
+\label{sec:fpacc}
+
+Stutter compression so far requires all non-integer state to stay unchanged. That excludes
+the most common numeric idiom of control code, the \texttt{REAL} accumulator
+\texttt{x := x + c}: totalizers, run-time meters, integrators. It is also where a second
+class of long-uptime defects lives. Once $|c|$ is below half a unit in the last place of
+$x$, the addition is rounded back to $x$ and the accumulator \emph{stalls}. Starting from
+zero this happens after $2^{24}$ to $2^{25}$ additions whatever the increment is: 47 to
+93 hours at a 10\,ms cycle, and under 10 hours at 1\,ms. Practitioners know the symptom
+(``the totalizer stops''); OSCAT ships a double-\texttt{REAL} type and \texttt{FT\_INT2}
+because of it.
+
+Floating-point addition is not affine, so a run of such cycles cannot be summarised by
+$x + L\cdot c$. It is, however, \emph{piecewise} affine in an exact sense. Inside one
+binade $[2^e, 2^{e+1})$ every \texttt{REAL} is an integer multiple of $u = 2^{e-23}$. For
+$x = m\,u$ in that binade, round-to-nearest gives $\mathrm{fl}(x + c) = (m + r)\,u$ with
+$r = \mathrm{rn}(c/u)$, and $r$ does not depend on $m$ (a tie is resolved by parity, which
+settles after one step). So within a binade the \emph{mantissa} behaves like an integer
+counter with constant increment $r$.
+
+We therefore extend the signature: a moving float contributes its binade and its exact
+per-cycle delta $r\,u$, and is extrapolated as $x + j\,r\,u$, computed on the mantissa.
+The wrap cap of \cref{sec:ff} gets a third case, the \emph{binade cap}: a float is never
+skipped out of its binade. The cycle that crosses the boundary is executed concretely, and
+the next run starts with the increment rounded to the new unit. An accumulator crosses at
+most 24 binades before it stalls, so a hold of $4\cdot 10^7$ cycles costs about 400
+executed cycles. The convexity check accepts a moving float only if every assignment to it
+on the run's path is an accumulation by a run-constant (once per cycle, not inside a
+loop) or a copy of such a variable; a rounded product such as \texttt{x := x * a + c} is
+rejected and executed cycle by cycle.
+
 \section{Faithful PLC semantics}
 \label{sec:semantics}
 
@@ -210,6 +243,15 @@ to its shortest prefix by binary search on the cycle count: ``the event has happ
 cycle $n$'' is monotone in $n$. It is then confirmed by naive cycle-by-cycle replay, or by
 accelerated replay above $3\cdot 10^5$ cycles.
 
+\paragraph{Stall events.} An accumulation whose increment is nonzero and
+whose result equals the old value is reported as a \emph{stall}. The solver cannot aim at
+a stall directly, because absorption is invisible in real arithmetic. It can aim at the
+precondition: each accumulation adds the soft target ``the increment is nonzero'', which
+is linear in the inputs. When a test feeds an accumulator for the first time, the engine
+appends a hold of $2^{27}$ cycles of its last inputs; acceleration then walks to the stall.
+We also report conversions of integers above $2^{24}$ to \texttt{REAL}, which lose
+precision (a millisecond duration after 4.66 hours).
+
 \section{Search strategy}
 \label{sec:search}
 
@@ -219,7 +261,10 @@ Exploration moves are:
 \item appending a segment that keeps the last inputs;
 \item splitting runs (above);
 \item \emph{deep hold}: appending a 20{,}000-cycle segment, so that periodic behaviour
-  becomes visible to lasso detection.
+  becomes visible to lasso detection;
+\item \emph{stall hold} (hunting mode only): appending $2^{27}$ cycles to a test that
+  feeds a \texttt{REAL} accumulator (\cref{sec:hunting}), at most three times per
+  accumulator.
 \end{itemize}
 A negation is attempted only if the targeted outcome, or an outcome syntactically nested
 under it, is still uncovered. A negation with the same target and path prefix is attempted only once.

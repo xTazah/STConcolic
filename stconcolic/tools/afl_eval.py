@@ -28,14 +28,17 @@ from stconcolic.engines import SegmentConcolic  # noqa: E402
 from run_eval import bench_files, bench_path, raw_name, RAW  # noqa: E402
 
 AFL = os.environ.get("AFL_DIR", "/tmp/afl")
-CAP = {"afl_seg": 1_000_000, "afl_cyc": 100_000}
+# afl_long: like afl_seg but with executions of up to 10^8 cycles (about 1 s each), so that
+# the fuzzer is not excluded from day-scale behaviour by construction (used for set fp)
+CAP = {"afl_seg": 1_000_000, "afl_cyc": 100_000, "afl_long": 100_000_000,
+       "afl_huge": 1_000_000_000}   # afl_huge: up to 1e9 cycles (~5 s) per execution
 REPLAY_CAP = 100_000   # executed (non-skipped) cycles replayed per queue entry
 
 
 def run_one(args):
     setname, bench, variant, seconds, seed = args
     prog = parse_file(bench_path(setname, bench))
-    seg = variant == "afl_seg"
+    seg = variant != "afl_cyc"
     work = tempfile.mkdtemp(prefix=f"afl_{bench}_")
     t0 = time.time()
     try:
@@ -59,7 +62,8 @@ def run_one(args):
         open(os.path.join(work, "in", "seed"), "wb").write(rec if rec else b"\0")
         start = time.time()
         subprocess.run(["timeout", str(seconds), os.path.join(AFL, "afl-fuzz"), "-i", os.path.join(work, "in"),
-                        "-o", os.path.join(work, "out"), "-m", "none", "-t", "1000+", "--",
+                        "-o", os.path.join(work, "out"), "-m", "none",
+                        "-t", {"afl_long": "5000+", "afl_huge": "30000+"}.get(variant, "1000+"), "--",
                         os.path.join(work, "p")], capture_output=True, env=env)
         # replay queue (+ crashes/hangs) in the interpreter, ordered by discovery time
         files = []
@@ -72,13 +76,20 @@ def run_one(args):
                         files.append((os.path.getmtime(p) - start, p))
         files.sort()
         eng = SegmentConcolic(prog, seconds=0)
+        events, overflows = None, {}
+        if setname == "fp":      # stalls count if a queue entry reaches one; exact fast replay
+            eng.float_accel = True
+            eng.it.fp_events = True
+            events = set()
         covered, log, suite, maxcyc = {}, [], [], 0
         for t, p in files:
             segs = decode(open(p, "rb").read(), layout, seg, CAP[variant])
             if not segs:
                 continue
             maxcyc = max(maxcyc, sum(r for _, r in segs))
-            cov = eng.concrete_coverage(segs, max_executed=REPLAY_CAP)
+            cov = eng.concrete_coverage(segs, max_executed=REPLAY_CAP, events=events)
+            for site in events or ():
+                overflows.setdefault(site, max(0.0, t))
             new = [b for b in cov if b not in covered]
             if new:
                 for b in new:
@@ -95,7 +106,8 @@ def run_one(args):
         res = {"engine": variant, "covered": len(covered), "total": prog.n_branch_outcomes,
                "log": log, "tests": len(files), "suite": suite, "max_test_cycles": maxcyc,
                "covered_set": sorted(covered), "execs": stats.get("execs_done"),
-               "execs_per_sec": stats.get("execs_per_sec"), "solver_calls": 0}
+               "execs_per_sec": stats.get("execs_per_sec"), "solver_calls": 0,
+               "overflows": overflows}
     except Exception as ex:
         res = {"engine": variant, "error": f"{type(ex).__name__}: {ex}", "covered": 0,
                "total": prog.n_branch_outcomes, "log": [], "tests": 0, "max_test_cycles": 0}
@@ -116,13 +128,14 @@ def main():
     ap.add_argument("--bench", nargs="*")
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--force", action="store_true", help="redo existing results")
     a = ap.parse_args()
     os.makedirs(RAW, exist_ok=True)
     benches = [os.path.basename(f)[:-3] for f in bench_files(a.set)]
     if a.bench:
         benches = [b for b in benches if b in a.bench]
     todo = [(a.set, b, v, a.seconds, s) for s in a.seeds for b in benches for v in a.variants
-            if not os.path.exists(raw_name(a.set, b, v, s))]
+            if a.force or not os.path.exists(raw_name(a.set, b, v, s))]
     if a.limit:
         todo = todo[:a.limit]
     print(f"{len(todo)} runs", flush=True)

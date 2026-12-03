@@ -1,7 +1,7 @@
 \chapter{Implementation}
 \label{ch:impl}
 
-\tool{} is about 6{,}200 lines of Python. It uses z3~\cite{demoura2008z3} as solver and a
+\tool{} is about 7{,}100 lines of Python. It uses z3~\cite{demoura2008z3} as solver and a
 Lark LALR grammar for the supported ST subset.
 
 \paragraph{Front end.}
@@ -9,7 +9,9 @@ The front end supports:
 \begin{itemize}
 \item programs, function blocks and functions; VAR\_INPUT/OUTPUT/IN\_OUT, nested and
   user-defined FB instances, \texttt{EXTENDS};
-\item enumerations, structures, global variable lists and \texttt{AT~\%I*} bindings;
+\item enumerations, structures (also as parameters and results of functions, as in
+  OSCAT's double-\texttt{REAL} arithmetic), global variable lists and \texttt{AT~\%I*}
+  bindings;
 \item 1-D arrays; IF/CASE/FOR/WHILE/REPEAT; bit access; \texttt{S=}/\texttt{R=};
 \item typed and time literals, and the standard conversion functions.
 \end{itemize}
@@ -41,7 +43,10 @@ For the AFL baseline the same programs are translated to C. The translation uses
 time-based timers, modular integers, \texttt{float} for REAL, and an input decoder for
 either one record per cycle or records with a 32-bit repeat count. A differential checker
 compares the branch coverage of the C program with the interpreter on random inputs. All
-programs agree.
+programs agree. The same translation, with a driver that holds given inputs and executes
+every cycle, replays long witnesses without acceleration (more than $10^8$ cycles per
+second); we use it to confirm accumulator stalls (\cref{sec:rq4}). Functions with
+structure-valued results are not translated.
 
 \paragraph{Baselines.}
 \begin{itemize}
@@ -54,7 +59,9 @@ programs agree.
   outputs and the clock are free symbolic values. It reports both the coverage it
   \emph{claims} and the coverage its tests achieve on replay.
 \item \textbf{afl\_seg} and \textbf{afl\_cyc} run AFL~2.57b~\cite{afl} on the C
-  translation, with and without repeat counts. AFL's queue is replayed in the interpreter,
+  translation, with and without repeat counts. One execution is capped at $10^6$ and
+  $10^5$ cycles. For the accumulator study we add \textbf{afl\_long}, which is afl\_seg
+  with a cap of $10^8$ cycles. AFL's queue is replayed in the interpreter,
   so coverage is measured identically for all engines.
 \end{itemize}
 \draftnote{Double-check that ``SymPLC'' is the right name and citation for the
