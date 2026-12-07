@@ -38,10 +38,21 @@
 
 \title{Making Time Symbolic: Concolic Testing of\\Timer-Dependent PLC Programs}
 
-\author{Finn K\"ohler \\
-University of California, Berkeley}
+\author{Finn K\"ohler$^{1}$}
+\newcommand{\affiliations}{$^{1}$University of California, Berkeley}
 
 \iclrfinalcopy
+% CVPR-like title block: title, author names and affiliations centred. Only the layout of
+% the title block changes; fonts, margins and page size stay those of the ICLR style.
+\makeatletter
+\def\@maketitle{\vbox{\hsize\textwidth\centering
+  {\LARGE\sc \@title\par}
+  \vskip 0.25in
+  {\large\bf \@author\par}
+  \vskip 0.08in
+  {\normalsize \affiliations\par}
+  \vskip 0.3in minus 0.1in}}
+\makeatother
 \begin{document}
 
 \maketitle
