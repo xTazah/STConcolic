@@ -1,6 +1,6 @@
 %% ICLR 2026 submission version of the CS264 project paper.
 %% Build:  latexmk -pdf main.tex     (or pdflatex main; bibtex main; pdflatex main; pdflatex main)
-%% Anonymous by default; uncomment \iclrfinalcopy below for the camera-ready version.
+%% Non-anonymous (course paper, not submitted): \iclrfinalcopy is on, header set after \maketitle.
 \documentclass{article}
 \usepackage{iclr2026_conference,times}
 
@@ -38,12 +38,15 @@
 
 \title{Making Time Symbolic: Concolic Testing of\\Timer-Dependent PLC Programs}
 
-\author{Anonymous authors}
+\author{Finn K\"ohler \\
+University of California, Berkeley}
 
-%\iclrfinalcopy % Uncomment for camera-ready version, but NOT for submission.
+\iclrfinalcopy
 \begin{document}
 
 \maketitle
+% The ICLR style would print "Published as a conference paper at ICLR 2026"; this is a course paper.
+\lhead{CS264 Final Project, UC Berkeley, Fall 2026}
 
 \begin{abstract}
 Programmable logic controllers (PLCs) execute their program in a fixed scan cycle, and most
@@ -54,7 +57,7 @@ IEC~61131-3 Structured Text unroll the scan loop cycle by cycle, or abstract tim
 free values and produce tests that cannot occur on a real controller. We observe that a
 PLC spends most of its time \emph{waiting}: while the inputs are constant, every cycle
 takes the same path, and only clocks, timers and counters change, by the same amount each
-cycle. Our concolic tester summarises such a waiting phase as one run whose length is a
+cycle. Our concolic tester, \tool{}, summarises such a waiting phase as one run whose length is a
 solver variable, summarises periodic behaviour with a symbolic period count, and executes
 the resulting long tests by an exact concrete fast-forward that a run-specific convexity
 analysis guards. The same idea extends to floating point: inside one binade a \texttt{REAL}
@@ -94,7 +97,8 @@ days, once the per-cycle increment is below half a unit in the last place of the
 constant, it takes the same path in every cycle, and only the clock, timer elapsed times
 and counters change, by the same amount each cycle. Such a \emph{stutter run} is described
 by its first state, its per-cycle increment and its length. If the length is a solver
-variable, reaching a timer branch amounts to solving for \emph{how long to wait}.
+variable, reaching a timer branch amounts to solving for \emph{how long to wait}. We
+build \tool{}, a concolic tester for ST, around this idea.
 
 \paragraph{Contributions.}
 \begin{itemize}
@@ -643,7 +647,7 @@ industrial case studies.
 %% =====================================================================================
 \section*{Reproducibility Statement}
 
-The supplementary material contains the anonymised source of \tool{}, all benchmark
+The supplementary material contains the source of \tool{}, all benchmark
 programs we wrote, scripts that download the OSCAT and TwinCAT sources at the commits given
 above, and one script per experiment: all engines, AFL, mutation analysis, bug hunt, the
 differential checks and tables (\texttt{tools/run\_all.py}), the accumulator study with its
@@ -657,9 +661,9 @@ included.
 
 An LLM-based coding assistant was used substantially in this project: to implement parts of
 the tool and of the evaluation scripts, to suggest the floating-point accumulator extension,
-to run and analyse experiments, and to draft and edit the text. The authors directed the
+to run and analyse experiments, and to draft and edit the text. The author directed the
 work, ran the TwinCAT validation, checked the results and take full responsibility for the
-content. \authortodo{Authors: review and adjust this statement.}
+content. \authortodo{Author: review and adjust this statement.}
 
 \bibliography{references}
 \bibliographystyle{iclr2026_conference}
