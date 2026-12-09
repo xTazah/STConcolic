@@ -73,7 +73,7 @@ solver variable, summarises periodic behaviour with a symbolic period count, and
 the resulting long tests by an exact concrete fast-forward that a run-specific convexity
 analysis guards. The same idea extends to floating point: inside one binade a \texttt{REAL}
 accumulator is affine on its mantissa, which exposes totalizers and integrators that
-silently stop counting after two to four days. On 55 programs the tool reaches 89.6--95.2\%
+silently stop counting after two to four days. On 52 programs the tool reaches 89.6--95.2\%
 mean branch coverage under equal CPU budgets of 8--30\,s, against 62--83\% for a state-pool search, a
 timer abstraction, unrolled concolic testing and AFL. It finds overflow and accumulator
 bugs that need up to 50 days of uptime in at most 0.1\,s, and a counter overflow in the OSCAT
@@ -114,15 +114,16 @@ build \tool{}, a concolic tester for ST, around this idea.
 \paragraph{Contributions.}
 \begin{itemize}
 \item \textbf{Symbolic time} (\cref{sec:stutter,sec:lasso}): stutter runs get a symbolic
-  length $L$, and periodic behaviour (blinkers, pulse trains, sampling filters) a symbolic
-  period count $K$, so negating a branch can change a duration.
+  length $L$, so negating a branch can change a duration; periodic behaviour (blinkers,
+  pulse trains, sampling filters) gets a symbolic period count $K$, which reaches
+  depth-dependent behaviour such as 32{,}767 pulses.
 \item \textbf{Exact fast-forward} (\cref{sec:ff}): tests with waits of up to $10^{11}$
   cycles run in $O(\log L)$ executed cycles. A run-specific convexity analysis decides when
   skipping is exact, and we prove it sound.
 \item \textbf{Exact acceleration of \texttt{REAL} accumulators} (\cref{sec:fpacc}): inside
   a binade, \texttt{x := x + c} is affine on the mantissa, so accumulator \emph{stalls}
   after $10^7$ cycles become reachable.
-\item \textbf{An evaluation} (\cref{sec:eval}) on 55 programs against four baselines
+\item \textbf{An evaluation} (\cref{sec:eval}) on 52 programs plus six long-uptime benchmarks against four baselines
   including AFL~\citep{afl}, a defect search on 122 library and project units, and validation on
   a real TwinCAT~3 runtime.
 \end{itemize}
@@ -326,7 +327,9 @@ accumulator, the engine appends a hold of $2^{27}$ cycles, and acceleration walk
 stall. Witnesses are shrunk to their shortest prefix by binary search on the cycle count
 and confirmed by replay.
 
-\paragraph{Search.} The work list alternates branch negations and exploration moves (8:1):
+\paragraph{Search.} For IF and CASE statements whose arms only assign variables, the
+interpreter does not fork the path but merges the arms into if-then-else value summaries, as
+in MultiSE~\citep{sen2015multise}. The work list alternates branch negations and exploration moves (8:1):
 appending a segment, splitting a run, a 20{,}000-cycle \emph{deep hold} that makes periods
 visible to lasso detection, and the stall hold. A negation is attempted only if the target
 or an outcome nested under it is uncovered, and once per target and path prefix. Among
@@ -352,16 +355,16 @@ crossing, star--delta starter, tank filling, pump alternation, conveyor, batch c
 median 54 LOC). \textbf{app}: 41 OSCAT blocks that use timers or the clock,
 each in a program that fixes realistic \texttt{TIME} parameters (5\,s--10\,min).
 \textbf{tc}: four UUTs from public TwinCAT~3 projects, the \texttt{MAIN} of a conveyor
-cell\footnote{\url{https://github.com/fortuechip-automation/virtual-industrial-automation-cell},
+cell\footnote{\href{https://github.com/fortuechip-automation/virtual-industrial-automation-cell}{\nolinkurl{github.com/fortuechip-automation/virtual-industrial-automation-cell}},
 commit \texttt{9d2ec24}.} and three FBs of a
-facility library\footnote{\url{https://github.com/pcdshub/lcls-twincat-general}, commit
+facility library\footnote{\href{https://github.com/pcdshub/lcls-twincat-general}{\nolinkurl{github.com/pcdshub/lcls-twincat-general}}, commit
 \texttt{0710736}.}. \textbf{uptime}: three textbook uptime anti-patterns
 (\cref{lst:deadline}, a run-time meter in \texttt{DINT} milliseconds, an idle counter in
 \texttt{INT}). \textbf{fp}: three programs with a \texttt{REAL} accumulator (a run-time
 meter in seconds, a flow totalizer, an energy meter). For the bug hunt only, \textbf{lib}
 (56 OSCAT blocks with all parameters free) and \textbf{num} (21 OSCAT integrators,
-controllers and meters). In total, RQ1--RQ3 use 55 programs (own, app, tc, uptime), RQ4 adds
-the 3 fp programs (58), and the defect search and the differential checks also use lib and
+controllers and meters). In total, RQ1--RQ3 use 52 programs (own, app, tc), RQ4 adds
+the 3 uptime and 3 fp programs (58), and the defect search and the differential checks also use lib and
 num (135).
 
 \paragraph{Baselines.} \textbf{unroll}: our engine without compression, one cycle per step,
@@ -420,7 +423,7 @@ timers are scaled by 0.1 to 1000 (6\,s to 16.7\,h timers); 60\,s budget.}
 \subsection{RQ1: Branch coverage}
 \label{sec:rq1}
 
-\tool{} has the highest mean coverage on all sets (\cref{tab:coverage}), 11--18 points above
+\tool{} has the highest mean coverage on all sets (\cref{tab:coverage}), 13--18 points above
 the best baseline, is significantly better than each baseline on most programs and worse on
 at most three; \cref{fig:cov}a shows that its lead appears after about 0.1\,s and grows.
 Since afl\_seg is still improving at 30\,s, we repeated own and tc with 300\,s per run
@@ -457,8 +460,8 @@ tests with long holds (8--150 per program) kill 13 of them. Of a random sample o
 classified by hand, 16 are equivalent (14 change a diagnostic counter or flag that no output
 depends on, 2 change a time constant below the 10\,ms cycle resolution) and 14 are killable
 but need long input sequences (\eg six counted pulses, a reset, then a restart). Extrapolated,
-about 40 of the 277 mutants are equivalent, and \tool{} kills about 77\% of the killable
-ones (afl\_seg 51\%, statepool 46\%).
+about 40 of the 277 mutants are equivalent, and \tool{} kills roughly three quarters of the
+killable ones (afl\_seg 51\%, statepool 46\%).
 
 \subsection{RQ3: Scaling with timer length}
 \label{sec:rq3}
@@ -526,8 +529,8 @@ caused by unusual inputs:
   to \texttt{TRUE} for the next 32{,}768 pulses although nothing changed. This happens after
   5.5\,min at the documented minimum period of 10\,ms, 9.1\,h at 1\,s and 273\,h with our
   harness's 30\,s. Lasso acceleration executes the witness in 0.05\,s, and the solver chooses
-  the period count. Saturating \texttt{CNT} at 32{,}767 fixes it; we have prepared a report
-  for the maintainers.
+  the period count. Saturating \texttt{CNT} at 32{,}767 fixes it; we confirmed the defect on
+  the TwinCAT runtime and reported it to the maintainers.
 \item \textbf{Integrator stall.} OSCAT's \texttt{INTEGRATE}, and \texttt{FT\_INT} built on
   it, stop integrating a constant input after $1.68\cdot 10^7$ cycles (46.6\,h), found in
   0.1\,s. The library authors know the weakness and offer \texttt{FT\_INT2}; \tool{}
@@ -559,7 +562,9 @@ counting.
 \paragraph{TwinCAT runtime.} We exported 309 generated tests (six per program, from all
 concolic engines) to TwinCAT~3 and replayed them on a user-mode runtime with a 10\,ms task,
 131{,}262 cycles in total, logging every output in every cycle. The drivers read an
-idealised cycle clock (10\,ms per task cycle), the clock our model assumes. \textbf{308
+idealised cycle clock (10\,ms per task cycle), the clock our model assumes; timing effects
+of a real controller, such as clock jitter or task overruns, are outside our model and this
+validation. \textbf{308
 tests (99.7\%) agree with the interpreter in every cycle}, including one in which the PLC
 raised a runtime exception that the model predicted in the same cycle. The remaining test
 differs in the last float32 digits: a solver-chosen input puts a REAL-to-TIME conversion
@@ -648,33 +653,26 @@ Time is the dominant difficulty in testing PLC programs. Treating the length of 
 phases and the number of periods as solver variables turns ``wait long enough'' into a
 constraint, and a run-specific convexity check makes the resulting long tests executable in
 logarithmic time and exactly. The same idea carries over to floating point: inside a binade
-a \texttt{REAL} accumulator is an integer counter on its mantissa. On 55 programs this gives
-11--18 points more branch coverage than existing approaches under equal short budgets, the best mutation scores, and
+a \texttt{REAL} accumulator is an integer counter on its mantissa. On 52 programs this gives
+13--18 points more branch coverage than existing approaches under equal short budgets, the best mutation scores, and
 bugs that need weeks of uptime within a fraction of a second. Future work: seeding the
 search with random long holds for delay lines, accelerating compensated sums, choosing an
 accumulator's rate together with the run length, object-oriented TwinCAT code, and
 industrial case studies.
 
 %% =====================================================================================
+\clearpage
 \section*{Reproducibility Statement}
 
-The supplementary material contains the source of \tool{}, all benchmark
-programs we wrote, scripts that download the OSCAT and TwinCAT sources at the commits given
-above, and one script per experiment: all engines, AFL, mutation analysis, bug hunt, the
-differential checks and tables (\texttt{tools/run\_all.py}), the accumulator study with its
-C replay (\texttt{tools/run\_fp.py}), timer scaling (\texttt{scale\_eval.py}), and the
-export and replay of tests on a TwinCAT runtime (\texttt{tools/tcexport.py},
-\texttt{tools/tc\_validate.py}, \texttt{tools/tc\_stall\_check.py}). Budgets are CPU time per
-run, so results do not depend on the number of parallel jobs. Raw results of every run are
-included.
+The source code of \tool{}, the benchmark programs we wrote and the scripts for all
+experiments will be released soon. The OSCAT and TwinCAT sources are public; the commits we
+used are given in \cref{sec:eval}.
 
 \section*{LLM Usage}
 
-An LLM-based coding assistant was used substantially in this project: to implement parts of
-the tool and of the evaluation scripts, to suggest the floating-point accumulator extension,
-to run and analyse experiments, and to draft and edit the text. The author directed the
-work, ran the TwinCAT validation, checked the results and take full responsibility for the
-content. \authortodo{Author: review and adjust this statement.}
+A coding agent was used in this project: to implement parts of the tool and of the
+evaluation scripts, to run and analyze experiments and to draft the text. The author directed
+the work and takes full responsibility for the content.
 
 \bibliography{references}
 \bibliographystyle{iclr2026_conference}
